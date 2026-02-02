@@ -1,0 +1,494 @@
+/**
+ * Settings Screen (Screen C)
+ * Configure frequency, probability, dark mode, and export
+ */
+
+import React, { useState } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Slider } from '@/components/ui/Slider';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useSettings, useAppData } from '@/hooks/useQuotes';
+import { useUpdateSettings } from '@/hooks/useSettings';
+import { exportData, getExportSize, formatBytes } from '@/services/exportService';
+import { getProbabilityDescription } from '@/utils/probability';
+import { Settings } from '@/types';
+
+type FrequencyUnit = Settings['frequencyUnit'];
+
+export default function SettingsScreen() {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+  
+  const { data: settings, isLoading, isError, refetch } = useSettings();
+  const { data: appData } = useAppData();
+  const updateSettingsMutation = useUpdateSettings();
+  
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportSize, setExportSize] = useState<string | null>(null);
+  
+  // Load export size on mount
+  React.useEffect(() => {
+    getExportSize().then(size => setExportSize(formatBytes(size)));
+  }, [appData]);
+  
+  const handleFrequencyChange = (value: string) => {
+    const num = parseInt(value, 10);
+    if (!isNaN(num) && num > 0) {
+      updateSettingsMutation.mutate({ frequencyValue: num });
+    }
+  };
+  
+  const handleUnitChange = (unit: FrequencyUnit) => {
+    updateSettingsMutation.mutate({ frequencyUnit: unit });
+  };
+  
+  const handleProbabilityChange = (value: number) => {
+    updateSettingsMutation.mutate({ probabilityBalance: value });
+  };
+  
+  const handleDarkModeToggle = () => {
+    // This is just a button without functionality as specified
+    Alert.alert(
+      'Dark Mode',
+      'Dark mode toggle is not yet implemented. The app follows your system settings.',
+      [{ text: 'OK' }]
+    );
+  };
+  
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+      await exportData();
+    } catch (error) {
+      Alert.alert(
+        'Export Failed',
+        'There was an error exporting your data. Please try again.'
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  };
+  
+  if (isLoading) {
+    return (
+      <ScreenContainer>
+        <LoadingState message="Loading settings..." />
+      </ScreenContainer>
+    );
+  }
+  
+  if (isError || !settings) {
+    return (
+      <ScreenContainer>
+        <ErrorState onRetry={refetch} />
+      </ScreenContainer>
+    );
+  }
+  
+  return (
+    <ScreenContainer scrollable>
+      <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+      
+      {/* Frequency Settings */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="timer" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Quote Frequency
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          How often should quotes be played?
+        </Text>
+        
+        <View style={styles.frequencyRow}>
+          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.frequencyText, { color: colors.text }]}
+              value={String(settings.frequencyValue)}
+              onChangeText={handleFrequencyChange}
+              keyboardType="number-pad"
+              selectTextOnFocus
+            />
+          </View>
+          
+          <View style={styles.unitToggle}>
+            {(['seconds', 'minutes', 'hours'] as FrequencyUnit[]).map(unit => (
+              <TouchableOpacity
+                key={unit}
+                style={[
+                  styles.unitButton,
+                  settings.frequencyUnit === unit && {
+                    backgroundColor: colors.primary,
+                  },
+                ]}
+                onPress={() => handleUnitChange(unit)}
+              >
+                <Text
+                  style={[
+                    styles.unitButtonText,
+                    {
+                      color:
+                        settings.frequencyUnit === unit
+                          ? '#FFFFFF'
+                          : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  {unit.charAt(0).toUpperCase() + unit.slice(1, 3)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+        
+        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+          A quote will play every {settings.frequencyValue}{' '}
+          {settings.frequencyUnit}
+        </Text>
+      </Card>
+      
+      {/* Probability Distribution */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="tune" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Randomness Distribution
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          Adjust how quotes are randomly selected
+        </Text>
+        
+        <Slider
+          value={settings.probabilityBalance}
+          onValueChange={handleProbabilityChange}
+          minimumValue={0}
+          maximumValue={1}
+          step={0.1}
+          leftLabel="Source-weighted"
+          rightLabel="Quote-weighted"
+        />
+        
+        <View style={[styles.probabilityInfo, { backgroundColor: colors.primaryLight }]}>
+          <Text style={[styles.probabilityText, { color: colors.text }]}>
+            {getProbabilityDescription(settings.probabilityBalance)}
+          </Text>
+        </View>
+        
+        <View style={styles.extremeInfo}>
+          <View style={styles.extremeItem}>
+            <Text style={[styles.extremeLabel, { color: colors.textSecondary }]}>
+              Extreme A (Left):
+            </Text>
+            <Text style={[styles.extremeDesc, { color: colors.textSecondary }]}>
+              Each source plays equally often. Sources with fewer quotes will repeat more.
+            </Text>
+          </View>
+          <View style={styles.extremeItem}>
+            <Text style={[styles.extremeLabel, { color: colors.textSecondary }]}>
+              Extreme B (Right):
+            </Text>
+            <Text style={[styles.extremeDesc, { color: colors.textSecondary }]}>
+              Each quote plays equally often. Sources with more quotes will dominate.
+            </Text>
+          </View>
+        </View>
+      </Card>
+      
+      {/* Appearance */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="palette" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Appearance
+          </Text>
+        </View>
+        
+        <TouchableOpacity
+          style={[styles.settingRow, { borderBottomColor: colors.border }]}
+          onPress={handleDarkModeToggle}
+        >
+          <View style={styles.settingInfo}>
+            <Text style={[styles.settingLabel, { color: colors.text }]}>
+              Dark Mode
+            </Text>
+            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
+              Currently follows system settings
+            </Text>
+          </View>
+          <View style={[styles.toggleButton, { backgroundColor: colors.border }]}>
+            <View
+              style={[
+                styles.toggleKnob,
+                { backgroundColor: colors.surface },
+              ]}
+            />
+          </View>
+        </TouchableOpacity>
+      </Card>
+      
+      {/* Export */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="cloud-download" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Export Data
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          Export all your quotes, playlists, tags, and recordings as a ZIP file
+        </Text>
+        
+        <View style={styles.exportInfo}>
+          <View style={styles.exportStat}>
+            <Text style={[styles.exportStatValue, { color: colors.text }]}>
+              {appData?.quotes.length || 0}
+            </Text>
+            <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
+              Quotes
+            </Text>
+          </View>
+          <View style={styles.exportStat}>
+            <Text style={[styles.exportStatValue, { color: colors.text }]}>
+              {appData?.playlists.length || 0}
+            </Text>
+            <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
+              Playlists
+            </Text>
+          </View>
+          <View style={styles.exportStat}>
+            <Text style={[styles.exportStatValue, { color: colors.text }]}>
+              {exportSize || '...'}
+            </Text>
+            <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
+              Est. Size
+            </Text>
+          </View>
+        </View>
+        
+        <Button
+          title={isExporting ? 'Exporting...' : 'Export All Data'}
+          onPress={handleExport}
+          variant="primary"
+          fullWidth
+          loading={isExporting}
+          disabled={isExporting}
+          icon={<MaterialIcons name="file-download" size={18} color="#FFFFFF" />}
+        />
+        
+        <Text style={[styles.exportNote, { color: colors.textTertiary }]}>
+          The exported ZIP contains data.json and a recordings/ folder
+        </Text>
+      </Card>
+      
+      {/* App Info */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="info-outline" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            About
+          </Text>
+        </View>
+        <View style={styles.aboutRow}>
+          <Text style={[styles.aboutLabel, { color: colors.textSecondary }]}>
+            Version
+          </Text>
+          <Text style={[styles.aboutValue, { color: colors.text }]}>
+            1.0.0
+          </Text>
+        </View>
+        <View style={styles.aboutRow}>
+          <Text style={[styles.aboutLabel, { color: colors.textSecondary }]}>
+            Data Version
+          </Text>
+          <Text style={[styles.aboutValue, { color: colors.text }]}>
+            {appData?.version || 1}
+          </Text>
+        </View>
+        <Text style={[styles.aboutDesc, { color: colors.textTertiary }]}>
+          Train your mind with inspiring quotes. Designed for mental wellness.
+        </Text>
+      </Card>
+      
+      <View style={styles.bottomSpacer} />
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: {
+    fontSize: FontSizes.xxl,
+    fontWeight: FontWeights.bold,
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.lg,
+  },
+  section: {
+    marginBottom: Spacing.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  sectionTitle: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.semibold,
+    marginLeft: Spacing.sm,
+  },
+  sectionDesc: {
+    fontSize: FontSizes.sm,
+    lineHeight: 20,
+    marginBottom: Spacing.md,
+  },
+  frequencyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  frequencyInput: {
+    width: 80,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  frequencyText: {
+    fontSize: FontSizes.xl,
+    fontWeight: FontWeights.semibold,
+    textAlign: 'center',
+  },
+  unitToggle: {
+    flexDirection: 'row',
+    marginLeft: Spacing.md,
+    flex: 1,
+  },
+  unitButton: {
+    flex: 1,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    alignItems: 'center',
+  },
+  unitButtonText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+  },
+  frequencyPreview: {
+    fontSize: FontSizes.sm,
+    fontStyle: 'italic',
+  },
+  probabilityInfo: {
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginTop: Spacing.md,
+  },
+  probabilityText: {
+    fontSize: FontSizes.sm,
+    lineHeight: 20,
+    textAlign: 'center',
+  },
+  extremeInfo: {
+    marginTop: Spacing.md,
+  },
+  extremeItem: {
+    marginBottom: Spacing.sm,
+  },
+  extremeLabel: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+  },
+  extremeDesc: {
+    fontSize: FontSizes.xs,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.md,
+  },
+  settingInfo: {
+    flex: 1,
+  },
+  settingLabel: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.medium,
+  },
+  settingDesc: {
+    fontSize: FontSizes.sm,
+    marginTop: 2,
+  },
+  toggleButton: {
+    width: 50,
+    height: 30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  toggleKnob: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+  },
+  exportInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: Spacing.lg,
+    paddingVertical: Spacing.md,
+  },
+  exportStat: {
+    alignItems: 'center',
+  },
+  exportStatValue: {
+    fontSize: FontSizes.xl,
+    fontWeight: FontWeights.semibold,
+  },
+  exportStatLabel: {
+    fontSize: FontSizes.xs,
+    marginTop: 2,
+  },
+  exportNote: {
+    fontSize: FontSizes.xs,
+    textAlign: 'center',
+    marginTop: Spacing.md,
+  },
+  aboutRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.sm,
+  },
+  aboutLabel: {
+    fontSize: FontSizes.sm,
+  },
+  aboutValue: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+  },
+  aboutDesc: {
+    fontSize: FontSizes.sm,
+    lineHeight: 20,
+    marginTop: Spacing.md,
+    textAlign: 'center',
+  },
+  bottomSpacer: {
+    height: 100,
+  },
+});

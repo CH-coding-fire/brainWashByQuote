@@ -1,50 +1,156 @@
-# Welcome to your Expo app 👋
+# Brainwash By Quote
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mental health mobile app that plays inspirational quotes randomly to train your mind with positive affirmations.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Quote Playback**: Randomly plays quotes using Text-to-Speech or recorded audio
+- **Playlist Management**: Create and save custom playlists of quotes
+- **Search & Filter**: Find quotes by keywords, sources, or tags with AND/OR logic
+- **Multi-language TTS**: Supports 17+ languages with automatic language detection
+- **Voice Recording**: Record your own voice for personalized quote playback
+- **Configurable Randomness**: Adjust probability distribution between sources and quotes
+- **Background Audio**: Continues playing when app is in background
+- **Data Export**: Export all data as a ZIP file with recordings
 
-   ```bash
-   npm install
-   ```
+## Tech Stack
 
-2. Start the app
+- **Framework**: React Native with Expo (TypeScript), Expo SDK 54
+- **State Management**: 
+  - React Query for async data operations
+  - Zustand for local UI state
+- **Forms**: react-hook-form + zod validation
+- **Audio**: expo-av (playback/recording) + expo-speech (TTS)
+- **Storage**: AsyncStorage + expo-file-system
+- **Export**: jszip + expo-sharing
 
-   ```bash
-   npx expo start
-   ```
+## How to Run
 
-In the output, you'll find options to open the app in a
+### Prerequisites
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Node.js 18+ installed
+- Expo Go app on your mobile device (iOS or Android)
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+### Installation
 
 ```bash
-npm run reset-project
+# Install dependencies
+npm install
+
+# Start the development server
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Running on Device
 
-## Learn more
+1. Scan the QR code with Expo Go (Android) or Camera app (iOS)
+2. The app will load on your device
 
-To learn more about developing your project with Expo, look at the following resources:
+### Running on Emulator
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+# iOS Simulator (macOS only)
+npx expo start --ios
 
-## Join the community
+# Android Emulator
+npx expo start --android
+```
 
-Join our community of developers creating universal apps.
+## App Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+app/
+├── (tabs)/
+│   ├── _layout.tsx      # Tab navigation with FAB
+│   ├── index.tsx        # Home - Playback controls
+│   ├── library.tsx      # Library - Search/Playlists
+│   └── settings.tsx     # Settings - Config/Export
+├── _layout.tsx          # Root layout with providers
+└── add-quote.tsx        # Add Quote modal
+
+components/ui/           # Reusable UI components
+hooks/                   # Custom hooks
+services/                # Audio, storage, export services
+store/                   # Zustand store
+types/                   # TypeScript types
+utils/                   # Utility functions
+constants/               # Theme and constants
+```
+
+## Screens
+
+### Home (Screen A)
+- Play/Stop button with status indicator
+- Cumulative time display
+- Current quote display when playing
+- Test sound button
+- Randomness setting preview
+
+### Library (Screen B)
+- Search bar with AND/OR toggle
+- Tag-based filtering
+- Source grouping with expand/collapse
+- Playlist save/load functionality
+- Edit mode for deletion
+
+### Settings (Screen C)
+- Frequency configuration (seconds/minutes/hours)
+- Probability distribution slider
+- Dark mode toggle (placeholder)
+- Data export functionality
+
+### Add Quote (Screen D)
+- Source and quote input
+- TTS or Recording selection
+- Language picker for TTS
+- Voice recording controls
+- Tag management
+
+## Probability Distribution
+
+The app uses a configurable probability system:
+
+- **Extreme A (slider = 0)**: Each SOURCE has equal probability
+  - Sources with fewer quotes repeat more often
+  
+- **Extreme B (slider = 1)**: Each QUOTE has equal probability
+  - Sources with more quotes dominate playback
+
+The slider interpolates between these extremes using:
+```
+weight(q) = (1-s) × (1/numSources) × (1/quotesInSource) + s × (1/totalQuotes)
+```
+
+## Data Model
+
+```typescript
+interface Quote {
+  id: string;
+  source: string;      // Person or book name
+  content: string;     // The quote text
+  tags: string[];      // Tag IDs
+  audioType: 'tts' | 'recording';
+  recordingPath?: string;
+  language: string;    // TTS language code
+  createdAt: number;
+}
+
+interface Playlist {
+  id: string;
+  name: string;
+  quoteIds: string[];
+  createdAt: number;
+}
+```
+
+## Color Palette
+
+The app uses a calming teal/sage color palette designed for mental wellness:
+
+- **Primary**: Soft teal (#4A9B9B)
+- **Secondary**: Sage green (#8BA888)
+- **Background**: Off-white with green tint (#F7FAF9)
+
+## License
+
+MIT

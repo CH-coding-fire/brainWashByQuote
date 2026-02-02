@@ -1,0 +1,769 @@
+/**
+ * Add Quote Screen (Screen D)
+ * Modal for adding new quotes with TTS or recording
+ */
+
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { TagChip } from '@/components/ui/TagChip';
+import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useAddQuote, useTags } from '@/hooks/useQuotes';
+import { useRecorder } from '@/hooks/useRecorder';
+import { useAddTag } from '@/hooks/useTags';
+import { speakText, stopSpeaking } from '@/services/audioService';
+import { SUPPORTED_LANGUAGES } from '@/types';
+import { detectLanguage, formatDuration } from '@/utils/helpers';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { z } from 'zod';
+
+const quoteSchema = z.object({
+  source: z.string().min(1, 'Source is required'),
+  content: z.string().min(1, 'Quote content is required'),
+});
+
+type QuoteFormData = z.infer<typeof quoteSchema>;
+
+export default function AddQuoteScreen() {
+  const colorScheme = useColorScheme();
+  const colors = Colors[colorScheme ?? 'light'];
+  const insets = useSafeAreaInsets();
+  
+  const { data: existingTags = [] } = useTags();
+  const addQuoteMutation = useAddQuote();
+  const addTagMutation = useAddTag();
+  
+  const recorder = useRecorder();
+  
+  const [audioType, setAudioType] = useState<'tts' | 'recording'>('tts');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('en-US');
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [newTagText, setNewTagText] = useState('');
+  const [showTagInput, setShowTagInput] = useState(false);
+  const [isTesting, setIsTesting] = useState(false);
+  
+  const {
+    control,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm<QuoteFormData>({
+    resolver: zodResolver(quoteSchema),
+    defaultValues: {
+      source: '',
+      content: '',
+    },
+  });
+  
+  const content = watch('content');
+  
+  // Auto-detect language when content changes
+  useEffect(() => {
+    if (content && content.length > 10) {
+      const detectedLang = detectLanguage(content);
+      setSelectedLanguage(detectedLang);
+    }
+  }, [content]);
+  
+  const handleTestTTS = async () => {
+    if (!content) {
+      Alert.alert('No Content', 'Enter a quote first to test TTS');
+      return;
+    }
+    
+    try {
+      setIsTesting(true);
+      await speakText(content, selectedLanguage, () => {
+        setIsTesting(false);
+      });
+    } catch (error) {
+      setIsTesting(false);
+      Alert.alert('Error', 'Failed to play TTS');
+    }
+  };
+  
+  const handleStopTTS = async () => {
+    await stopSpeaking();
+    setIsTesting(false);
+  };
+  
+  const handleAddTag = async () => {
+    if (!newTagText.trim()) return;
+    
+    // Check if tag already exists
+    const existing = existingTags.find(
+      t => t.name.toLowerCase() === newTagText.trim().toLowerCase()
+    );
+    
+    if (existing) {
+      if (!selectedTags.includes(existing.id)) {
+        setSelectedTags([...selectedTags, existing.id]);
+      }
+    } else {
+      try {
+        const newTag = await addTagMutation.mutateAsync(newTagText.trim());
+        setSelectedTags([...selectedTags, newTag.id]);
+      } catch (error: any) {
+        console.error('Add tag error:', error);
+        Alert.alert('Error', `Failed to create tag: ${error?.message || 'Unknown error'}`);
+      }
+    }
+    
+    setNewTagText('');
+    setShowTagInput(false);
+  };
+  
+  const handleRemoveTag = (tagId: string) => {
+    setSelectedTags(selectedTags.filter(id => id !== tagId));
+  };
+  
+  const handleSelectExistingTag = (tagId: string) => {
+    if (selectedTags.includes(tagId)) {
+      handleRemoveTag(tagId);
+    } else {
+      setSelectedTags([...selectedTags, tagId]);
+    }
+  };
+  
+  const onSubmit = async (data: QuoteFormData) => {
+    // Validate recording if that's the selected type
+    if (audioType === 'recording' && !recorder.recordingUri) {
+      Alert.alert('Recording Required', 'Please record your voice for this quote');
+      return;
+    }
+    
+    try {
+      console.log('Saving quote...', { source: data.source, audioType, tagsCount: selectedTags.length });
+      await addQuoteMutation.mutateAsync({
+        quote: {
+          source: data.source.trim(),
+          content: data.content.trim(),
+          audioType,
+          language: selectedLanguage,
+          tags: selectedTags,
+        },
+        tempRecordingUri: recorder.recordingUri || undefined,
+      });
+      
+      console.log('Quote saved successfully');
+      router.back();
+    } catch (error: any) {
+      console.error('Save quote error:', error);
+      Alert.alert('Error', `Failed to save quote: ${error?.message || 'Unknown error'}`);
+    }
+  };
+  
+  const selectedLanguageObj = SUPPORTED_LANGUAGES.find(l => l.code === selectedLanguage);
+  
+  return (
+    <View style={[styles.safeContainer, { backgroundColor: colors.background }]}>
+      <KeyboardAvoidingView
+        style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        {/* Header */}
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <MaterialIcons name="close" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            Add Quote
+          </Text>
+          <View style={{ width: 24 }} />
+        </View>
+        
+        <ScrollView
+          style={styles.form}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Source Input */}
+          <Controller
+            control={control}
+            name="source"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <Input
+                label="Source *"
+                placeholder="e.g., Albert Einstein, Introduction to Psychology"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.source?.message}
+                autoCapitalize="words"
+              />
+            )}
+          />
+          
+          {/* Quote Content */}
+          <Controller
+            control={control}
+            name="content"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <Input
+                label="Quote *"
+                placeholder="Enter the quote text..."
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.content?.message}
+                multiline
+                numberOfLines={4}
+              />
+            )}
+          />
+          
+          {/* Audio Type Selection */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Audio Type
+            </Text>
+            <View style={styles.audioTypeRow}>
+              <TouchableOpacity
+                style={[
+                  styles.audioTypeButton,
+                  { borderColor: colors.border },
+                  audioType === 'tts' && {
+                    backgroundColor: colors.primaryLight,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => setAudioType('tts')}
+              >
+                <MaterialIcons
+                  name="record-voice-over"
+                  size={24}
+                  color={audioType === 'tts' ? colors.primary : colors.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.audioTypeText,
+                    { color: audioType === 'tts' ? colors.primary : colors.textSecondary },
+                  ]}
+                >
+                  Text-to-Speech
+                </Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                style={[
+                  styles.audioTypeButton,
+                  { borderColor: colors.border },
+                  audioType === 'recording' && {
+                    backgroundColor: colors.primaryLight,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => setAudioType('recording')}
+              >
+                <MaterialIcons
+                  name="mic"
+                  size={24}
+                  color={audioType === 'recording' ? colors.primary : colors.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.audioTypeText,
+                    {
+                      color:
+                        audioType === 'recording' ? colors.primary : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  Recording
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          {/* TTS Options */}
+          {audioType === 'tts' && (
+            <Card style={styles.optionsCard}>
+              <TouchableOpacity
+                style={[styles.languageSelector, { borderColor: colors.border }]}
+                onPress={() => setShowLanguageModal(true)}
+              >
+                <View style={styles.languageSelectorContent}>
+                  <Text style={[styles.languageLabel, { color: colors.textSecondary }]}>
+                    Language
+                  </Text>
+                  <Text style={[styles.languageValue, { color: colors.text }]}>
+                    {selectedLanguageObj?.flag} {selectedLanguageObj?.name}
+                  </Text>
+                </View>
+                <MaterialIcons name="chevron-right" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+              
+              <Text style={[styles.ttsNote, { color: colors.textTertiary }]}>
+                Language auto-detected from quote content
+              </Text>
+              
+              <Button
+                title={isTesting ? 'Stop' : 'Test TTS'}
+                onPress={isTesting ? handleStopTTS : handleTestTTS}
+                variant="outline"
+                fullWidth
+                icon={
+                  <MaterialIcons
+                    name={isTesting ? 'stop' : 'play-arrow'}
+                    size={18}
+                    color={colors.primary}
+                  />
+                }
+              />
+            </Card>
+          )}
+          
+          {/* Recording Options */}
+          {audioType === 'recording' && (
+            <Card style={styles.optionsCard}>
+              <View style={styles.recorderContainer}>
+                {/* Recording Status */}
+                <View style={styles.recorderStatus}>
+                  {recorder.state === 'idle' && (
+                    <Text style={[styles.recorderText, { color: colors.textSecondary }]}>
+                      Tap the button to start recording
+                    </Text>
+                  )}
+                  {recorder.state === 'recording' && (
+                    <View style={styles.recordingIndicator}>
+                      <View style={[styles.recordingDot, { backgroundColor: colors.error }]} />
+                      <Text style={[styles.recordingTime, { color: colors.text }]}>
+                        {formatDuration(recorder.duration)}
+                      </Text>
+                    </View>
+                  )}
+                  {recorder.state === 'recorded' && (
+                    <Text style={[styles.recorderText, { color: colors.success }]}>
+                      Recording saved ({formatDuration(recorder.duration)})
+                    </Text>
+                  )}
+                  {recorder.state === 'playing' && (
+                    <Text style={[styles.recorderText, { color: colors.primary }]}>
+                      Playing recording...
+                    </Text>
+                  )}
+                </View>
+                
+                {/* Recording Controls */}
+                <View style={styles.recorderControls}>
+                  {recorder.state === 'idle' && (
+                    <TouchableOpacity
+                      style={[styles.recordButton, { backgroundColor: colors.error }]}
+                      onPress={recorder.startRecording}
+                    >
+                      <MaterialIcons name="mic" size={32} color="#FFFFFF" />
+                    </TouchableOpacity>
+                  )}
+                  
+                  {recorder.state === 'recording' && (
+                    <TouchableOpacity
+                      style={[styles.recordButton, { backgroundColor: colors.error }]}
+                      onPress={recorder.stopRecording}
+                    >
+                      <MaterialIcons name="stop" size={32} color="#FFFFFF" />
+                    </TouchableOpacity>
+                  )}
+                  
+                  {recorder.state === 'recorded' && (
+                    <View style={styles.playbackControls}>
+                      <TouchableOpacity
+                        style={[styles.controlButton, { backgroundColor: colors.primary }]}
+                        onPress={recorder.playRecording}
+                      >
+                        <MaterialIcons name="play-arrow" size={24} color="#FFFFFF" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.controlButton, { backgroundColor: colors.error }]}
+                        onPress={recorder.reset}
+                      >
+                        <MaterialIcons name="delete" size={24} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                  
+                  {recorder.state === 'playing' && (
+                    <TouchableOpacity
+                      style={[styles.recordButton, { backgroundColor: colors.primary }]}
+                      onPress={recorder.stopPlaying}
+                    >
+                      <MaterialIcons name="stop" size={32} color="#FFFFFF" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                
+                {recorder.error && (
+                  <Text style={[styles.errorText, { color: colors.error }]}>
+                    {recorder.error}
+                  </Text>
+                )}
+              </View>
+            </Card>
+          )}
+          
+          {/* Tags */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              Tags (Optional)
+            </Text>
+            
+            {/* Selected Tags */}
+            <View style={styles.tagsContainer}>
+              {selectedTags.map(tagId => {
+                const tag = existingTags.find(t => t.id === tagId);
+                return tag ? (
+                  <TagChip
+                    key={tagId}
+                    label={tag.name}
+                    selected
+                    onRemove={() => handleRemoveTag(tagId)}
+                  />
+                ) : null;
+              })}
+              
+              {showTagInput ? (
+                <View style={[styles.tagInput, { borderColor: colors.primary }]}>
+                  <Input
+                    placeholder="Tag name"
+                    value={newTagText}
+                    onChangeText={setNewTagText}
+                    onSubmitEditing={handleAddTag}
+                    autoFocus
+                    containerStyle={styles.tagInputContainer}
+                  />
+                  <TouchableOpacity onPress={handleAddTag}>
+                    <MaterialIcons name="check" size={20} color={colors.primary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => setShowTagInput(false)}>
+                    <MaterialIcons name="close" size={20} color={colors.textSecondary} />
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={[styles.addTagButton, { borderColor: colors.border }]}
+                  onPress={() => setShowTagInput(true)}
+                >
+                  <MaterialIcons name="add" size={16} color={colors.primary} />
+                  <Text style={[styles.addTagText, { color: colors.primary }]}>
+                    Add Tag
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            
+            {/* Existing Tags */}
+            {existingTags.length > 0 && (
+              <View style={styles.existingTags}>
+                <Text style={[styles.existingTagsLabel, { color: colors.textSecondary }]}>
+                  Existing tags:
+                </Text>
+                <View style={styles.existingTagsList}>
+                  {existingTags
+                    .filter(t => !selectedTags.includes(t.id))
+                    .slice(0, 10)
+                    .map(tag => (
+                      <TagChip
+                        key={tag.id}
+                        label={tag.name}
+                        variant="outline"
+                        onPress={() => handleSelectExistingTag(tag.id)}
+                      />
+                    ))}
+                </View>
+              </View>
+            )}
+          </View>
+          
+          {/* Submit Button */}
+          <Button
+            title="Save Quote"
+            onPress={handleSubmit(onSubmit)}
+            variant="primary"
+            fullWidth
+            loading={addQuoteMutation.isPending}
+            style={styles.submitButton}
+          />
+          
+          <View style={styles.bottomSpacer} />
+        </ScrollView>
+        
+        {/* Language Selection Modal */}
+        {showLanguageModal && (
+          <View style={[styles.modalOverlay, { backgroundColor: colors.overlay }]}>
+            <View style={[styles.languageModal, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>
+                Select Language
+              </Text>
+              <ScrollView style={styles.languageList}>
+                {SUPPORTED_LANGUAGES.map(lang => (
+                  <TouchableOpacity
+                    key={lang.code}
+                    style={[
+                      styles.languageItem,
+                      { borderBottomColor: colors.border },
+                      selectedLanguage === lang.code && {
+                        backgroundColor: colors.primaryLight,
+                      },
+                    ]}
+                    onPress={() => {
+                      setSelectedLanguage(lang.code);
+                      setShowLanguageModal(false);
+                    }}
+                  >
+                    <Text style={styles.languageFlag}>{lang.flag}</Text>
+                    <Text style={[styles.languageName, { color: colors.text }]}>
+                      {lang.name}
+                    </Text>
+                    {selectedLanguage === lang.code && (
+                      <MaterialIcons name="check" size={20} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              <Button
+                title="Cancel"
+                onPress={() => setShowLanguageModal(false)}
+                variant="ghost"
+              />
+            </View>
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeContainer: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+    paddingHorizontal: Spacing.lg,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+  },
+  headerTitle: {
+    fontSize: FontSizes.lg,
+    fontWeight: FontWeights.semibold,
+  },
+  form: {
+    flex: 1,
+    paddingTop: Spacing.lg,
+  },
+  section: {
+    marginBottom: Spacing.lg,
+  },
+  sectionTitle: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.semibold,
+    marginBottom: Spacing.sm,
+  },
+  audioTypeRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  audioTypeButton: {
+    flex: 1,
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 2,
+  },
+  audioTypeText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+    marginTop: Spacing.sm,
+  },
+  optionsCard: {
+    marginBottom: Spacing.lg,
+  },
+  languageSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+    marginBottom: Spacing.sm,
+  },
+  languageSelectorContent: {
+    flex: 1,
+  },
+  languageLabel: {
+    fontSize: FontSizes.xs,
+    marginBottom: 2,
+  },
+  languageValue: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.medium,
+  },
+  ttsNote: {
+    fontSize: FontSizes.xs,
+    marginBottom: Spacing.md,
+  },
+  recorderContainer: {
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+  },
+  recorderStatus: {
+    marginBottom: Spacing.lg,
+    alignItems: 'center',
+  },
+  recorderText: {
+    fontSize: FontSizes.sm,
+  },
+  recordingIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  recordingDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginRight: Spacing.sm,
+  },
+  recordingTime: {
+    fontSize: FontSizes.xl,
+    fontWeight: FontWeights.semibold,
+    fontVariant: ['tabular-nums'],
+  },
+  recorderControls: {
+    alignItems: 'center',
+  },
+  recordButton: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playbackControls: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  controlButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorText: {
+    fontSize: FontSizes.sm,
+    marginTop: Spacing.md,
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  addTagButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  addTagText: {
+    fontSize: FontSizes.sm,
+    marginLeft: Spacing.xs,
+  },
+  tagInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    minWidth: 150,
+    borderWidth: 1,
+    borderRadius: BorderRadius.md,
+    paddingRight: Spacing.sm,
+  },
+  tagInputContainer: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  existingTags: {
+    marginTop: Spacing.md,
+  },
+  existingTagsLabel: {
+    fontSize: FontSizes.xs,
+    marginBottom: Spacing.sm,
+  },
+  existingTagsList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  submitButton: {
+    marginTop: Spacing.md,
+  },
+  bottomSpacer: {
+    height: 50,
+  },
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.lg,
+  },
+  languageModal: {
+    width: '100%',
+    maxWidth: 400,
+    maxHeight: '80%',
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+  },
+  modalTitle: {
+    fontSize: FontSizes.lg,
+    fontWeight: FontWeights.semibold,
+    marginBottom: Spacing.md,
+    textAlign: 'center',
+  },
+  languageList: {
+    maxHeight: 400,
+  },
+  languageItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+  },
+  languageFlag: {
+    fontSize: 24,
+    marginRight: Spacing.md,
+  },
+  languageName: {
+    flex: 1,
+    fontSize: FontSizes.md,
+  },
+});
