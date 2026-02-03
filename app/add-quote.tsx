@@ -239,7 +239,7 @@ export default function AddQuoteScreen() {
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
                       label="Source *"
-                      placeholder="e.g., Albert Einstein, Introduction to Psychology"
+                      placeholder="e.g., Albert Einstein"
                       value={value}
                       onChangeText={(text) => {
                         onChange(text);
@@ -542,13 +542,46 @@ export default function AddQuoteScreen() {
           )}
           
           {/* Tags */}
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Tags (Optional)
-            </Text>
+          <View style={styles.tagsSection}>
+            {/* Header with Add button */}
+            <View style={styles.tagsSectionHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>
+                Tags
+              </Text>
+              {!showTagInput && (
+                <TouchableOpacity
+                  style={[styles.addTagButtonCompact, { backgroundColor: colors.primaryLight }]}
+                  onPress={() => setShowTagInput(true)}
+                >
+                  <MaterialIcons name="add" size={18} color={colors.primary} />
+                  <Text style={[styles.addTagText, { color: colors.primary }]}>New tag</Text>
+                </TouchableOpacity>
+              )}
+            </View>
             
-            {/* Selected Tags */}
+            {/* Tag input (when adding new) */}
+            {showTagInput && (
+              <View style={[styles.tagInputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Input
+                  placeholder="Enter tag name..."
+                  value={newTagText}
+                  onChangeText={setNewTagText}
+                  onSubmitEditing={handleAddTag}
+                  autoFocus
+                  containerStyle={styles.tagInputContainer}
+                />
+                <TouchableOpacity onPress={handleAddTag} style={styles.tagInputAction}>
+                  <MaterialIcons name="check" size={20} color={colors.primary} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => setShowTagInput(false)} style={styles.tagInputAction}>
+                  <MaterialIcons name="close" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
+              </View>
+            )}
+            
+            {/* All tags (selected + existing) */}
             <View style={styles.tagsContainer}>
+              {/* Selected tags first */}
               {selectedTags.map(tagId => {
                 const tag = existingTags.find(t => t.id === tagId);
                 return tag ? (
@@ -560,58 +593,19 @@ export default function AddQuoteScreen() {
                   />
                 ) : null;
               })}
-              
-              {showTagInput ? (
-                <View style={[styles.tagInput, { borderColor: colors.primary }]}>
-                  <Input
-                    placeholder="Tag name"
-                    value={newTagText}
-                    onChangeText={setNewTagText}
-                    onSubmitEditing={handleAddTag}
-                    autoFocus
-                    containerStyle={styles.tagInputContainer}
+              {/* Existing unselected tags */}
+              {existingTags
+                .filter(t => !selectedTags.includes(t.id))
+                .slice(0, 8)
+                .map(tag => (
+                  <TagChip
+                    key={tag.id}
+                    label={tag.name}
+                    variant="outline"
+                    onPress={() => handleSelectExistingTag(tag.id)}
                   />
-                  <TouchableOpacity onPress={handleAddTag}>
-                    <MaterialIcons name="check" size={20} color={colors.primary} />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setShowTagInput(false)}>
-                    <MaterialIcons name="close" size={20} color={colors.textSecondary} />
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <TouchableOpacity
-                  style={[styles.addTagButton, { borderColor: colors.border }]}
-                  onPress={() => setShowTagInput(true)}
-                >
-                  <MaterialIcons name="add" size={16} color={colors.primary} />
-                  <Text style={[styles.addTagText, { color: colors.primary }]}>
-                    Add Tag
-                  </Text>
-                </TouchableOpacity>
-              )}
+                ))}
             </View>
-            
-            {/* Existing Tags */}
-            {existingTags.length > 0 && (
-              <View style={styles.existingTags}>
-                <Text style={[styles.existingTagsLabel, { color: colors.textSecondary }]}>
-                  Existing tags:
-                </Text>
-                <View style={styles.existingTagsList}>
-                  {existingTags
-                    .filter(t => !selectedTags.includes(t.id))
-                    .slice(0, 10)
-                    .map(tag => (
-                      <TagChip
-                        key={tag.id}
-                        label={tag.name}
-                        variant="outline"
-                        onPress={() => handleSelectExistingTag(tag.id)}
-                      />
-                    ))}
-                </View>
-              </View>
-            )}
           </View>
           
           {/* Submit Button */}
@@ -880,47 +874,46 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     marginTop: Spacing.md,
   },
+  tagsSection: {
+    marginBottom: Spacing.lg,
+  },
+  tagsSectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
+    gap: Spacing.xs,
   },
-  addTagButton: {
+  addTagButtonCompact: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.xs,
+    paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.full,
-    borderWidth: 1,
-    borderStyle: 'dashed',
+    borderRadius: BorderRadius.md,
   },
   addTagText: {
     fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
     marginLeft: Spacing.xs,
   },
-  tagInput: {
+  tagInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
-    minWidth: 150,
     borderWidth: 1,
     borderRadius: BorderRadius.md,
-    paddingRight: Spacing.sm,
+    marginBottom: Spacing.sm,
+    paddingRight: Spacing.xs,
   },
   tagInputContainer: {
     flex: 1,
     marginBottom: 0,
   },
-  existingTags: {
-    marginTop: Spacing.md,
-  },
-  existingTagsLabel: {
-    fontSize: FontSizes.xs,
-    marginBottom: Spacing.sm,
-  },
-  existingTagsList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  tagInputAction: {
+    padding: Spacing.xs,
   },
   submitButton: {
     marginTop: Spacing.md,
