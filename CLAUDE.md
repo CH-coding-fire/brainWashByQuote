@@ -83,6 +83,8 @@ Screen D: the quote add options. The button to open this screen should be someth
 - A dropdown button allows browsing all existing sources without typing
 - This helps users select existing sources conveniently and prevents typos to ensure consistency.
 
+**Quote paste button:** The quote content field has a "Paste" button that allows users to quickly paste text from their clipboard. This supports the common user flow of copying a quote from elsewhere and pasting it into the app.
+
 2. 
 Regarding to when the playlist is playing
 

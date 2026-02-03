@@ -17,6 +17,7 @@ import { SUPPORTED_LANGUAGES } from '@/types';
 import { detectLanguage, formatDuration } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { zodResolver } from '@hookform/resolvers/zod';
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -311,23 +312,46 @@ export default function AddQuoteScreen() {
             )}
           </View>
           
-          {/* Quote Content */}
-          <Controller
-            control={control}
-            name="content"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input
-                label="Quote *"
-                placeholder="Enter the quote text..."
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                error={errors.content?.message}
-                multiline
-                numberOfLines={4}
-              />
-            )}
-          />
+          {/* Quote Content with Paste Button */}
+          <View style={styles.quoteInputContainer}>
+            <View style={styles.quoteInputHeader}>
+              <Text style={[styles.quoteInputLabel, { color: colors.text }]}>Quote *</Text>
+              <TouchableOpacity
+                style={[styles.pasteButton, { backgroundColor: colors.primaryLight }]}
+                onPress={async () => {
+                  try {
+                    const text = await Clipboard.getStringAsync();
+                    if (text) {
+                      setValue('content', text);
+                    } else {
+                      Alert.alert('Clipboard Empty', 'No text found in clipboard');
+                    }
+                  } catch (error) {
+                    Alert.alert('Error', 'Failed to access clipboard');
+                  }
+                }}
+                accessibilityLabel="Paste from clipboard"
+              >
+                <MaterialIcons name="content-paste" size={16} color={colors.primary} />
+                <Text style={[styles.pasteButtonText, { color: colors.primary }]}>Paste</Text>
+              </TouchableOpacity>
+            </View>
+            <Controller
+              control={control}
+              name="content"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input
+                  placeholder="Enter the quote text..."
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  error={errors.content?.message}
+                  multiline
+                  numberOfLines={4}
+                />
+              )}
+            />
+          </View>
           
           {/* Audio Type Selection */}
           <View style={styles.section}>
@@ -671,6 +695,31 @@ const styles = StyleSheet.create({
   form: {
     flex: 1,
     paddingTop: Spacing.lg,
+  },
+  quoteInputContainer: {
+    marginBottom: Spacing.md,
+  },
+  quoteInputHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  quoteInputLabel: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+  },
+  pasteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+  },
+  pasteButtonText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+    marginLeft: Spacing.xs,
   },
   sourceInputContainer: {
     position: 'relative',
