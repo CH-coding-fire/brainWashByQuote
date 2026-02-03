@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { TagChip } from '@/components/ui/TagChip';
 import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAddQuote, useTags } from '@/hooks/useQuotes';
+import { useAddQuote, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
 import { speakText, stopSpeaking } from '@/services/audioService';
@@ -18,7 +18,7 @@ import { detectLanguage, formatDuration } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
   Alert,
@@ -46,8 +46,15 @@ export default function AddQuoteScreen() {
   const insets = useSafeAreaInsets();
   
   const { data: existingTags = [] } = useTags();
+  const { data: existingQuotes = [] } = useQuotes();
   const addQuoteMutation = useAddQuote();
   const addTagMutation = useAddTag();
+  
+  // Get unique sources from existing quotes
+  const existingSources = useMemo(() => {
+    const sources = [...new Set(existingQuotes.map(q => q.source))];
+    return sources.sort((a, b) => a.localeCompare(b));
+  }, [existingQuotes]);
   
   const recorder = useRecorder();
   
@@ -58,11 +65,13 @@ export default function AddQuoteScreen() {
   const [newTagText, setNewTagText] = useState('');
   const [showTagInput, setShowTagInput] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const [showSourceSuggestions, setShowSourceSuggestions] = useState(false);
   
   const {
     control,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<QuoteFormData>({
     resolver: zodResolver(quoteSchema),
@@ -73,6 +82,16 @@ export default function AddQuoteScreen() {
   });
   
   const content = watch('content');
+  const sourceValue = watch('source');
+  
+  // Filter source suggestions based on input
+  const sourceSuggestions = useMemo(() => {
+    if (!sourceValue || sourceValue.length === 0) return [];
+    const lower = sourceValue.toLowerCase();
+    return existingSources.filter(s => 
+      s.toLowerCase().includes(lower) && s.toLowerCase() !== lower
+    );
+  }, [sourceValue, existingSources]);
   
   // Auto-detect language when content changes
   useEffect(() => {
@@ -197,22 +216,58 @@ export default function AddQuoteScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Source Input */}
-          <Controller
-            control={control}
-            name="source"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <Input
-                label="Source *"
-                placeholder="e.g., Albert Einstein, Introduction to Psychology"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                error={errors.source?.message}
-                autoCapitalize="words"
-              />
+          {/* Source Input with Suggestions */}
+          <View style={styles.sourceInputContainer}>
+            <Controller
+              control={control}
+              name="source"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <Input
+                  label="Source *"
+                  placeholder="e.g., Albert Einstein, Introduction to Psychology"
+                  value={value}
+                  onChangeText={(text) => {
+                    onChange(text);
+                    setShowSourceSuggestions(text.length > 0);
+                  }}
+                  onBlur={() => {
+                    onBlur();
+                    // Delay hiding suggestions to allow tap to register
+                    setTimeout(() => setShowSourceSuggestions(false), 200);
+                  }}
+                  onFocus={() => setShowSourceSuggestions(value?.length > 0)}
+                  error={errors.source?.message}
+                  autoCapitalize="words"
+                />
+              )}
+            />
+            
+            {/* Source Suggestions Dropdown */}
+            {showSourceSuggestions && sourceSuggestions.length > 0 && (
+              <View style={[styles.suggestionsDropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.suggestionsLabel, { color: colors.textSecondary }]}>
+                  Existing sources:
+                </Text>
+                <ScrollView style={styles.suggestionsList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                  {sourceSuggestions.slice(0, 5).map(source => (
+                    <TouchableOpacity
+                      key={source}
+                      style={[styles.suggestionItem, { borderBottomColor: colors.border }]}
+                      onPress={() => {
+                        setValue('source', source);
+                        setShowSourceSuggestions(false);
+                      }}
+                    >
+                      <MaterialIcons name="person" size={16} color={colors.primary} />
+                      <Text style={[styles.suggestionText, { color: colors.text }]} numberOfLines={1}>
+                        {source}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
             )}
-          />
+          </View>
           
           {/* Quote Content */}
           <Controller
@@ -574,6 +629,44 @@ const styles = StyleSheet.create({
   form: {
     flex: 1,
     paddingTop: Spacing.lg,
+  },
+  sourceInputContainer: {
+    position: 'relative',
+    zIndex: 10,
+  },
+  suggestionsDropdown: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    borderWidth: 1,
+    borderRadius: BorderRadius.md,
+    marginTop: -Spacing.sm,
+    maxHeight: 180,
+    zIndex: 100,
+  },
+  suggestionsLabel: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+    paddingHorizontal: Spacing.md,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.xs,
+    textTransform: 'uppercase',
+  },
+  suggestionsList: {
+    maxHeight: 150,
+  },
+  suggestionItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderBottomWidth: 1,
+  },
+  suggestionText: {
+    fontSize: FontSizes.md,
+    marginLeft: Spacing.sm,
+    flex: 1,
   },
   section: {
     marginBottom: Spacing.lg,
