@@ -54,26 +54,73 @@ export async function requestAudioPermissions(): Promise<boolean> {
 
 // ============ TTS Playback ============
 
+// Flag to track if speech should be stopped
+let shouldStopSpeech = false;
+
 /**
- * Speaks text using the system TTS
+ * Parses text for time delay markers like {{5s}}, {{15s}}, etc.
+ * Returns an array of segments with text and optional delay
  */
-export async function speakText(
-  text: string,
-  language: string = 'en-US',
-  onDone?: () => void
-): Promise<void> {
-  // Stop any current speech
-  await stopSpeaking();
+interface TextSegment {
+  text: string;
+  delayAfter?: number; // delay in milliseconds
+}
+
+function parseTimeDelayMarkers(text: string): TextSegment[] {
+  // Regex to match {{Xs}} or {{XXs}} patterns
+  const markerRegex = /\{\{(\d+)s\}\}/g;
+  const segments: TextSegment[] = [];
   
+  let lastIndex = 0;
+  let match;
+  
+  while ((match = markerRegex.exec(text)) !== null) {
+    // Add text before the marker
+    const textBefore = text.slice(lastIndex, match.index).trim();
+    if (textBefore) {
+      const delaySeconds = parseInt(match[1], 10);
+      segments.push({
+        text: textBefore,
+        delayAfter: delaySeconds * 1000, // Convert to milliseconds
+      });
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  
+  // Add remaining text after the last marker
+  const remainingText = text.slice(lastIndex).trim();
+  if (remainingText) {
+    segments.push({ text: remainingText });
+  }
+  
+  // If no markers found, return the whole text as one segment
+  if (segments.length === 0 && text.trim()) {
+    segments.push({ text: text.trim() });
+  }
+  
+  return segments;
+}
+
+/**
+ * Helper to delay execution
+ */
+function delay(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Speaks a single text segment using the system TTS
+ */
+async function speakSegment(
+  text: string,
+  language: string = 'en-US'
+): Promise<void> {
   return new Promise((resolve) => {
     Speech.speak(text, {
       language,
       rate: 0.9, // Slightly slower for clarity
       pitch: 1.0,
-      onDone: () => {
-        onDone?.();
-        resolve();
-      },
+      onDone: () => resolve(),
       onError: (error) => {
         console.error('TTS error:', error);
         resolve();
@@ -83,9 +130,63 @@ export async function speakText(
 }
 
 /**
+ * Speaks text using the system TTS, with support for time delay markers
+ * Markers like {{5s}} or {{15s}} will insert pauses for self-quizzing
+ */
+export async function speakText(
+  text: string,
+  language: string = 'en-US',
+  onDone?: () => void
+): Promise<void> {
+  // Stop any current speech
+  await stopSpeaking();
+  shouldStopSpeech = false;
+  
+  // Parse text for time delay markers
+  const segments = parseTimeDelayMarkers(text);
+  
+  // If only one segment with no delay, use simple speech
+  if (segments.length === 1 && !segments[0].delayAfter) {
+    return new Promise((resolve) => {
+      Speech.speak(segments[0].text, {
+        language,
+        rate: 0.9,
+        pitch: 1.0,
+        onDone: () => {
+          onDone?.();
+          resolve();
+        },
+        onError: (error) => {
+          console.error('TTS error:', error);
+          resolve();
+        },
+      });
+    });
+  }
+  
+  // Speak segments with delays between them
+  for (let i = 0; i < segments.length; i++) {
+    if (shouldStopSpeech) break;
+    
+    const segment = segments[i];
+    
+    // Speak the text segment
+    await speakSegment(segment.text, language);
+    
+    // Add delay after if specified (and not the last segment or if stopped)
+    if (segment.delayAfter && i < segments.length - 1 && !shouldStopSpeech) {
+      await delay(segment.delayAfter);
+    }
+  }
+  
+  onDone?.();
+}
+
+/**
  * Stops any current TTS speech
  */
 export async function stopSpeaking(): Promise<void> {
+  shouldStopSpeech = true;
   try {
     await Speech.stop();
   } catch (error) {

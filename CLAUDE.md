@@ -85,6 +85,12 @@ Screen D: the quote add options. The button to open this screen should be someth
 
 **Quote paste button:** The quote content field has a "Paste" button that allows users to quickly paste text from their clipboard. This supports the common user flow of copying a quote from elsewhere and pasting it into the app.
 
+**Time delay markers for quizzing:** Users can insert pause markers for self-quizzing:
+- Two buttons next to Paste: "5s" and "15s"
+- Clicking inserts `{{5s}}` or `{{15s}}` at the end of the current text
+- Format: `{{Xs}}` where X is seconds - e.g., "What's the capital of France? {{5s}} Paris!"
+- TTS implementation: The `speakText` function in `audioService.ts` parses these markers, splits text into segments, and inserts delays between them. Supports any number of seconds (e.g., `{{10s}}`, `{{30s}}`)
+
 **Multi-quote input:** Users can add multiple quotes at once:
 - After entering a quote, click "Lock & add another quote" to lock it and add more
 - Locked quotes are displayed above the input and can be deleted

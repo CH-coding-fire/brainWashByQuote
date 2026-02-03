@@ -368,26 +368,50 @@ export default function AddQuoteScreen() {
               <Text style={[styles.quoteInputLabel, { color: colors.text }]}>
                 Quote {totalQuoteCount > 1 ? `(${totalQuoteCount} quotes)` : '*'}
               </Text>
-              {/* Only show paste button when there's an active input */}
-              <TouchableOpacity
-                style={[styles.pasteButton, { backgroundColor: colors.primaryLight }]}
-                onPress={async () => {
-                  try {
-                    const text = await Clipboard.getStringAsync();
-                    if (text) {
-                      setValue('content', text);
-                    } else {
-                      Alert.alert('Clipboard Empty', 'No text found in clipboard');
+              {/* Action buttons: Paste + Time delays */}
+              <View style={styles.quoteActionButtons}>
+                <TouchableOpacity
+                  style={[styles.timeDelayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => {
+                    const currentContent = content || '';
+                    setValue('content', currentContent + '{{5s}}');
+                  }}
+                  accessibilityLabel="Insert 5 second pause"
+                >
+                  <MaterialIcons name="timer" size={14} color={colors.textSecondary} />
+                  <Text style={[styles.timeDelayButtonText, { color: colors.textSecondary }]}>5s</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.timeDelayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => {
+                    const currentContent = content || '';
+                    setValue('content', currentContent + '{{15s}}');
+                  }}
+                  accessibilityLabel="Insert 15 second pause"
+                >
+                  <MaterialIcons name="timer" size={14} color={colors.textSecondary} />
+                  <Text style={[styles.timeDelayButtonText, { color: colors.textSecondary }]}>15s</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.pasteButton, { backgroundColor: colors.primaryLight }]}
+                  onPress={async () => {
+                    try {
+                      const text = await Clipboard.getStringAsync();
+                      if (text) {
+                        setValue('content', text);
+                      } else {
+                        Alert.alert('Clipboard Empty', 'No text found in clipboard');
+                      }
+                    } catch (error) {
+                      Alert.alert('Error', 'Failed to access clipboard');
                     }
-                  } catch (error) {
-                    Alert.alert('Error', 'Failed to access clipboard');
-                  }
-                }}
-                accessibilityLabel="Paste from clipboard"
-              >
-                <MaterialIcons name="content-paste" size={16} color={colors.primary} />
-                <Text style={[styles.pasteButtonText, { color: colors.primary }]}>Paste</Text>
-              </TouchableOpacity>
+                  }}
+                  accessibilityLabel="Paste from clipboard"
+                >
+                  <MaterialIcons name="content-paste" size={16} color={colors.primary} />
+                  <Text style={[styles.pasteButtonText, { color: colors.primary }]}>Paste</Text>
+                </TouchableOpacity>
+              </View>
             </View>
             
             {/* Locked Quotes Display */}
@@ -818,6 +842,24 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.medium,
     marginLeft: Spacing.xs,
+  },
+  quoteActionButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  timeDelayButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  timeDelayButtonText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
+    marginLeft: 2,
   },
   lockedQuotesContainer: {
     marginBottom: Spacing.sm,
