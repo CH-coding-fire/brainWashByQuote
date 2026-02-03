@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
+  TextInput,
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router } from 'expo-router';
@@ -24,11 +25,14 @@ import { Colors, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAppStore } from '@/store/useAppStore';
 import { useQuotes, useSettings, useTags } from '@/hooks/useQuotes';
+import { useUpdateSettings } from '@/hooks/useSettings';
 import { usePlaybackEngine } from '@/hooks/usePlaybackEngine';
 import { playTestSound } from '@/services/audioService';
 import { formatDuration } from '@/utils/helpers';
 import { getProbabilityDescription } from '@/utils/probability';
-import { Quote } from '@/types';
+import { Quote, Settings } from '@/types';
+
+type FrequencyUnit = Settings['frequencyUnit'];
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -37,6 +41,7 @@ export default function HomeScreen() {
   const { data: quotes = [], isLoading, isError, refetch } = useQuotes();
   const { data: tags = [] } = useTags();
   const { data: settings } = useSettings();
+  const updateSettingsMutation = useUpdateSettings();
   
   const {
     playbackStatus,
@@ -50,6 +55,32 @@ export default function HomeScreen() {
   
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [displayTime, setDisplayTime] = useState(cumulativeTimeMs);
+  const [localFrequency, setLocalFrequency] = useState('10');
+  
+  // Sync frequency state when settings load
+  useEffect(() => {
+    if (settings?.frequencyValue !== undefined) {
+      setLocalFrequency(String(settings.frequencyValue));
+    }
+  }, [settings?.frequencyValue]);
+  
+  const handleFrequencyChange = (value: string) => {
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setLocalFrequency(numericValue);
+  };
+  
+  const handleFrequencyBlur = () => {
+    const num = parseInt(localFrequency, 10);
+    if (!isNaN(num) && num > 0) {
+      updateSettingsMutation.mutate({ frequencyValue: num });
+    } else {
+      setLocalFrequency(String(settings?.frequencyValue ?? 10));
+    }
+  };
+  
+  const handleUnitChange = (unit: FrequencyUnit) => {
+    updateSettingsMutation.mutate({ frequencyUnit: unit });
+  };
   
   // Update display time every second when running
   useEffect(() => {
@@ -113,95 +144,147 @@ export default function HomeScreen() {
         <Text style={[styles.title, { color: colors.text }]}>
           Brainwash By Quote
         </Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Train your mind with inspiring words
-        </Text>
       </View>
       
-      {/* Status Card */}
+      {/* Compact Status Card */}
       <Card style={styles.statusCard}>
-        <View style={styles.statusHeader}>
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor: isRunning ? colors.successLight : colors.border,
-              },
-            ]}
-          >
+        <View style={styles.statusRow}>
+          {/* Status Badge + Time */}
+          <View style={styles.statusLeft}>
             <View
               style={[
-                styles.statusDot,
+                styles.statusBadge,
                 {
-                  backgroundColor: isRunning ? colors.success : colors.textSecondary,
+                  backgroundColor: isRunning ? colors.successLight : colors.border,
                 },
               ]}
+            >
+              <View
+                style={[
+                  styles.statusDot,
+                  {
+                    backgroundColor: isRunning ? colors.success : colors.textSecondary,
+                  },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.statusText,
+                  {
+                    color: isRunning ? colors.success : colors.textSecondary,
+                  },
+                ]}
+              >
+                {isRunning ? 'Running' : 'Stopped'}
+              </Text>
+            </View>
+            <View style={styles.timeContainer}>
+              <Text style={[styles.timeLabel, { color: colors.textSecondary }]}>
+                Total Time
+              </Text>
+              <Text style={[styles.timeValue, { color: colors.text }]}>
+                {formatDuration(displayTime)}
+              </Text>
+            </View>
+          </View>
+          
+          {/* Play/Stop Button */}
+          <TouchableOpacity
+            style={[
+              styles.playButton,
+              {
+                backgroundColor: isRunning ? colors.error : colors.primary,
+              },
+              Shadows.md,
+            ]}
+            onPress={handleTogglePlayback}
+            activeOpacity={0.8}
+            accessibilityLabel={isRunning ? 'Stop playback' : 'Start playback'}
+            accessibilityRole="button"
+          >
+            <MaterialIcons
+              name={isRunning ? 'stop' : 'play-arrow'}
+              size={32}
+              color="#FFFFFF"
             />
-            <Text
-              style={[
-                styles.statusText,
-                {
-                  color: isRunning ? colors.success : colors.textSecondary,
-                },
-              ]}
-            >
-              {isRunning ? 'Running' : 'Stopped'}
-            </Text>
-          </View>
+          </TouchableOpacity>
         </View>
-        
-        {/* Time Display */}
-        <View style={styles.timeContainer}>
-          <Text style={[styles.timeLabel, { color: colors.textSecondary }]}>
-            Total Time Played
-          </Text>
-          <Text style={[styles.timeValue, { color: colors.text }]}>
-            {formatDuration(displayTime)}
-          </Text>
-        </View>
-        
-        {/* Current Quote */}
-        {currentQuote && (
-          <View style={[styles.currentQuote, { backgroundColor: colors.primaryLight }]}>
-            <MaterialIcons name="format-quote" size={20} color={colors.primary} />
-            <Text
-              style={[styles.currentQuoteText, { color: colors.text }]}
-              numberOfLines={2}
-            >
-              "{currentQuote.content}"
-            </Text>
-            <Text style={[styles.currentQuoteSource, { color: colors.textSecondary }]}>
-              — {currentQuote.source}
-            </Text>
-          </View>
-        )}
-        
-        {/* Play/Stop Button */}
-        <TouchableOpacity
-          style={[
-            styles.playButton,
-            {
-              backgroundColor: isRunning ? colors.error : colors.primary,
-            },
-            Shadows.lg,
-          ]}
-          onPress={handleTogglePlayback}
-          activeOpacity={0.8}
-          accessibilityLabel={isRunning ? 'Stop playback' : 'Start playback'}
-          accessibilityRole="button"
-        >
-          <MaterialIcons
-            name={isRunning ? 'stop' : 'play-arrow'}
-            size={48}
-            color="#FFFFFF"
-          />
-        </TouchableOpacity>
         
         {!canStart && !isRunning && (
           <Text style={[styles.noPlaylistText, { color: colors.textSecondary }]}>
             Select quotes in Library to start
           </Text>
         )}
+        
+        {/* Current Quote - Show full quote */}
+        {currentQuote && (
+          <View style={[styles.currentQuote, { backgroundColor: colors.primaryLight }]}>
+            <View style={styles.currentQuoteHeader}>
+              <MaterialIcons name="volume-up" size={16} color={colors.primary} />
+              <Text style={[styles.currentQuoteSourceInline, { color: colors.primary }]}>
+                {currentQuote.source}
+              </Text>
+            </View>
+            <Text style={[styles.currentQuoteText, { color: colors.text }]}>
+              "{currentQuote.content}"
+            </Text>
+          </View>
+        )}
+      </Card>
+      
+      {/* Quote Frequency - Important setting */}
+      <Card style={styles.frequencyCard}>
+        <View style={styles.frequencyHeader}>
+          <MaterialIcons name="timer" size={18} color={colors.primary} />
+          <Text style={[styles.frequencyTitle, { color: colors.text }]}>
+            Quote Frequency
+          </Text>
+        </View>
+        <View style={styles.frequencyRow}>
+          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.frequencyText, { color: colors.text }]}
+              value={localFrequency}
+              onChangeText={handleFrequencyChange}
+              onBlur={handleFrequencyBlur}
+              keyboardType="number-pad"
+              selectTextOnFocus
+            />
+          </View>
+          <View style={styles.unitToggle}>
+            {(['seconds', 'minutes', 'hours'] as FrequencyUnit[]).map(unit => (
+              <TouchableOpacity
+                key={unit}
+                style={[
+                  styles.unitButton,
+                  { borderColor: colors.border },
+                  settings?.frequencyUnit === unit && {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => handleUnitChange(unit)}
+              >
+                <Text
+                  style={[
+                    styles.unitButtonText,
+                    {
+                      color:
+                        settings?.frequencyUnit === unit
+                          ? '#FFFFFF'
+                          : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  {unit === 'seconds' ? 'Sec' : unit === 'minutes' ? 'Min' : 'Hr'}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+          A quote plays every {localFrequency || '0'} {settings?.frequencyUnit || 'seconds'}
+        </Text>
       </Card>
       
       {/* Playlist Info */}
@@ -235,44 +318,44 @@ export default function HomeScreen() {
         />
       </Card>
       
-      {/* Randomness Info */}
-      <Card style={styles.infoCard}>
-        <View style={styles.infoHeader}>
-          <MaterialIcons name="tune" size={20} color={colors.primary} />
-          <Text style={[styles.infoTitle, { color: colors.text }]}>
-            Randomness Setting
+      {/* Quick Actions Row */}
+      <View style={styles.quickActionsRow}>
+        {/* Randomness Info */}
+        <Card style={styles.quickActionCard}>
+          <View style={styles.quickActionHeader}>
+            <MaterialIcons name="tune" size={16} color={colors.primary} />
+            <Text style={[styles.quickActionTitle, { color: colors.text }]}>
+              Randomness
+            </Text>
+          </View>
+          <Text style={[styles.quickActionDesc, { color: colors.textSecondary }]} numberOfLines={2}>
+            {settings ? getProbabilityDescription(settings.probabilityBalance).split('.')[0] : '...'}
           </Text>
-        </View>
-        <Text style={[styles.probabilityDesc, { color: colors.textSecondary }]}>
-          {settings ? getProbabilityDescription(settings.probabilityBalance) : 'Loading...'}
-        </Text>
-        <Button
-          title="Adjust in Settings"
-          onPress={() => router.push('/settings')}
-          variant="ghost"
-          size="sm"
-        />
-      </Card>
-      
-      {/* Test Sound */}
-      <Card style={styles.infoCard}>
-        <View style={styles.infoHeader}>
-          <MaterialIcons name="volume-up" size={20} color={colors.primary} />
-          <Text style={[styles.infoTitle, { color: colors.text }]}>
-            Audio Test
+          <TouchableOpacity onPress={() => router.push('/settings')}>
+            <Text style={[styles.quickActionLink, { color: colors.primary }]}>
+              Adjust →
+            </Text>
+          </TouchableOpacity>
+        </Card>
+        
+        {/* Test Sound */}
+        <Card style={styles.quickActionCard}>
+          <View style={styles.quickActionHeader}>
+            <MaterialIcons name="volume-up" size={16} color={colors.primary} />
+            <Text style={[styles.quickActionTitle, { color: colors.text }]}>
+              Audio Test
+            </Text>
+          </View>
+          <Text style={[styles.quickActionDesc, { color: colors.textSecondary }]} numberOfLines={2}>
+            Test device sound
           </Text>
-        </View>
-        <Text style={[styles.infoDesc, { color: colors.textSecondary }]}>
-          Test if your device sound is working correctly
-        </Text>
-        <Button
-          title="Play Test Sound"
-          onPress={handleTestSound}
-          variant="secondary"
-          fullWidth
-          style={styles.testButton}
-        />
-      </Card>
+          <TouchableOpacity onPress={handleTestSound}>
+            <Text style={[styles.quickActionLink, { color: colors.primary }]}>
+              Play Test →
+            </Text>
+          </TouchableOpacity>
+        </Card>
+      </View>
       
       {/* Playlist Modal */}
       <Modal
@@ -349,126 +432,190 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    paddingVertical: Spacing.xl,
+    paddingVertical: Spacing.md,
     alignItems: 'center',
   },
   title: {
-    fontSize: FontSizes.xxl,
+    fontSize: FontSizes.xl,
     fontWeight: FontWeights.bold,
   },
-  subtitle: {
-    fontSize: FontSizes.md,
-    marginTop: Spacing.xs,
-  },
   statusCard: {
-    alignItems: 'center',
-    paddingVertical: Spacing.xl,
-    marginBottom: Spacing.lg,
+    paddingVertical: Spacing.md,
+    marginBottom: Spacing.md,
   },
-  statusHeader: {
-    marginBottom: Spacing.lg,
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  statusLeft: {
+    flex: 1,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.full,
+    alignSelf: 'flex-start',
+    marginBottom: Spacing.sm,
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: Spacing.sm,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginRight: Spacing.xs,
   },
   statusText: {
-    fontSize: FontSizes.sm,
+    fontSize: FontSizes.xs,
     fontWeight: FontWeights.semibold,
   },
   timeContainer: {
-    alignItems: 'center',
-    marginBottom: Spacing.lg,
+    marginTop: Spacing.xs,
   },
   timeLabel: {
-    fontSize: FontSizes.sm,
-    marginBottom: Spacing.xs,
+    fontSize: FontSizes.xs,
   },
   timeValue: {
-    fontSize: FontSizes.display,
+    fontSize: FontSizes.xl,
     fontWeight: FontWeights.bold,
     fontVariant: ['tabular-nums'],
   },
   currentQuote: {
     width: '100%',
-    padding: Spacing.md,
+    padding: Spacing.sm,
     borderRadius: BorderRadius.md,
-    marginBottom: Spacing.lg,
+    marginTop: Spacing.md,
+  },
+  currentQuoteHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  currentQuoteSourceInline: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+    marginLeft: Spacing.xs,
   },
   currentQuoteText: {
-    fontSize: FontSizes.md,
-    fontStyle: 'italic',
-    marginTop: Spacing.sm,
-    lineHeight: 22,
-  },
-  currentQuoteSource: {
     fontSize: FontSizes.sm,
-    marginTop: Spacing.sm,
-    textAlign: 'right',
+    fontStyle: 'italic',
+    lineHeight: 20,
   },
   playButton: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
   noPlaylistText: {
+    fontSize: FontSizes.xs,
+    marginTop: Spacing.sm,
+    textAlign: 'center',
+  },
+  frequencyCard: {
+    marginBottom: Spacing.md,
+    padding: Spacing.md,
+  },
+  frequencyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  frequencyTitle: {
     fontSize: FontSizes.sm,
-    marginTop: Spacing.md,
+    fontWeight: FontWeights.semibold,
+    marginLeft: Spacing.xs,
+  },
+  frequencyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  frequencyInput: {
+    width: 60,
+    height: 40,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  frequencyText: {
+    fontSize: FontSizes.lg,
+    fontWeight: FontWeights.semibold,
+    textAlign: 'center',
+  },
+  unitToggle: {
+    flexDirection: 'row',
+    marginLeft: Spacing.sm,
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  unitButton: {
+    flex: 1,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  unitButtonText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
+  },
+  frequencyPreview: {
+    fontSize: FontSizes.xs,
+    marginTop: Spacing.sm,
+    fontStyle: 'italic',
+  },
+  quickActionsRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  quickActionCard: {
+    flex: 1,
+    padding: Spacing.sm,
+  },
+  quickActionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  quickActionTitle: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.semibold,
+    marginLeft: Spacing.xs,
+  },
+  quickActionDesc: {
+    fontSize: FontSizes.xs,
+    lineHeight: 16,
+    marginBottom: Spacing.xs,
+  },
+  quickActionLink: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
   },
   infoCard: {
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   infoRow: {
     flexDirection: 'row',
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   infoItem: {
     flex: 1,
   },
   infoLabel: {
-    fontSize: FontSizes.sm,
-    marginBottom: Spacing.xs,
+    fontSize: FontSizes.xs,
+    marginBottom: 2,
   },
   infoValue: {
-    fontSize: FontSizes.xl,
+    fontSize: FontSizes.lg,
     fontWeight: FontWeights.semibold,
   },
   viewPlaylistButton: {
-    marginTop: Spacing.sm,
-  },
-  infoHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.sm,
-  },
-  infoTitle: {
-    fontSize: FontSizes.md,
-    fontWeight: FontWeights.semibold,
-    marginLeft: Spacing.sm,
-  },
-  infoDesc: {
-    fontSize: FontSizes.sm,
-    marginBottom: Spacing.md,
-    lineHeight: 20,
-  },
-  probabilityDesc: {
-    fontSize: FontSizes.sm,
-    lineHeight: 20,
-    marginBottom: Spacing.sm,
-  },
-  testButton: {
-    marginTop: Spacing.sm,
+    marginTop: Spacing.xs,
   },
   modalContainer: {
     flex: 1,

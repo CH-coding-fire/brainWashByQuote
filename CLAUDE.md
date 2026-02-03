@@ -34,7 +34,13 @@ Primary job-to-be-done: The phone should play sound or recording of quotes rando
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)
-- Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen. 
+- Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen.
+
+**Home screen layout (compact design):**
+- Status card: Compact row with status badge + total time on left, smaller play button (64px) on right
+- Current quote shown below with full text (no line limit) when playing
+- Quote Frequency setting moved from Settings to Home (important for user visibility)
+- Randomness and Audio Test as compact side-by-side quick action cards 
 
 
 - Screen B: There will be a search bar. It search quotes by keywords or their tags. When user don't input anything, it will just show the all quotes. 
