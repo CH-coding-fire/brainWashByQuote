@@ -66,6 +66,7 @@ export default function AddQuoteScreen() {
   const [showTagInput, setShowTagInput] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [showSourceSuggestions, setShowSourceSuggestions] = useState(false);
+  const [showAllSources, setShowAllSources] = useState(false);
   
   const {
     control,
@@ -84,14 +85,25 @@ export default function AddQuoteScreen() {
   const content = watch('content');
   const sourceValue = watch('source');
   
-  // Filter source suggestions based on input
+  // Filter source suggestions based on input (or show all if dropdown is open)
   const sourceSuggestions = useMemo(() => {
+    if (showAllSources) {
+      // Show all sources, but put matching ones first
+      if (sourceValue && sourceValue.length > 0) {
+        const lower = sourceValue.toLowerCase();
+        const matching = existingSources.filter(s => s.toLowerCase().includes(lower));
+        const nonMatching = existingSources.filter(s => !s.toLowerCase().includes(lower));
+        return [...matching, ...nonMatching];
+      }
+      return existingSources;
+    }
+    // Filter mode: only show if user is typing
     if (!sourceValue || sourceValue.length === 0) return [];
     const lower = sourceValue.toLowerCase();
     return existingSources.filter(s => 
       s.toLowerCase().includes(lower) && s.toLowerCase() !== lower
     );
-  }, [sourceValue, existingSources]);
+  }, [sourceValue, existingSources, showAllSources]);
   
   // Auto-detect language when content changes
   useEffect(() => {
@@ -218,44 +230,74 @@ export default function AddQuoteScreen() {
         >
           {/* Source Input with Suggestions */}
           <View style={styles.sourceInputContainer}>
-            <Controller
-              control={control}
-              name="source"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Source *"
-                  placeholder="e.g., Albert Einstein, Introduction to Psychology"
-                  value={value}
-                  onChangeText={(text) => {
-                    onChange(text);
-                    setShowSourceSuggestions(text.length > 0);
-                  }}
-                  onBlur={() => {
-                    onBlur();
-                    // Delay hiding suggestions to allow tap to register
-                    setTimeout(() => setShowSourceSuggestions(false), 200);
-                  }}
-                  onFocus={() => setShowSourceSuggestions(value?.length > 0)}
-                  error={errors.source?.message}
-                  autoCapitalize="words"
+            <View style={styles.sourceInputRow}>
+              <View style={styles.sourceInputWrapper}>
+                <Controller
+                  control={control}
+                  name="source"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <Input
+                      label="Source *"
+                      placeholder="e.g., Albert Einstein, Introduction to Psychology"
+                      value={value}
+                      onChangeText={(text) => {
+                        onChange(text);
+                        setShowAllSources(false);
+                        setShowSourceSuggestions(text.length > 0);
+                      }}
+                      onBlur={() => {
+                        onBlur();
+                        // Delay hiding suggestions to allow tap to register
+                        setTimeout(() => {
+                          setShowSourceSuggestions(false);
+                          setShowAllSources(false);
+                        }, 200);
+                      }}
+                      onFocus={() => {
+                        if (value?.length > 0) {
+                          setShowSourceSuggestions(true);
+                        }
+                      }}
+                      error={errors.source?.message}
+                      autoCapitalize="words"
+                    />
+                  )}
                 />
+              </View>
+              {/* Dropdown toggle button */}
+              {existingSources.length > 0 && (
+                <TouchableOpacity
+                  style={[styles.dropdownButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => {
+                    setShowAllSources(!showAllSources);
+                    setShowSourceSuggestions(!showAllSources);
+                  }}
+                  accessibilityLabel="Show all sources"
+                >
+                  <MaterialIcons 
+                    name={showAllSources ? 'keyboard-arrow-up' : 'keyboard-arrow-down'} 
+                    size={24} 
+                    color={colors.primary} 
+                  />
+                </TouchableOpacity>
               )}
-            />
+            </View>
             
             {/* Source Suggestions Dropdown */}
-            {showSourceSuggestions && sourceSuggestions.length > 0 && (
+            {(showSourceSuggestions || showAllSources) && sourceSuggestions.length > 0 && (
               <View style={[styles.suggestionsDropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.suggestionsLabel, { color: colors.textSecondary }]}>
-                  Existing sources:
+                  {showAllSources ? 'Select a source:' : 'Existing sources:'}
                 </Text>
                 <ScrollView style={styles.suggestionsList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                  {sourceSuggestions.slice(0, 5).map(source => (
+                  {sourceSuggestions.slice(0, showAllSources ? 10 : 5).map(source => (
                     <TouchableOpacity
                       key={source}
                       style={[styles.suggestionItem, { borderBottomColor: colors.border }]}
                       onPress={() => {
                         setValue('source', source);
                         setShowSourceSuggestions(false);
+                        setShowAllSources(false);
                       }}
                     >
                       <MaterialIcons name="person" size={16} color={colors.primary} />
@@ -633,6 +675,23 @@ const styles = StyleSheet.create({
   sourceInputContainer: {
     position: 'relative',
     zIndex: 10,
+  },
+  sourceInputRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  sourceInputWrapper: {
+    flex: 1,
+  },
+  dropdownButton: {
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: Spacing.sm,
+    marginTop: 24, // Align with input field (accounting for label)
   },
   suggestionsDropdown: {
     position: 'absolute',

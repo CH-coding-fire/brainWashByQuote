@@ -78,7 +78,10 @@ There should a button that helps to export a file that contain the all the data,
 
 Screen D: the quote add options. The button to open this screen should be something like a + button in the bottom of the mobile screen. When user press it, it brings user to a screen. They can enter the source and the quote by typing. Then there two ways to play it. One is use the text-to-speech function, preferably the system should detect the language autoly, as a default, or user can select the language they want. Another way is just record the voice, and saved in mobile. The user should be allowed to choose between two. Then user can add tags, it can be 0 tags or unlimited tags. Then they click saved
 
-**Source input autocomplete:** When user types in the source field, show a dropdown of previously entered sources that match the input. This helps users select existing sources conveniently and prevents typos to ensure consistency.
+**Source input autocomplete:** The source field works as both an input and a dropdown:
+- When user types, show filtered suggestions that match the input
+- A dropdown button allows browsing all existing sources without typing
+- This helps users select existing sources conveniently and prevents typos to ensure consistency.
 
 2. 
 Regarding to when the playlist is playing
@@ -97,7 +100,7 @@ Max: continues even after app is killed (needs native/service; not realistic in 
 
 3) Data model (TypeScript types)
 - When user create the quote, they must enter:
-  - The people or the source of that quote, such as Albert Etinsten or Indroduction to Thermal Dynamics 
+  - The people or the source of that quote, such as Albert Etinsten
 
   What they optionally enter is tags:
   - Tags, they can create new tags or use the old tags they have input previously.
