@@ -372,7 +372,7 @@ export default function AddQuoteScreen() {
               >
                 <MaterialIcons
                   name="record-voice-over"
-                  size={24}
+                  size={18}
                   color={audioType === 'tts' ? colors.primary : colors.textSecondary}
                 />
                 <Text
@@ -398,7 +398,7 @@ export default function AddQuoteScreen() {
               >
                 <MaterialIcons
                   name="mic"
-                  size={24}
+                  size={18}
                   color={audioType === 'recording' ? colors.primary : colors.textSecondary}
                 />
                 <Text
@@ -786,21 +786,22 @@ const styles = StyleSheet.create({
   },
   audioTypeRow: {
     flexDirection: 'row',
-    gap: Spacing.md,
+    gap: Spacing.sm,
   },
   audioTypeButton: {
     flex: 1,
-    flexDirection: 'column',
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
     borderRadius: BorderRadius.md,
-    borderWidth: 2,
+    borderWidth: 1.5,
   },
   audioTypeText: {
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.medium,
-    marginTop: Spacing.sm,
+    marginLeft: Spacing.xs,
   },
   optionsCard: {
     marginBottom: Spacing.lg,
