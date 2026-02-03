@@ -3,7 +3,7 @@
  * Configure frequency, probability, dark mode, and export
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -41,15 +41,36 @@ export default function SettingsScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportSize, setExportSize] = useState<string | null>(null);
   
+  // Local state for frequency input to prevent jittering
+  const [localFrequency, setLocalFrequency] = useState('10');
+  
+  // Sync local state when settings load (initial load only)
+  useEffect(() => {
+    if (settings?.frequencyValue !== undefined) {
+      setLocalFrequency(String(settings.frequencyValue));
+    }
+  }, [settings?.frequencyValue]);
+  
   // Load export size on mount
-  React.useEffect(() => {
+  useEffect(() => {
     getExportSize().then(size => setExportSize(formatBytes(size)));
   }, [appData]);
   
+  // Update local state immediately (no jitter)
   const handleFrequencyChange = (value: string) => {
-    const num = parseInt(value, 10);
+    // Only allow numeric input
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setLocalFrequency(numericValue);
+  };
+  
+  // Persist to storage on blur (when user finishes editing)
+  const handleFrequencyBlur = () => {
+    const num = parseInt(localFrequency, 10);
     if (!isNaN(num) && num > 0) {
       updateSettingsMutation.mutate({ frequencyValue: num });
+    } else {
+      // Reset to last valid value if invalid
+      setLocalFrequency(String(settings?.frequencyValue ?? 10));
     }
   };
   
@@ -120,8 +141,9 @@ export default function SettingsScreen() {
           <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
             <TextInput
               style={[styles.frequencyText, { color: colors.text }]}
-              value={String(settings.frequencyValue)}
+              value={localFrequency}
               onChangeText={handleFrequencyChange}
+              onBlur={handleFrequencyBlur}
               keyboardType="number-pad"
               selectTextOnFocus
             />
@@ -158,7 +180,7 @@ export default function SettingsScreen() {
         </View>
         
         <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-          A quote will play every {settings.frequencyValue}{' '}
+          A quote will play every {localFrequency || '0'}{' '}
           {settings.frequencyUnit}
         </Text>
       </Card>
