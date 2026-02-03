@@ -49,6 +49,8 @@ Below the search bar, should be a space that show what keywords are searched, or
 
 When the result comes, for example, I search the tag "education", then it might show quotes from esintein, but not quotess, e.g. only 2 of his 18 quotes is about eduucation, then it will show 2/18 on the result, then when user expand, they will only see the two quotes.
 
+**Quote count display rule:** Always show quote counts in "x/y quotes" format (matching/total), even when all quotes match. This ensures consistent display across all sources (e.g., "2/2 quotes" not "2 quotes").
+
 I think in the search bar, there should be toggle that allow user to adjust if e.g. I search "muscle", "intestine", one mode is, it is OR logic, another is AND logic. 
 
 **Search filter logic rules:**
