@@ -105,9 +105,7 @@ export function SourceAccordion({
               {source}
             </Text>
             <Text style={[styles.countText, { color: colors.textSecondary }]}>
-              {matchCount !== totalCount
-                ? `${matchCount}/${totalCount} quotes match`
-                : `${totalCount} quotes`}
+              {`${matchCount}/${totalCount} quotes`}
               {selectedCount > 0 && ` · ${selectedCount} selected`}
             </Text>
           </View>
