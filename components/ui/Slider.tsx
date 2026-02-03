@@ -1,23 +1,18 @@
 /**
- * Custom Slider Component
- * Since we're avoiding extra libraries, this is a simple implementation
+ * Slider Component
+ * Uses @react-native-community/slider for reliable gesture handling
  */
 
-import React, { useState, useRef } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  PanResponder,
-  GestureResponderEvent,
-  LayoutChangeEvent,
-} from 'react-native';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
+import { Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import RNSlider from '@react-native-community/slider';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface SliderProps {
   value: number;
   onValueChange: (value: number) => void;
+  onSlidingComplete?: (value: number) => void;
   minimumValue?: number;
   maximumValue?: number;
   step?: number;
@@ -31,6 +26,7 @@ interface SliderProps {
 export function Slider({
   value,
   onValueChange,
+  onSlidingComplete,
   minimumValue = 0,
   maximumValue = 1,
   step = 0.01,
@@ -43,52 +39,34 @@ export function Slider({
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
   
-  const [sliderWidth, setSliderWidth] = useState(0);
-  const sliderRef = useRef<View>(null);
+  // Local state for smooth display during sliding
+  const [localValue, setLocalValue] = useState(value);
+  const [isSliding, setIsSliding] = useState(false);
   
-  const clamp = (val: number, min: number, max: number) => {
-    return Math.min(Math.max(val, min), max);
+  // Sync local value when prop changes and not sliding
+  React.useEffect(() => {
+    if (!isSliding) {
+      setLocalValue(value);
+    }
+  }, [value, isSliding]);
+  
+  const displayedValue = isSliding ? localValue : value;
+  const displayValue = formatValue ? formatValue(displayedValue) : displayedValue.toFixed(2);
+  
+  const handleValueChange = (newValue: number) => {
+    setLocalValue(newValue);
+    onValueChange(newValue);
   };
   
-  const snapToStep = (val: number) => {
-    const steps = Math.round((val - minimumValue) / step);
-    return clamp(minimumValue + steps * step, minimumValue, maximumValue);
+  const handleSlidingStart = () => {
+    setIsSliding(true);
   };
   
-  const positionToValue = (position: number) => {
-    const ratio = clamp(position / sliderWidth, 0, 1);
-    const rawValue = minimumValue + ratio * (maximumValue - minimumValue);
-    return snapToStep(rawValue);
+  const handleSlidingComplete = (newValue: number) => {
+    setIsSliding(false);
+    setLocalValue(newValue);
+    onSlidingComplete?.(newValue);
   };
-  
-  const valueToPosition = (val: number) => {
-    const ratio = (val - minimumValue) / (maximumValue - minimumValue);
-    return ratio * sliderWidth;
-  };
-  
-  const handleLayout = (event: LayoutChangeEvent) => {
-    setSliderWidth(event.nativeEvent.layout.width);
-  };
-  
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (evt: GestureResponderEvent) => {
-        const position = evt.nativeEvent.locationX;
-        const newValue = positionToValue(position);
-        onValueChange(newValue);
-      },
-      onPanResponderMove: (evt: GestureResponderEvent) => {
-        const position = evt.nativeEvent.locationX;
-        const newValue = positionToValue(position);
-        onValueChange(newValue);
-      },
-    })
-  ).current;
-  
-  const fillWidth = sliderWidth > 0 ? valueToPosition(value) : 0;
-  const displayValue = formatValue ? formatValue(value) : value.toFixed(2);
   
   return (
     <View style={styles.container}>
@@ -103,31 +81,19 @@ export function Slider({
         </View>
       )}
       
-      <View
-        ref={sliderRef}
-        style={[styles.track, { backgroundColor: colors.border }]}
-        onLayout={handleLayout}
-        {...panResponder.panHandlers}
-      >
-        <View
-          style={[
-            styles.fill,
-            {
-              backgroundColor: colors.primary,
-              width: fillWidth,
-            },
-          ]}
-        />
-        <View
-          style={[
-            styles.thumb,
-            {
-              backgroundColor: colors.primary,
-              left: fillWidth - 12,
-            },
-          ]}
-        />
-      </View>
+      <RNSlider
+        style={styles.slider}
+        value={displayedValue}
+        onValueChange={handleValueChange}
+        onSlidingStart={handleSlidingStart}
+        onSlidingComplete={handleSlidingComplete}
+        minimumValue={minimumValue}
+        maximumValue={maximumValue}
+        step={step}
+        minimumTrackTintColor={colors.primary}
+        maximumTrackTintColor={colors.border}
+        thumbTintColor={colors.primary}
+      />
       
       {(leftLabel || rightLabel) && (
         <View style={styles.labelsRow}>
@@ -161,29 +127,14 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.semibold,
   },
-  track: {
-    height: 8,
-    borderRadius: BorderRadius.full,
-    justifyContent: 'center',
-  },
-  fill: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    borderRadius: BorderRadius.full,
-  },
-  thumb: {
-    position: 'absolute',
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    top: -8,
+  slider: {
+    width: '100%',
+    height: 40,
   },
   labelsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: Spacing.sm,
+    marginTop: Spacing.xs,
   },
   extremeLabel: {
     fontSize: FontSizes.xs,

@@ -3,30 +3,29 @@
  * Configure frequency, probability, dark mode, and export
  */
 
-import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  TextInput,
-  Alert,
-  ActivityIndicator,
-} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Slider } from '@/components/ui/Slider';
-import { LoadingState } from '@/components/ui/LoadingState';
+import { Card } from '@/components/ui/Card';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { Slider } from '@/components/ui/Slider';
+import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useSettings, useAppData } from '@/hooks/useQuotes';
+import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
-import { exportData, getExportSize, formatBytes } from '@/services/exportService';
-import { getProbabilityDescription } from '@/utils/probability';
+import { exportData, formatBytes, getExportSize } from '@/services/exportService';
 import { Settings } from '@/types';
+import { getProbabilityDescription } from '@/utils/probability';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
 type FrequencyUnit = Settings['frequencyUnit'];
 
@@ -78,7 +77,23 @@ export default function SettingsScreen() {
     updateSettingsMutation.mutate({ frequencyUnit: unit });
   };
   
+  // Local state for slider to provide smooth visual feedback
+  const [localProbability, setLocalProbability] = useState(settings?.probabilityBalance ?? 1);
+  
+  // Sync local state when settings load
+  useEffect(() => {
+    if (settings?.probabilityBalance !== undefined) {
+      setLocalProbability(settings.probabilityBalance);
+    }
+  }, [settings?.probabilityBalance]);
+  
+  // Update local state during drag (no persistence yet)
   const handleProbabilityChange = (value: number) => {
+    setLocalProbability(value);
+  };
+  
+  // Persist to storage only when sliding completes
+  const handleProbabilityComplete = (value: number) => {
     updateSettingsMutation.mutate({ probabilityBalance: value });
   };
   
@@ -172,7 +187,7 @@ export default function SettingsScreen() {
                     },
                   ]}
                 >
-                  {unit.charAt(0).toUpperCase() + unit.slice(1, 3)}
+                  {unit === 'seconds' ? 'Sec' : unit === 'minutes' ? 'Min' : 'Hour'}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -198,8 +213,9 @@ export default function SettingsScreen() {
         </Text>
         
         <Slider
-          value={settings.probabilityBalance}
+          value={localProbability}
           onValueChange={handleProbabilityChange}
+          onSlidingComplete={handleProbabilityComplete}
           minimumValue={0}
           maximumValue={1}
           step={0.1}
@@ -209,7 +225,7 @@ export default function SettingsScreen() {
         
         <View style={[styles.probabilityInfo, { backgroundColor: colors.primaryLight }]}>
           <Text style={[styles.probabilityText, { color: colors.text }]}>
-            {getProbabilityDescription(settings.probabilityBalance)}
+            {getProbabilityDescription(localProbability)}
           </Text>
         </View>
         

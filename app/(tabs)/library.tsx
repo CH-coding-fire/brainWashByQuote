@@ -86,25 +86,38 @@ export default function LibraryScreen() {
     }
     
     return quotes.filter(quote => {
-      const keywordMatch = keywords.length === 0 || (() => {
+      // Calculate keyword match only if keywords exist
+      let keywordMatch: boolean | undefined;
+      if (keywords.length > 0) {
         const searchText = `${quote.content} ${quote.source}`.toLowerCase();
         if (searchMode === 'OR') {
-          return keywords.some(k => searchText.includes(k.toLowerCase()));
+          keywordMatch = keywords.some(k => searchText.includes(k.toLowerCase()));
+        } else {
+          keywordMatch = keywords.every(k => searchText.includes(k.toLowerCase()));
         }
-        return keywords.every(k => searchText.includes(k.toLowerCase()));
-      })();
+      }
       
-      const tagMatch = tagIds.length === 0 || (() => {
+      // Calculate tag match only if tags exist
+      let tagMatch: boolean | undefined;
+      if (tagIds.length > 0) {
         if (searchMode === 'OR') {
-          return tagIds.some(id => quote.tags.includes(id));
+          tagMatch = tagIds.some(id => quote.tags.includes(id));
+        } else {
+          tagMatch = tagIds.every(id => quote.tags.includes(id));
         }
-        return tagIds.every(id => quote.tags.includes(id));
-      })();
+      }
+      
+      // Collect active matches (ignore undefined/inactive filters)
+      const activeMatches: boolean[] = [];
+      if (keywordMatch !== undefined) activeMatches.push(keywordMatch);
+      if (tagMatch !== undefined) activeMatches.push(tagMatch);
       
       if (searchMode === 'OR') {
-        return keywordMatch || (tagIds.length > 0 && tagMatch);
+        // OR mode: quote must match at least one active criterion
+        return activeMatches.some(m => m);
       }
-      return keywordMatch && tagMatch;
+      // AND mode: quote must match all active criteria
+      return activeMatches.every(m => m);
     });
   }, [quotes, searchFilters]);
   

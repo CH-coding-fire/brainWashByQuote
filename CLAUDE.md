@@ -1,0 +1,133 @@
+You are a senior mobile engineer. Generate a complete, runnable mobile app in ONE pass.
+
+## Tech stack (fixed)
+- Framework: React Native with Expo (TypeScript), Expo go SDK 54, also install expo-asset
+- State:
+  - React Query for async data actions (load/save/export)
+  - Zustand for local UI state (running/stopped, current playlist selection, search filters)
+- Forms: react-hook-form + zod
+- Audio/TTS/Recording:
+  - whatever library is the best for multi language, I wanna sound natural.
+- Storage:
+  - Quote metadata + playlists + tags in AsyncStorage (single JSON store with versioning)
+  - Voice recordings saved in expo-file-system documentDirectory
+- Export:
+  - expo-file-system + expo-sharing
+  - export creates a ZIP (or a folder share) containing:
+    - data.json (quotes, tags, playlists, settings)
+    - recordings/ (all audio files)
+- Styling: StyleSheet only (consistent spacing scale)
+- No additional libraries unless essential; if you add one, explain why in 1 sentence.
+-**Library preferences:**
+- Use battle-tested, well-maintained community libraries for complex UI components 
+  (sliders, date pickers, modals, gestures, animations)
+- Do NOT implement custom PanResponder/gesture handling - use react-native-gesture-handler 
+  or @react-native-community packages instead
+- Prefer native components over JS-based implementations for performance-critical UI
+- List the libraries you plan to use BEFORE implementing, so I can approve/reject
+
+
+### App purpose
+Build: "Brainwashing by quotes"
+Users: Average daily users
+Primary job-to-be-done: The phone should play sound or recording of quotes randomly, that the user input previously, to remind the user about the quote. The app is for improving mental health
+
+### Core requirements (must match exactly)
+1) Screens (exact list)
+- Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen. 
+
+
+- Screen B: There will be a search bar. It search quotes by keywords or their tags. When user don't input anything, it will just show the all quotes. 
+
+When user search, it always appear with a list of sources of quote that comply to the critieria of search term. The sequence should be by alphabet orders. And the selected all partially selected source should always rank higher than the non-selected done Use can expand or collapse the source, after expand user should be able to "select all" or unselect all. When selected, it means it is in the playlist. Also, there should be a trash bin that users can edit, delete quotes or the whole source. 
+
+There are various way that user can search
+- random keywords, it will show the source or the content of the quote that match the keyword. If keyword partially matches the source of the quote, allow them to click it to add as a tag
+- They can search by tags, when they enter search terms, tags would appear, and if they wanna add it as criteria, they need to click on it. 
+
+Below the search bar, should be a space that show what keywords are searched, or tags are selected, and the user can delete it.
+
+When the result comes, for example, I search the tag "education", then it might show quotes from esintein, but not quotess, e.g. only 2 of his 18 quotes is about eduucation, then it will show 2/18 on the result, then when user expand, they will only see the two quotes.
+
+I think in the search bar, there should be toggle that allow user to adjust if e.g. I search "muscle", "intestine", one mode is, it is OR logic, another is AND logic. 
+
+**Search filter logic rules:**
+- OR mode: Quote must match **at least one** active filter criterion (keyword OR tag). Empty filter types are ignored, not treated as "match all".
+- AND mode: Quote must match **all** active filter criteria. Empty filter types are ignored.
+- If no filters are active, show all quotes.
+- Example: If user selects tag "learning" with no keywords, only quotes with "learning" tag should appear in both OR and AND mode.
+
+The user should also be able to save the playlist, they must add a name or overwrite the existing saved playlist. , then it will be in the stoage of mobile. If it is saved, then there should be a button disabled showing saved, if it is not saved (like he adds new quotes again, it would say something like unsave whatever, then the button is enabled again.)
+
+There should also be a button that indicate like load playlist or whatever, 
+
+- Screen C: Setting
+The first row should be about the frequency of reading quotes, like it can be 10 seconds per quote (this is for my to test), then it can be minutes, the user can just enter manually and from a toggle bar that should have mintues and hours. 
+This is the hard part, like how to adjust the probability? 
+The user should be able to toggle between two extreme.
+- Extreme A is that. Every source has the same probability. The drawback is, if person A has 10 quotes, person B has 1 quotes, Then 50% will play person A's quote, 50% will play person B's quote, so since person B has only 1 quote, then it would be played many times.
+- Extreme B is that. Every quotes has same probability of playing. The draw back is, the source that has the most quotes, is going to dominate. 
+
+So da thing is, I don't know how to mathetically toggle between two extreme, show me how. The default should be the extreme A.
+
+There should be a button for dark mode, but just make the button first without the functionality.
+
+There should a button that helps to export a file that contain the all the data, that includes quotes, recordings, and playlists 
+
+Screen D: the quote add options. The button to open this screen should be something like a + button in the bottom of the mobile screen. When user press it, it brings user to a screen. They can enter the source and the quote by typing. Then there two ways to play it. One is use the text-to-speech function, preferably the system should detect the language autoly, as a default, or user can select the language they want. Another way is just record the voice, and saved in mobile. The user should be allowed to choose between two. Then user can add tags, it can be 0 tags or unlimited tags. Then they click saved
+
+2. 
+Regarding to when the playlist is playing
+
+Minimum: plays while app is foreground + screen on
+
+Better: continues in background (best-effort)
+
+Max: continues even after app is killed (needs native/service; not realistic in pure Expo managed)
+
+
+2) Navigation flows
+- Entry screen: Screen A
+- Flow: User can go Screen A, B, C
+- Deep link handling: [yes/no]
+
+3) Data model (TypeScript types)
+- When user create the quote, they must enter:
+  - The people or the source of that quote, such as Albert Etinsten or Indroduction to Thermal Dynamics 
+
+  What they optionally enter is tags:
+  - Tags, they can create new tags or use the old tags they have input previously.
+  - There can be unlimited number of tags for each quotes. 
+
+4) State & logic
+- Loading/empty/error states for every screen.
+- Optimistic update for: [which action] OR “none”.
+- Offline behavior: [none / cache only / queue actions].
+
+6) UI/UX rules
+- Mobile-first, thumb-friendly
+- Consistent spacing scale
+- Use reusable components: Button, Input, Card, ScreenContainer
+- Accessibility: labels for inputs/buttons
+- This is a mental health app, the styling should make the feel peaceful, according to below.
+Feeling What Color Strategy Does
+Safety  Low-saturation, cool hues reduce visual threat
+Trust Blue-green spectrum signals reliability
+Warmth  Soft warm neutrals prevent “cold hospital” vibe
+Polish  Controlled contrast + muted tones = premium feel.
+I think Soft Blue-Green (Teal / Sage) → BEST OVERALL
+
+Don't invade the smartphone's native UI, such as top bar and low bar NOT render content under:
+Status bar (top system bar)
+Navigation bar / gesture area (bottom)
+
+How to tell an AI to do this
+> "Make sure the app's bottom tab bar doesn't overlap with Android's native navigation bar or gesture area. Disable edgeToEdgeEnabled in app.json for Android, and add manual bottom padding using useSafeAreaInsets() from react-native-safe-area-context. Use Math.max(insets.bottom, 24) on Android to ensure minimum spacing even if the system reports 0 for the bottom inset."
+
+In the UI, if there is error, show detail logs, for debugging
+
+
+### Deliverable
+Return:
+1) A short “How to run” section (commands).
+2) The complete code for every file.
