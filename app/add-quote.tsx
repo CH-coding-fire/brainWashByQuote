@@ -68,6 +68,7 @@ export default function AddQuoteScreen() {
   const [isTesting, setIsTesting] = useState(false);
   const [showSourceSuggestions, setShowSourceSuggestions] = useState(false);
   const [showAllSources, setShowAllSources] = useState(false);
+  const [lockedQuotes, setLockedQuotes] = useState<string[]>([]);
   
   const {
     control,
@@ -85,6 +86,39 @@ export default function AddQuoteScreen() {
   
   const content = watch('content');
   const sourceValue = watch('source');
+  
+  // Check if current content has multiple quotes (separated by /)
+  const currentContentQuotes = useMemo(() => {
+    if (!content) return [];
+    return content.split('/').map(q => q.trim()).filter(q => q.length > 0);
+  }, [content]);
+  
+  // Total quotes = locked quotes + quotes in current content (split by /)
+  const isMultiQuoteMode = lockedQuotes.length > 0 || currentContentQuotes.length > 1;
+  const totalQuoteCount = lockedQuotes.length + Math.max(currentContentQuotes.length, content?.trim() ? 1 : 0);
+  
+  // Lock current quote(s) and clear input for new one
+  const handleLockQuote = () => {
+    if (!content?.trim()) return;
+    // Split by "/" and add all to locked quotes
+    const quotesToLock = content.split('/').map(q => q.trim()).filter(q => q.length > 0);
+    setLockedQuotes([...lockedQuotes, ...quotesToLock]);
+    setValue('content', '');
+  };
+  
+  // Delete a locked quote
+  const handleDeleteLockedQuote = (index: number) => {
+    const newLocked = [...lockedQuotes];
+    newLocked.splice(index, 1);
+    setLockedQuotes(newLocked);
+  };
+  
+  // Force TTS mode when in multi-quote mode
+  useEffect(() => {
+    if (isMultiQuoteMode && audioType === 'recording') {
+      setAudioType('tts');
+    }
+  }, [isMultiQuoteMode, audioType]);
   
   // Filter source suggestions based on input (or show all if dropdown is open)
   const sourceSuggestions = useMemo(() => {
@@ -175,26 +209,42 @@ export default function AddQuoteScreen() {
   };
   
   const onSubmit = async (data: QuoteFormData) => {
-    // Validate recording if that's the selected type
-    if (audioType === 'recording' && !recorder.recordingUri) {
+    // Collect all quotes: locked quotes + current content (split by /)
+    const currentQuotes = data.content?.trim() 
+      ? data.content.split('/').map(q => q.trim()).filter(q => q.length > 0)
+      : [];
+    const allQuotes = [...lockedQuotes, ...currentQuotes];
+    
+    if (allQuotes.length === 0) {
+      Alert.alert('No Quotes', 'Please enter at least one quote');
+      return;
+    }
+    
+    const hasMultiple = allQuotes.length > 1;
+    
+    // Validate recording if that's the selected type (only for single quote)
+    if (!hasMultiple && audioType === 'recording' && !recorder.recordingUri) {
       Alert.alert('Recording Required', 'Please record your voice for this quote');
       return;
     }
     
     try {
-      console.log('Saving quote...', { source: data.source, audioType, tagsCount: selectedTags.length });
-      await addQuoteMutation.mutateAsync({
-        quote: {
-          source: data.source.trim(),
-          content: data.content.trim(),
-          audioType,
-          language: selectedLanguage,
-          tags: selectedTags,
-        },
-        tempRecordingUri: recorder.recordingUri || undefined,
-      });
+      console.log('Saving quotes...', { source: data.source, count: allQuotes.length, audioType, tagsCount: selectedTags.length });
       
-      console.log('Quote saved successfully');
+      for (const quoteContent of allQuotes) {
+        await addQuoteMutation.mutateAsync({
+          quote: {
+            source: data.source.trim(),
+            content: quoteContent.trim(),
+            audioType: hasMultiple ? 'tts' : audioType,
+            language: selectedLanguage,
+            tags: selectedTags,
+          },
+          tempRecordingUri: !hasMultiple ? (recorder.recordingUri || undefined) : undefined,
+        });
+      }
+      
+      console.log(`${allQuotes.length} quote(s) saved successfully`);
       router.back();
     } catch (error: any) {
       console.error('Save quote error:', error);
@@ -312,10 +362,13 @@ export default function AddQuoteScreen() {
             )}
           </View>
           
-          {/* Quote Content with Paste Button */}
+          {/* Quote Content */}
           <View style={styles.quoteInputContainer}>
             <View style={styles.quoteInputHeader}>
-              <Text style={[styles.quoteInputLabel, { color: colors.text }]}>Quote *</Text>
+              <Text style={[styles.quoteInputLabel, { color: colors.text }]}>
+                Quote {totalQuoteCount > 1 ? `(${totalQuoteCount} quotes)` : '*'}
+              </Text>
+              {/* Only show paste button when there's an active input */}
               <TouchableOpacity
                 style={[styles.pasteButton, { backgroundColor: colors.primaryLight }]}
                 onPress={async () => {
@@ -336,21 +389,65 @@ export default function AddQuoteScreen() {
                 <Text style={[styles.pasteButtonText, { color: colors.primary }]}>Paste</Text>
               </TouchableOpacity>
             </View>
+            
+            {/* Locked Quotes Display */}
+            {lockedQuotes.length > 0 && (
+              <View style={styles.lockedQuotesContainer}>
+                {lockedQuotes.map((quote, index) => (
+                  <View 
+                    key={index} 
+                    style={[styles.lockedQuoteItem, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  >
+                    <Text style={[styles.lockedQuoteText, { color: colors.text }]} numberOfLines={2}>
+                      {quote}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => handleDeleteLockedQuote(index)}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    >
+                      <MaterialIcons name="close" size={18} color={colors.textSecondary} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
+            
+            {/* Active Quote Input */}
             <Controller
               control={control}
               name="content"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  placeholder="Enter the quote text..."
+                  placeholder={lockedQuotes.length > 0 ? "Enter another quote... (or use / for multiple)" : "Enter quote... (use / to separate multiple)"}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
                   error={errors.content?.message}
                   multiline
-                  numberOfLines={4}
+                  numberOfLines={lockedQuotes.length > 0 ? 3 : 4}
                 />
               )}
             />
+            
+            {/* Lock & Add More Button */}
+            {content?.trim() && (
+              <TouchableOpacity
+                style={[styles.lockQuoteButton, { backgroundColor: colors.primaryLight }]}
+                onPress={handleLockQuote}
+              >
+                <MaterialIcons name="add-circle-outline" size={18} color={colors.primary} />
+                <Text style={[styles.lockQuoteButtonText, { color: colors.primary }]}>
+                  Lock & add another quote
+                </Text>
+              </TouchableOpacity>
+            )}
+            
+            {/* Multi-quote hint */}
+            {currentContentQuotes.length > 1 && (
+              <Text style={[styles.multiQuoteHint, { color: colors.textSecondary }]}>
+                {currentContentQuotes.length} quotes detected in current input (separated by /)
+              </Text>
+            )}
           </View>
           
           {/* Audio Type Selection */}
@@ -389,24 +486,26 @@ export default function AddQuoteScreen() {
                 style={[
                   styles.audioTypeButton,
                   { borderColor: colors.border },
-                  audioType === 'recording' && {
+                  isMultiQuoteMode && { opacity: 0.5 },
+                  audioType === 'recording' && !isMultiQuoteMode && {
                     backgroundColor: colors.primaryLight,
                     borderColor: colors.primary,
                   },
                 ]}
-                onPress={() => setAudioType('recording')}
+                onPress={() => !isMultiQuoteMode && setAudioType('recording')}
+                disabled={isMultiQuoteMode}
               >
                 <MaterialIcons
                   name="mic"
                   size={18}
-                  color={audioType === 'recording' ? colors.primary : colors.textSecondary}
+                  color={audioType === 'recording' && !isMultiQuoteMode ? colors.primary : colors.textSecondary}
                 />
                 <Text
                   style={[
                     styles.audioTypeText,
                     {
                       color:
-                        audioType === 'recording' ? colors.primary : colors.textSecondary,
+                        audioType === 'recording' && !isMultiQuoteMode ? colors.primary : colors.textSecondary,
                     },
                   ]}
                 >
@@ -414,6 +513,11 @@ export default function AddQuoteScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
+            {isMultiQuoteMode && (
+              <Text style={[styles.multiQuoteModeNote, { color: colors.textTertiary }]}>
+                Recording is disabled for multiple quotes. TTS will be used.
+              </Text>
+            )}
           </View>
           
           {/* TTS Options */}
@@ -714,6 +818,48 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.medium,
     marginLeft: Spacing.xs,
+  },
+  lockedQuotesContainer: {
+    marginBottom: Spacing.sm,
+  },
+  lockedQuoteItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginBottom: Spacing.xs,
+  },
+  lockedQuoteText: {
+    flex: 1,
+    fontSize: FontSizes.sm,
+    fontStyle: 'italic',
+    marginRight: Spacing.sm,
+  },
+  lockQuoteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    marginTop: Spacing.sm,
+  },
+  lockQuoteButtonText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+    marginLeft: Spacing.xs,
+  },
+  multiQuoteHint: {
+    fontSize: FontSizes.xs,
+    marginTop: Spacing.xs,
+    fontStyle: 'italic',
+  },
+  multiQuoteModeNote: {
+    fontSize: FontSizes.xs,
+    marginTop: Spacing.sm,
+    fontStyle: 'italic',
   },
   sourceInputContainer: {
     position: 'relative',
