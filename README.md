@@ -20,7 +20,7 @@ A mental health mobile app that plays inspirational quotes randomly to train you
   - React Query for async data operations
   - Zustand for local UI state
 - **Forms**: react-hook-form + zod validation
-- **Audio**: expo-av (playback/recording) + expo-speech (TTS)
+- **Audio**: expo-audio (playback/recording) + expo-speech (TTS)
 - **Storage**: AsyncStorage + expo-file-system
 - **Export**: jszip + expo-sharing
 

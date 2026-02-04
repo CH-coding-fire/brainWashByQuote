@@ -7,7 +7,9 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
   - Zustand for local UI state (running/stopped, current playlist selection, search filters)
 - Forms: react-hook-form + zod
 - Audio/TTS/Recording:
-  - whatever library is the best for multi language, I wanna sound natural.
+  - **expo-audio** for recording and playback (migrated from expo-av in Feb 2026)
+  - **expo-speech** for TTS with multi-language support
+  - Migration note: expo-av was deprecated in SDK 54, replaced with expo-audio which provides cleaner API for recording/playback
 - Storage:
   - Quote metadata + playlists + tags in AsyncStorage (single JSON store with versioning)
   - Voice recordings saved in expo-file-system documentDirectory

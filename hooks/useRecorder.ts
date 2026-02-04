@@ -3,15 +3,14 @@
  * Handles recording audio for quotes
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { Audio } from 'expo-av';
 import {
+  playRecording,
+  requestAudioPermissions,
   startRecording as startAudioRecording,
   stopRecording as stopAudioRecording,
-  playRecording,
   stopPlayback,
-  requestAudioPermissions,
 } from '@/services/audioService';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type RecorderState = 'idle' | 'recording' | 'recorded' | 'playing';
 
