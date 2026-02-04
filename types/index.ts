@@ -29,6 +29,7 @@ export interface Settings {
   probabilityBalance: number; // 0 = source-weighted (equal per source), 1 = quote-weighted (equal per quote)
   darkMode: boolean;
   quoteDisplayDuration: number; // How long (in seconds) to show the current quote on home screen
+  readSourceAfterQuote: boolean; // After playing quote, also read the source aloud
 }
 
 export interface AppData {
@@ -120,6 +121,7 @@ export const DEFAULT_SETTINGS: Settings = {
   probabilityBalance: 0, // Default to source-weighted (Extreme A)
   darkMode: false,
   quoteDisplayDuration: 30, // Show quote for 30 seconds by default
+  readSourceAfterQuote: false, // Don't read source by default
 };
 
 export const DEFAULT_APP_DATA: AppData = {

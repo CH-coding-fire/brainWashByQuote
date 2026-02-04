@@ -353,18 +353,42 @@ export function isRecording(): boolean {
 
 // ============ Quote Playback ============
 
+export interface PlayQuoteOptions {
+  readSourceAfterQuote?: boolean;
+}
+
 /**
  * Plays a quote (either TTS or recording)
+ * Optionally reads the source after the quote content
  */
 export async function playQuote(
   quote: Quote,
-  onComplete?: () => void
+  onComplete?: () => void,
+  options?: PlayQuoteOptions
 ): Promise<void> {
+  const { readSourceAfterQuote = false } = options || {};
+  
+  // Function to read source after quote
+  const handleQuoteComplete = async () => {
+    if (readSourceAfterQuote && quote.source) {
+      if (shouldStopSpeech) {
+        onComplete?.();
+        return;
+      }
+      
+      // Read the source name immediately
+      await speakSegment(quote.source, quote.language);
+    }
+    onComplete?.();
+  };
+  
   if (quote.audioType === 'recording' && quote.recordingPath) {
     // Check if recording exists
     const fileInfo = await FileSystem.getInfoAsync(quote.recordingPath);
     if (fileInfo.exists) {
-      await playRecording(quote.recordingPath, onComplete);
+      await playRecording(quote.recordingPath, async () => {
+        await handleQuoteComplete();
+      });
       return;
     }
     // Fall back to TTS if recording doesn't exist
@@ -372,7 +396,9 @@ export async function playQuote(
   }
   
   // Use TTS
-  await speakText(quote.content, quote.language, onComplete);
+  await speakText(quote.content, quote.language, async () => {
+    await handleQuoteComplete();
+  });
 }
 
 /**

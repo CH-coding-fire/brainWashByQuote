@@ -98,6 +98,10 @@ export default function SettingsScreen() {
     }
   };
   
+  const handleReadSourceToggle = () => {
+    updateSettingsMutation.mutate({ readSourceAfterQuote: !settings?.readSourceAfterQuote });
+  };
+  
   // Local state for slider to provide smooth visual feedback
   const [localProbability, setLocalProbability] = useState(settings?.probabilityBalance ?? 1);
   
@@ -252,6 +256,51 @@ export default function SettingsScreen() {
         <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
           Quote will be visible for {localDisplayDuration || '0'} seconds after playing
         </Text>
+      </Card>
+      
+      {/* Audio Options */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="record-voice-over" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Audio Options
+          </Text>
+        </View>
+        
+        <TouchableOpacity
+          style={styles.settingRow}
+          onPress={handleReadSourceToggle}
+          activeOpacity={0.7}
+        >
+          <View style={styles.settingInfo}>
+            <Text style={[styles.settingLabel, { color: colors.text }]}>
+              Read Source Aloud
+            </Text>
+            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
+              After playing a quote, also read the source name
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.toggleButton,
+              {
+                backgroundColor: settings.readSourceAfterQuote
+                  ? colors.primary
+                  : colors.border,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.toggleKnob,
+                {
+                  backgroundColor: colors.surface,
+                  alignSelf: settings.readSourceAfterQuote ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            />
+          </View>
+        </TouchableOpacity>
       </Card>
       
       {/* Probability Distribution */}

@@ -94,13 +94,15 @@ export function usePlaybackEngine() {
       await playQuote(quote, () => {
         isPlayingRef.current = false;
         setCurrentQuoteId(null);
+      }, {
+        readSourceAfterQuote: settings?.readSourceAfterQuote ?? false,
       });
     } catch (error) {
       console.error('Error playing quote:', error);
       isPlayingRef.current = false;
       setCurrentQuoteId(null);
     }
-  }, [playlistQuotes, settings?.probabilityBalance, setCurrentQuoteId]);
+  }, [playlistQuotes, settings?.probabilityBalance, settings?.readSourceAfterQuote, setCurrentQuoteId]);
   
   // Start/stop playback interval
   useEffect(() => {
