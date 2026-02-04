@@ -3,34 +3,35 @@
  * Shows playback state, cumulative time, test sound, and randomness info
  */
 
-import React, { useEffect, useState } from 'react';
-import {
-  StyleSheet,
-  View,
-  Text,
-  TouchableOpacity,
-  Modal,
-  FlatList,
-  TextInput,
-} from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { router } from 'expo-router';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { LoadingState } from '@/components/ui/LoadingState';
-import { ErrorState } from '@/components/ui/ErrorState';
+import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '@/constants/theme';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { BorderRadius, Colors, FontSizes, FontWeights, Shadows, Spacing } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAppStore } from '@/store/useAppStore';
+import { usePlaybackEngine } from '@/hooks/usePlaybackEngine';
 import { useQuotes, useSettings, useTags } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
-import { usePlaybackEngine } from '@/hooks/usePlaybackEngine';
 import { playTestSound } from '@/services/audioService';
+import { useAppStore } from '@/store/useAppStore';
+import { Settings } from '@/types';
 import { formatDuration } from '@/utils/helpers';
 import { getProbabilityDescription } from '@/utils/probability';
-import { Quote, Settings } from '@/types';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { router } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  FlatList,
+  Modal,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 type FrequencyUnit = Settings['frequencyUnit'];
 
@@ -56,6 +57,47 @@ export default function HomeScreen() {
   const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const [displayTime, setDisplayTime] = useState(cumulativeTimeMs);
   const [localFrequency, setLocalFrequency] = useState('10');
+  
+  // Quote display countdown
+  const [quoteDisplayRemaining, setQuoteDisplayRemaining] = useState(0);
+  const [displayedQuoteId, setDisplayedQuoteId] = useState<string | null>(null);
+  const countdownProgress = useRef(new Animated.Value(1)).current;
+  const quoteDisplayDuration = settings?.quoteDisplayDuration ?? 30;
+  
+  // Track when currentQuoteId changes to start countdown
+  useEffect(() => {
+    if (currentQuoteId && currentQuoteId !== displayedQuoteId) {
+      // New quote started playing
+      setDisplayedQuoteId(currentQuoteId);
+      setQuoteDisplayRemaining(quoteDisplayDuration);
+      
+      // Animate progress bar
+      countdownProgress.setValue(1);
+      Animated.timing(countdownProgress, {
+        toValue: 0,
+        duration: quoteDisplayDuration * 1000,
+        useNativeDriver: false,
+      }).start();
+    }
+  }, [currentQuoteId, displayedQuoteId, quoteDisplayDuration, countdownProgress]);
+  
+  // Countdown timer
+  useEffect(() => {
+    if (quoteDisplayRemaining > 0) {
+      const timer = setTimeout(() => {
+        setQuoteDisplayRemaining(prev => prev - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else if (quoteDisplayRemaining === 0 && displayedQuoteId) {
+      // Time's up, hide the quote
+      setDisplayedQuoteId(null);
+    }
+  }, [quoteDisplayRemaining, displayedQuoteId]);
+  
+  // Get the quote to display (only if countdown hasn't expired)
+  const visibleQuote = displayedQuoteId
+    ? quotes.find(q => q.id === displayedQuoteId)
+    : null;
   
   // Sync frequency state when settings load
   useEffect(() => {
@@ -94,7 +136,7 @@ export default function HomeScreen() {
     }
   }, [isRunning, sessionStartTime, cumulativeTimeMs]);
   
-  // Get current quote details
+  // Get current quote details (for playlist highlighting)
   const currentQuote = currentQuoteId
     ? quotes.find(q => q.id === currentQuoteId)
     : null;
@@ -142,7 +184,7 @@ export default function HomeScreen() {
     <ScreenContainer scrollable>
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>
-          Brainwash By Quote
+          Brainwashed By Quote
         </Text>
       </View>
       
@@ -216,18 +258,38 @@ export default function HomeScreen() {
           </Text>
         )}
         
-        {/* Current Quote - Show full quote */}
-        {currentQuote && (
+        {/* Current Quote - Show full quote with countdown */}
+        {visibleQuote && (
           <View style={[styles.currentQuote, { backgroundColor: colors.primaryLight }]}>
             <View style={styles.currentQuoteHeader}>
               <MaterialIcons name="volume-up" size={16} color={colors.primary} />
               <Text style={[styles.currentQuoteSourceInline, { color: colors.primary }]}>
-                {currentQuote.source}
+                {visibleQuote.source}
               </Text>
+              <View style={styles.countdownBadge}>
+                <Text style={[styles.countdownText, { color: colors.textSecondary }]}>
+                  {quoteDisplayRemaining}s
+                </Text>
+              </View>
             </View>
             <Text style={[styles.currentQuoteText, { color: colors.text }]}>
-              "{currentQuote.content}"
+              "{visibleQuote.content}"
             </Text>
+            {/* Countdown progress bar */}
+            <View style={[styles.countdownBarContainer, { backgroundColor: colors.border }]}>
+              <Animated.View
+                style={[
+                  styles.countdownBar,
+                  {
+                    backgroundColor: colors.primary,
+                    width: countdownProgress.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['0%', '100%'],
+                    }),
+                  },
+                ]}
+              />
+            </View>
           </View>
         )}
       </Card>
@@ -356,6 +418,73 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </Card>
       </View>
+      
+      {/* About Section */}
+      <Card style={styles.aboutCard}>
+        <View style={styles.aboutHeader}>
+          <View style={[styles.aboutIconContainer, { backgroundColor: colors.primaryLight }]}>
+            <MaterialIcons name="auto-awesome" size={24} color={colors.primary} />
+          </View>
+          <Text style={[styles.aboutTitle, { color: colors.text }]}>
+            What is Brainwashed By Quote?
+          </Text>
+        </View>
+        
+        <Text style={[styles.aboutText, { color: colors.textSecondary }]}>
+          Transform idle moments into growth opportunities. This app delivers your chosen quotes at random intervals throughout your day—perfect for:
+        </Text>
+        
+        <View style={styles.aboutFeatures}>
+          <View style={styles.aboutFeatureItem}>
+            <View style={[styles.aboutFeatureIcon, { backgroundColor: colors.secondaryLight }]}>
+              <MaterialIcons name="lightbulb" size={18} color={colors.secondary} />
+            </View>
+            <View style={styles.aboutFeatureContent}>
+              <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
+                Daily Inspiration
+              </Text>
+              <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
+                Let wisdom from great thinkers guide your mindset and motivation
+              </Text>
+            </View>
+          </View>
+          
+          <View style={styles.aboutFeatureItem}>
+            <View style={[styles.aboutFeatureIcon, { backgroundColor: colors.successLight }]}>
+              <MaterialIcons name="school" size={18} color={colors.success} />
+            </View>
+            <View style={styles.aboutFeatureContent}>
+              <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
+                Study & Memorization
+              </Text>
+              <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
+                Quiz yourself on flashcards, vocabulary, or key concepts through spaced repetition
+              </Text>
+            </View>
+          </View>
+          
+          <View style={styles.aboutFeatureItem}>
+            <View style={[styles.aboutFeatureIcon, { backgroundColor: colors.warningLight }]}>
+              <MaterialIcons name="self-improvement" size={18} color={colors.warning} />
+            </View>
+            <View style={styles.aboutFeatureContent}>
+              <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
+                Personal Affirmations
+              </Text>
+              <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
+                Reinforce positive beliefs and build healthier thought patterns
+              </Text>
+            </View>
+          </View>
+        </View>
+        
+        <View style={[styles.aboutFooter, { borderTopColor: colors.border }]}>
+          <MaterialIcons name="format-quote" size={16} color={colors.textTertiary} />
+          <Text style={[styles.aboutFooterText, { color: colors.textTertiary }]}>
+            "What we repeatedly hear, we eventually believe"
+          </Text>
+        </View>
+      </Card>
       
       {/* Playlist Modal */}
       <Modal
@@ -501,6 +630,25 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontStyle: 'italic',
     lineHeight: 20,
+  },
+  countdownBadge: {
+    marginLeft: 'auto',
+    paddingHorizontal: Spacing.xs,
+    paddingVertical: 2,
+  },
+  countdownText: {
+    fontSize: FontSizes.xs,
+    fontVariant: ['tabular-nums'],
+  },
+  countdownBarContainer: {
+    height: 3,
+    borderRadius: 2,
+    marginTop: Spacing.sm,
+    overflow: 'hidden',
+  },
+  countdownBar: {
+    height: '100%',
+    borderRadius: 2,
   },
   playButton: {
     width: 64,
@@ -658,5 +806,72 @@ const styles = StyleSheet.create({
   playlistSource: {
     fontSize: FontSizes.xs,
     marginTop: Spacing.xs,
+  },
+  aboutCard: {
+    marginBottom: Spacing.xl,
+    padding: Spacing.lg,
+  },
+  aboutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  aboutIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: BorderRadius.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.md,
+  },
+  aboutTitle: {
+    fontSize: FontSizes.lg,
+    fontWeight: FontWeights.semibold,
+    flex: 1,
+  },
+  aboutText: {
+    fontSize: FontSizes.sm,
+    lineHeight: 22,
+    marginBottom: Spacing.lg,
+  },
+  aboutFeatures: {
+    gap: Spacing.md,
+  },
+  aboutFeatureItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+  },
+  aboutFeatureIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.md,
+  },
+  aboutFeatureContent: {
+    flex: 1,
+  },
+  aboutFeatureTitle: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.semibold,
+    marginBottom: 2,
+  },
+  aboutFeatureDesc: {
+    fontSize: FontSizes.xs,
+    lineHeight: 18,
+  },
+  aboutFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Spacing.lg,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
+  },
+  aboutFooterText: {
+    fontSize: FontSizes.xs,
+    fontStyle: 'italic',
+    marginLeft: Spacing.xs,
+    flex: 1,
   },
 });

@@ -42,6 +42,7 @@ export default function SettingsScreen() {
   
   // Local state for frequency input to prevent jittering
   const [localFrequency, setLocalFrequency] = useState('10');
+  const [localDisplayDuration, setLocalDisplayDuration] = useState('30');
   
   // Sync local state when settings load (initial load only)
   useEffect(() => {
@@ -49,6 +50,12 @@ export default function SettingsScreen() {
       setLocalFrequency(String(settings.frequencyValue));
     }
   }, [settings?.frequencyValue]);
+  
+  useEffect(() => {
+    if (settings?.quoteDisplayDuration !== undefined) {
+      setLocalDisplayDuration(String(settings.quoteDisplayDuration));
+    }
+  }, [settings?.quoteDisplayDuration]);
   
   // Load export size on mount
   useEffect(() => {
@@ -75,6 +82,20 @@ export default function SettingsScreen() {
   
   const handleUnitChange = (unit: FrequencyUnit) => {
     updateSettingsMutation.mutate({ frequencyUnit: unit });
+  };
+  
+  const handleDisplayDurationChange = (value: string) => {
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setLocalDisplayDuration(numericValue);
+  };
+  
+  const handleDisplayDurationBlur = () => {
+    const num = parseInt(localDisplayDuration, 10);
+    if (!isNaN(num) && num >= 5) {
+      updateSettingsMutation.mutate({ quoteDisplayDuration: num });
+    } else {
+      setLocalDisplayDuration(String(settings?.quoteDisplayDuration ?? 30));
+    }
   };
   
   // Local state for slider to provide smooth visual feedback
@@ -197,6 +218,39 @@ export default function SettingsScreen() {
         <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
           A quote will play every {localFrequency || '0'}{' '}
           {settings.frequencyUnit}
+        </Text>
+      </Card>
+      
+      {/* Quote Display Duration */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="visibility" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            Quote Display Duration
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          How long should the current quote remain visible on the home screen?
+        </Text>
+        
+        <View style={styles.displayDurationRow}>
+          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.frequencyText, { color: colors.text }]}
+              value={localDisplayDuration}
+              onChangeText={handleDisplayDurationChange}
+              onBlur={handleDisplayDurationBlur}
+              keyboardType="number-pad"
+              selectTextOnFocus
+            />
+          </View>
+          <Text style={[styles.durationUnit, { color: colors.textSecondary }]}>
+            seconds
+          </Text>
+        </View>
+        
+        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+          Quote will be visible for {localDisplayDuration || '0'} seconds after playing
         </Text>
       </Card>
       
@@ -431,6 +485,15 @@ const styles = StyleSheet.create({
   frequencyPreview: {
     fontSize: FontSizes.sm,
     fontStyle: 'italic',
+  },
+  displayDurationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  durationUnit: {
+    fontSize: FontSizes.md,
+    marginLeft: Spacing.md,
   },
   probabilityInfo: {
     padding: Spacing.md,

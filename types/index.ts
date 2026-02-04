@@ -28,6 +28,7 @@ export interface Settings {
   frequencyUnit: 'seconds' | 'minutes' | 'hours';
   probabilityBalance: number; // 0 = source-weighted (equal per source), 1 = quote-weighted (equal per quote)
   darkMode: boolean;
+  quoteDisplayDuration: number; // How long (in seconds) to show the current quote on home screen
 }
 
 export interface AppData {
@@ -118,6 +119,7 @@ export const DEFAULT_SETTINGS: Settings = {
   frequencyUnit: 'seconds',
   probabilityBalance: 0, // Default to source-weighted (Extreme A)
   darkMode: false,
+  quoteDisplayDuration: 30, // Show quote for 30 seconds by default
 };
 
 export const DEFAULT_APP_DATA: AppData = {
