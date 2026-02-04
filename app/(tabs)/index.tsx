@@ -66,7 +66,7 @@ export default function HomeScreen() {
   
   // Track when currentQuoteId changes to start countdown
   useEffect(() => {
-    if (currentQuoteId && currentQuoteId !== displayedQuoteId) {
+    if (currentQuoteId && currentQuoteId !== displayedQuoteId && isRunning) {
       // New quote started playing
       setDisplayedQuoteId(currentQuoteId);
       setQuoteDisplayRemaining(quoteDisplayDuration);
@@ -79,10 +79,20 @@ export default function HomeScreen() {
         useNativeDriver: false,
       }).start();
     }
-  }, [currentQuoteId, displayedQuoteId, quoteDisplayDuration, countdownProgress]);
+  }, [currentQuoteId, displayedQuoteId, quoteDisplayDuration, countdownProgress, isRunning]);
   
-  // Countdown timer
+  // Clear displayed quote when playback stops
   useEffect(() => {
+    if (!isRunning) {
+      setDisplayedQuoteId(null);
+      setQuoteDisplayRemaining(0);
+    }
+  }, [isRunning]);
+  
+  // Countdown timer - only run when playback is running
+  useEffect(() => {
+    if (!isRunning) return;
+    
     if (quoteDisplayRemaining > 0) {
       const timer = setTimeout(() => {
         setQuoteDisplayRemaining(prev => prev - 1);
@@ -92,12 +102,54 @@ export default function HomeScreen() {
       // Time's up, hide the quote
       setDisplayedQuoteId(null);
     }
-  }, [quoteDisplayRemaining, displayedQuoteId]);
+  }, [quoteDisplayRemaining, displayedQuoteId, isRunning]);
   
   // Get the quote to display (only if countdown hasn't expired)
   const visibleQuote = displayedQuoteId
     ? quotes.find(q => q.id === displayedQuoteId)
     : null;
+  
+  // Track next quote countdown
+  const [nextQuoteIn, setNextQuoteIn] = useState<number | null>(null);
+  const lastQuoteTimeRef = useRef<number | null>(null);
+  
+  // Calculate frequency in milliseconds
+  const getFrequencyMs = () => {
+    if (!settings) return 10000;
+    const { frequencyValue, frequencyUnit } = settings;
+    const multipliers = { seconds: 1000, minutes: 60000, hours: 3600000 };
+    return frequencyValue * multipliers[frequencyUnit];
+  };
+  
+  // Track when a quote starts playing
+  useEffect(() => {
+    if (currentQuoteId) {
+      lastQuoteTimeRef.current = Date.now();
+    }
+  }, [currentQuoteId]);
+  
+  // Update countdown to next quote every second
+  useEffect(() => {
+    if (!isRunning) {
+      setNextQuoteIn(null);
+      return;
+    }
+    
+    const updateCountdown = () => {
+      if (lastQuoteTimeRef.current) {
+        const elapsed = Date.now() - lastQuoteTimeRef.current;
+        const frequencyMs = getFrequencyMs();
+        const remaining = Math.max(0, Math.ceil((frequencyMs - elapsed) / 1000));
+        setNextQuoteIn(remaining);
+      } else {
+        setNextQuoteIn(0); // First quote plays immediately
+      }
+    };
+    
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, [isRunning, settings]);
   
   // Sync frequency state when settings load
   useEffect(() => {
@@ -228,6 +280,16 @@ export default function HomeScreen() {
                 {formatDuration(displayTime)}
               </Text>
             </View>
+            
+            {/* Next quote countdown */}
+            {isRunning && nextQuoteIn !== null && (
+              <View style={[styles.nextQuoteIndicator, { backgroundColor: colors.primaryLight }]}>
+                <MaterialIcons name="schedule" size={14} color={colors.primary} />
+                <Text style={[styles.nextQuoteText, { color: colors.primary }]}>
+                  Next in {nextQuoteIn}s
+                </Text>
+              </View>
+            )}
           </View>
           
           {/* Play/Stop Button */}
@@ -608,6 +670,21 @@ const styles = StyleSheet.create({
   timeValue: {
     fontSize: FontSizes.xl,
     fontWeight: FontWeights.bold,
+    fontVariant: ['tabular-nums'],
+  },
+  nextQuoteIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    marginTop: Spacing.sm,
+    alignSelf: 'flex-start',
+  },
+  nextQuoteText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+    marginLeft: Spacing.xs,
     fontVariant: ['tabular-nums'],
   },
   currentQuote: {

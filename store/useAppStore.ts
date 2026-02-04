@@ -12,6 +12,7 @@ interface AppState {
   cumulativeTimeMs: number;
   currentQuoteId: string | null;
   sessionStartTime: number | null;
+  lastQuotePlayedAt: number | null;
   
   // Current playlist (selected quote IDs)
   currentPlaylistQuoteIds: string[];

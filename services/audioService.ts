@@ -368,37 +368,36 @@ export async function playQuote(
 ): Promise<void> {
   const { readSourceAfterQuote = false } = options || {};
   
-  // Function to read source after quote
-  const handleQuoteComplete = async () => {
-    if (readSourceAfterQuote && quote.source) {
-      if (shouldStopSpeech) {
-        onComplete?.();
-        return;
-      }
-      
-      // Read the source name immediately
-      await speakSegment(quote.source, quote.language);
-    }
-    onComplete?.();
-  };
-  
   if (quote.audioType === 'recording' && quote.recordingPath) {
     // Check if recording exists
     const fileInfo = await FileSystem.getInfoAsync(quote.recordingPath);
     if (fileInfo.exists) {
-      await playRecording(quote.recordingPath, async () => {
-        await handleQuoteComplete();
+      // Wait for recording to finish
+      await new Promise<void>((resolve) => {
+        playRecording(quote.recordingPath!, () => resolve());
       });
+      
+      // Read source after recording if enabled
+      if (readSourceAfterQuote && quote.source && !shouldStopSpeech) {
+        await speakSegment(quote.source, quote.language);
+      }
+      
+      onComplete?.();
       return;
     }
     // Fall back to TTS if recording doesn't exist
     console.warn('Recording not found, falling back to TTS');
   }
   
-  // Use TTS
-  await speakText(quote.content, quote.language, async () => {
-    await handleQuoteComplete();
-  });
+  // Use TTS - wait for it to complete
+  await speakText(quote.content, quote.language);
+  
+  // Read source after quote if enabled
+  if (readSourceAfterQuote && quote.source && !shouldStopSpeech) {
+    await speakSegment(quote.source, quote.language);
+  }
+  
+  onComplete?.();
 }
 
 /**

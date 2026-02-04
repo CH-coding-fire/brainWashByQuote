@@ -3,7 +3,7 @@
  * Core logic for playing quotes at intervals with weighted probability
  */
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { useQuotes, useSettings } from './useQuotes';
@@ -32,10 +32,19 @@ export function usePlaybackEngine() {
   const isPlayingRef = useRef(false);
   const appStateRef = useRef(AppState.currentState);
   
-  // Get quotes in the current playlist
-  const playlistQuotes = allQuotes.filter(q => 
-    currentPlaylistQuoteIds.includes(q.id)
+  // Use refs for settings to avoid recreating callbacks
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+  
+  // Memoize playlist quotes to prevent unnecessary re-renders
+  const playlistQuotes = useMemo(() => 
+    allQuotes.filter(q => currentPlaylistQuoteIds.includes(q.id)),
+    [allQuotes, currentPlaylistQuoteIds]
   );
+  
+  // Keep a ref to playlistQuotes for the callback
+  const playlistQuotesRef = useRef(playlistQuotes);
+  playlistQuotesRef.current = playlistQuotes;
   
   // Load persisted playback state on mount
   useEffect(() => {
@@ -78,12 +87,13 @@ export function usePlaybackEngine() {
     };
   }, [cumulativeTimeMs]);
   
-  // Play a random quote
+  // Play a random quote - use refs to avoid recreating this callback
   const playNextQuote = useCallback(async () => {
-    if (isPlayingRef.current || playlistQuotes.length === 0) return;
+    const quotes = playlistQuotesRef.current;
+    if (isPlayingRef.current || quotes.length === 0) return;
     
-    const balance = settings?.probabilityBalance ?? 0;
-    const quote = selectRandomQuote(playlistQuotes, balance);
+    const balance = settingsRef.current?.probabilityBalance ?? 0;
+    const quote = selectRandomQuote(quotes, balance);
     
     if (!quote) return;
     
@@ -95,14 +105,14 @@ export function usePlaybackEngine() {
         isPlayingRef.current = false;
         setCurrentQuoteId(null);
       }, {
-        readSourceAfterQuote: settings?.readSourceAfterQuote ?? false,
+        readSourceAfterQuote: settingsRef.current?.readSourceAfterQuote ?? false,
       });
     } catch (error) {
       console.error('Error playing quote:', error);
       isPlayingRef.current = false;
       setCurrentQuoteId(null);
     }
-  }, [playlistQuotes, settings?.probabilityBalance, settings?.readSourceAfterQuote, setCurrentQuoteId]);
+  }, [setCurrentQuoteId]);
   
   // Start/stop playback interval
   useEffect(() => {
