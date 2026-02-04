@@ -7,7 +7,9 @@ import { Quote } from '@/types';
 import {
   AudioPlayer,
   AudioRecorder,
-  RecordingPresets
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  getRecordingPermissionsAsync,
 } from 'expo-audio';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Speech from 'expo-speech';
@@ -43,8 +45,11 @@ export async function configureAudioMode(): Promise<void> {
  */
 export async function requestAudioPermissions(): Promise<boolean> {
   try {
-    const { granted } = await AudioRecorder.requestPermissionsAsync();
-    return granted;
+    const { granted } = await getRecordingPermissionsAsync();
+    if (granted) return true;
+    
+    const { granted: requestGranted } = await requestRecordingPermissionsAsync();
+    return requestGranted;
   } catch (error) {
     console.error('Error requesting audio permissions:', error);
     return false;
