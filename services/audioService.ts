@@ -4,19 +4,19 @@
  */
 
 import { Quote } from '@/types';
-import {
-    AudioPlayer,
-    AudioRecorder,
-    RecordingPresets
+import { 
+  createAudioPlayer,
+  requestRecordingPermissionsAsync,
 } from 'expo-audio';
+import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Speech from 'expo-speech';
 
-// Audio recording instance
-let recording: AudioRecorder | null = null;
+// Audio recording instance (using expo-av)
+let recording: Audio.Recording | null = null;
 
-// Sound instance for playback
-let player: AudioPlayer | null = null;
+// Sound instance for playback (using expo-audio)
+let player: any | null = null;
 
 // Flag to track if audio mode is configured
 let isAudioModeConfigured = false;
@@ -29,8 +29,13 @@ export async function configureAudioMode(): Promise<void> {
   if (isAudioModeConfigured) return;
   
   try {
-    // expo-audio doesn't require explicit audio mode configuration
-    // It handles this automatically
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: true,
+      staysActiveInBackground: true,
+      playsInSilentModeIOS: true,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
+    });
     isAudioModeConfigured = true;
   } catch (error) {
     console.error('Error configuring audio mode:', error);
@@ -43,8 +48,8 @@ export async function configureAudioMode(): Promise<void> {
  */
 export async function requestAudioPermissions(): Promise<boolean> {
   try {
-    const { granted } = await AudioRecorder.requestPermissionsAsync();
-    return granted;
+    const result = await requestRecordingPermissionsAsync();
+    return result.granted;
   } catch (error) {
     console.error('Error requesting audio permissions:', error);
     return false;
@@ -227,17 +232,16 @@ export async function playRecording(
   try {
     await configureAudioMode();
     
-    player = new AudioPlayer({ uri });
+    player = createAudioPlayer({ uri });
     
     // Set up completion listener
-    const subscription = player.addListener('playbackStatusUpdate', (status) => {
-      if (status.isLoaded && status.didJustFinish) {
+    player.addListener('playbackStatusUpdate', (status: any) => {
+      if (status.didJustFinish) {
         onPlaybackComplete?.();
-        subscription.remove();
       }
     });
     
-    await player.play();
+    player.play();
   } catch (error) {
     console.error('Error playing recording:', error);
     throw error;
@@ -250,7 +254,7 @@ export async function playRecording(
 export async function stopPlayback(): Promise<void> {
   try {
     if (player) {
-      await player.pause();
+      player.pause();
       player.remove();
       player = null;
     }
@@ -265,7 +269,7 @@ export async function stopPlayback(): Promise<void> {
 export async function isPlaying(): Promise<boolean> {
   if (!player) return false;
   try {
-    return player.isPlaying;
+    return player.playing || false;
   } catch {
     return false;
   }
@@ -277,7 +281,7 @@ export async function isPlaying(): Promise<boolean> {
  * Starts recording audio
  * Returns the recording instance
  */
-export async function startRecording(): Promise<AudioRecorder> {
+export async function startRecording(): Promise<Audio.Recording> {
   // Stop any existing recording
   await stopRecording();
   
@@ -289,12 +293,12 @@ export async function startRecording(): Promise<AudioRecorder> {
   
   await configureAudioMode();
   
-  // Create new recorder with high quality preset
-  recording = new AudioRecorder({
-    ...RecordingPresets.HIGH_QUALITY,
-  });
+  // Use expo-av for recording
+  const { recording: newRecording } = await Audio.Recording.createAsync(
+    Audio.RecordingOptionsPresets.HIGH_QUALITY
+  );
   
-  await recording.record();
+  recording = newRecording;
   return recording;
 }
 
@@ -305,7 +309,8 @@ export async function stopRecording(): Promise<string | null> {
   if (!recording) return null;
   
   try {
-    const uri = await recording.stop();
+    await recording.stopAndUnloadAsync();
+    const uri = recording.getURI();
     recording = null;
     return uri;
   } catch (error) {
@@ -318,13 +323,10 @@ export async function stopRecording(): Promise<string | null> {
 /**
  * Gets the current recording status
  */
-export async function getRecordingStatus(): Promise<any | null> {
+export async function getRecordingStatus(): Promise<Audio.RecordingStatus | null> {
   if (!recording) return null;
   try {
-    return {
-      isRecording: recording.isRecording,
-      durationMillis: recording.currentTime * 1000,
-    };
+    return await recording.getStatusAsync();
   } catch {
     return null;
   }
@@ -334,7 +336,7 @@ export async function getRecordingStatus(): Promise<any | null> {
  * Checks if currently recording
  */
 export function isRecording(): boolean {
-  return recording !== null && recording.isRecording;
+  return recording !== null;
 }
 
 // ============ Quote Playback ============
