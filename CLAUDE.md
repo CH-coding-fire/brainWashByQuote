@@ -62,6 +62,7 @@ The following features were added after initial implementation:
   - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar
   - Quote auto-hides after configurable duration (default 30s, adjustable in settings)
 - Quote Frequency setting moved from Settings to Home (important for user visibility)
+  - **Save confirmation**: When user edits the number, a teal "Done" button appears to confirm and dismiss keyboard. Once saved, a green "Saved" badge with checkmark shows. This prevents confusion about whether the value was applied.
 - **Playlist info card**: Shows "In Playlist" (selected count), "Total Quotes" (library count), and a "View Playlist" button
 - **Playlist viewer modal**: Full-screen overlay listing all quotes in current playlist; highlights the currently playing quote with index, content (2-line preview), and source; empty state offers "Go to Library" action
 - **Quick actions row**: Two side-by-side cards — Randomness ("Adjust →" link) and Audio Test ("Play Test →" button) for quick access

@@ -25,6 +25,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   FlatList,
+  Keyboard,
   Modal,
   StyleSheet,
   Text,
@@ -172,6 +173,13 @@ export default function HomeScreen() {
       setLocalFrequency(String(settings?.frequencyValue ?? 10));
     }
   };
+
+  const handleFrequencyConfirm = () => {
+    handleFrequencyBlur();
+    Keyboard.dismiss();
+  };
+
+  const isFrequencyUnsaved = localFrequency !== String(settings?.frequencyValue ?? 10);
   
   const handleUnitChange = (unit: FrequencyUnit) => {
     updateSettingsMutation.mutate({ frequencyUnit: unit });
@@ -412,9 +420,25 @@ export default function HomeScreen() {
             ))}
           </View>
         </View>
-        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-          A quote plays every {localFrequency || '0'} {settings?.frequencyUnit || 'seconds'}
-        </Text>
+        <View style={styles.frequencyFooter}>
+          <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+            A quote plays every {localFrequency || '0'} {settings?.frequencyUnit || 'seconds'}
+          </Text>
+          {isFrequencyUnsaved ? (
+            <TouchableOpacity
+              style={[styles.frequencySaveButton, { backgroundColor: colors.primary }]}
+              onPress={handleFrequencyConfirm}
+            >
+              <MaterialIcons name="check" size={14} color="#FFFFFF" />
+              <Text style={styles.frequencySaveText}>Done</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.frequencySavedBadge, { backgroundColor: colors.successLight }]}>
+              <MaterialIcons name="check-circle" size={12} color={colors.success} />
+              <Text style={[styles.frequencySavedText, { color: colors.success }]}>Saved</Text>
+            </View>
+          )}
+        </View>
       </Card>
       
       {/* Playlist Info */}
@@ -794,10 +818,41 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.xs,
     fontWeight: FontWeights.medium,
   },
+  frequencyFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.sm,
+  },
   frequencyPreview: {
     fontSize: FontSizes.xs,
-    marginTop: Spacing.sm,
     fontStyle: 'italic',
+    flex: 1,
+  },
+  frequencySaveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    gap: 4,
+  },
+  frequencySaveText: {
+    color: '#FFFFFF',
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+  },
+  frequencySavedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    gap: 4,
+  },
+  frequencySavedText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
   },
   quickActionsRow: {
     flexDirection: 'row',
