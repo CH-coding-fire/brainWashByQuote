@@ -36,15 +36,28 @@ Build: "Brainwashing by quotes"
 Users: Average daily users
 Primary job-to-be-done: The phone should play sound or recording of quotes randomly, that the user input previously, to remind the user about the quote. The app is for improving mental health
 
+### Additional Features Implemented (Feb 2026)
+The following features were added after initial implementation:
+1. **Quote Display Duration**: Configurable timeout for how long quotes stay visible on home screen (default: 30s)
+2. **Quote Display Countdown**: Visual timer showing remaining seconds with animated progress bar
+3. **Next Quote Countdown**: "Next in Xs" indicator showing when next quote will play
+4. **Read Source Aloud**: Toggle setting to read the source name after each quote plays
+5. **About Section**: Descriptive card on home screen explaining app purpose and use cases
+6. **Cantonese TTS Support**: Use `yue-HK` language code for authentic Cantonese pronunciation
+
 ### Core requirements (must match exactly)
 1) Screens (exact list)
 - Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen.
 
 **Home screen layout (compact design):**
 - Status card: Compact row with status badge + total time on left, smaller play button (64px) on right
+- **Next quote countdown**: Shows "Next in Xs" indicator below status (helps users know when next quote will play)
 - Current quote shown below with full text (no line limit) when playing
+  - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar
+  - Quote auto-hides after configurable duration (default 30s, adjustable in settings)
 - Quote Frequency setting moved from Settings to Home (important for user visibility)
-- Randomness and Audio Test as compact side-by-side quick action cards 
+- Randomness and Audio Test as compact side-by-side quick action cards
+- **About section**: Description of app purpose with three feature highlights (Daily Inspiration, Study & Memorization, Personal Affirmations) 
 
 
 - Screen B: There will be a search bar. It search quotes by keywords or their tags. When user don't input anything, it will just show the all quotes. 
@@ -75,6 +88,12 @@ There should also be a button that indicate like load playlist or whatever,
 
 - Screen C: Setting
 The first row should be about the frequency of reading quotes, like it can be 10 seconds per quote (this is for my to test), then it can be minutes, the user can just enter manually and from a toggle bar that should have mintues and hours. 
+
+**Quote Display Duration:** How long the current quote remains visible on the home screen after playing (default: 30 seconds, minimum: 5 seconds). Shows countdown timer and progress bar.
+
+**Audio Options:** 
+- **Read Source Aloud**: Toggle to enable/disable reading the source name immediately after the quote finishes playing. Uses the same TTS language as the quote.
+
 This is the hard part, like how to adjust the probability? 
 The user should be able to toggle between two extreme.
 - Extreme A is that. Every source has the same probability. The drawback is, if person A has 10 quotes, person B has 1 quotes, Then 50% will play person A's quote, 50% will play person B's quote, so since person B has only 1 quote, then it would be played many times.
