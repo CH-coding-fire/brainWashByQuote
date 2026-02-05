@@ -54,7 +54,6 @@ export default function LibraryScreen() {
     hasUnsavedChanges,
     searchFilters,
     expandedSources,
-    isEditMode,
     addSearchKeyword,
     removeSearchKeyword,
     addSearchTag,
@@ -67,7 +66,6 @@ export default function LibraryScreen() {
     deselectAllFromSource,
     setCurrentPlaylist,
     markPlaylistSaved,
-    toggleEditMode,
     currentQuoteId,
   } = useAppStore();
   
@@ -471,16 +469,6 @@ export default function LibraryScreen() {
               size="sm"
               disabled={!hasUnsavedChanges && currentPlaylistId !== null}
             />
-            <TouchableOpacity
-              style={[styles.editButton, isEditMode && { backgroundColor: colors.primaryLight }]}
-              onPress={toggleEditMode}
-            >
-              <MaterialIcons
-                name={isEditMode ? 'check' : 'delete-outline'}
-                size={20}
-                color={isEditMode ? colors.primary : colors.textSecondary}
-              />
-            </TouchableOpacity>
           </View>
         </View>
         
@@ -518,9 +506,9 @@ export default function LibraryScreen() {
                 onToggleQuote={toggleQuoteInPlaylist}
                 onSelectAll={() => selectAllFromSource(group.quotes.map(q => q.id))}
                 onDeselectAll={() => deselectAllFromSource(group.quotes.map(q => q.id))}
-                onDeleteSource={isEditMode ? () => handleDeleteSource(group.source) : undefined}
-                onDeleteQuote={isEditMode ? handleDeleteQuote : undefined}
-                showActions={isEditMode}
+                onDeleteSource={() => handleDeleteSource(group.source)}
+                onDeleteQuote={handleDeleteQuote}
+                showActions={true}
                 currentPlayingQuoteId={currentQuoteId}
               />
             ))
@@ -726,10 +714,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-  },
-  editButton: {
-    padding: Spacing.sm,
-    borderRadius: BorderRadius.md,
   },
   quotesList: {
     flex: 1,

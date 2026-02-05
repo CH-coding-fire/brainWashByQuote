@@ -23,6 +23,7 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
 - Styling: StyleSheet only (consistent spacing scale)
 - No additional libraries unless essential; if you add one, explain why in 1 sentence.
 -**Library preferences:**
+
 - Use battle-tested, well-maintained community libraries for complex UI components 
   (sliders, date pickers, modals, gestures, animations)
 - Do NOT implement custom PanResponder/gesture handling - use react-native-gesture-handler 
