@@ -453,14 +453,14 @@ export default function LibraryScreen() {
           </View>
           <View style={styles.playlistButtons}>
             <Button
-              title="Load"
+              title="Load Playlist"
               onPress={() => setShowLoadModal(true)}
               variant="ghost"
               size="sm"
               disabled={playlists.length === 0}
             />
             <Button
-              title={hasUnsavedChanges ? 'Save' : 'Saved'}
+              title={hasUnsavedChanges ? 'Save Playlist' : 'Playlist Saved'}
               onPress={() => {
                 setPlaylistName(currentPlaylistName || '');
                 setShowSaveModal(true);
