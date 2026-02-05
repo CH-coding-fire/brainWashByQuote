@@ -23,7 +23,6 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
 - Styling: StyleSheet only (consistent spacing scale)
 - No additional libraries unless essential; if you add one, explain why in 1 sentence.
 -**Library preferences:**
-
 - Use battle-tested, well-maintained community libraries for complex UI components 
   (sliders, date pickers, modals, gestures, animations)
 - Do NOT implement custom PanResponder/gesture handling - use react-native-gesture-handler 
@@ -45,6 +44,12 @@ The following features were added after initial implementation:
 4. **Read Source Aloud**: Toggle setting to read the source name after each quote plays
 5. **About Section**: Descriptive card on home screen explaining app purpose and use cases
 6. **Cantonese TTS Support**: Use `yue-HK` language code for authentic Cantonese pronunciation
+7. **Save Playlist modal indicator**: Shows "Update [name]" (amber) or "Create new playlist" (green) so users know if they're updating an existing playlist or creating a new one
+8. **Playlist name prominence**: Large bold name with amber pencil icon when unsaved changes exist
+9. **Playlist action labels**: "Load", "Save List" / "List Saved" — clear wording to avoid confusion with playback save
+10. **Source delete UX**: No separate edit mode — delete buttons visible directly when source accordion is expanded
+11. **Playback engine**: Plays first quote immediately on start, then at configured frequency intervals; weighted random selection based on probability balance setting; persists playback state across app restarts
+12. **18 TTS languages supported**: English (US/UK/AU), Spanish, French, German, Italian, Portuguese (BR), Japanese, Korean, Chinese (Simplified/Traditional), Cantonese (HK), Hindi, Arabic, Russian, Dutch, Swedish, Polish
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)
@@ -57,7 +62,9 @@ The following features were added after initial implementation:
   - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar
   - Quote auto-hides after configurable duration (default 30s, adjustable in settings)
 - Quote Frequency setting moved from Settings to Home (important for user visibility)
-- Randomness and Audio Test as compact side-by-side quick action cards
+- **Playlist info card**: Shows "In Playlist" (selected count), "Total Quotes" (library count), and a "View Playlist" button
+- **Playlist viewer modal**: Full-screen overlay listing all quotes in current playlist; highlights the currently playing quote with index, content (2-line preview), and source; empty state offers "Go to Library" action
+- **Quick actions row**: Two side-by-side cards — Randomness ("Adjust →" link) and Audio Test ("Play Test →" button) for quick access
 - **About section**: Description of app purpose with three feature highlights (Daily Inspiration, Study & Memorization, Personal Affirmations) 
 
 
@@ -70,7 +77,24 @@ When user search, it always appear with a list of sources of quote that comply t
 - Right: **"All" button** (selects all quotes from source) + **"Clear" button** (deselects all) + checkbox indicator
 - "All" and "Clear" buttons are always visible on the header WITHOUT needing to expand
 - "Clear" button is greyed out when no quotes are selected from that source
-- Expanding shows individual quotes + "Delete Source" button (only in edit mode)
+- Expanding shows individual quotes + "Delete Source" button
+- No separate edit mode or trash bin icon — delete actions are visible directly when the accordion is expanded
+
+**Playlist name & unsaved indicator:**
+- Playlist name displayed prominently (large, bold text)
+- When changes are unsaved: amber pencil (edit) icon shown next to the playlist name
+- Selected quote count shown as smaller subtitle below the name
+
+**Playlist action button labels:**
+- "Load" button: loads a saved playlist (ghost variant, disabled if no playlists exist)
+- "Save List" button: saves current selection as a playlist (enabled when unsaved changes exist)
+- "List Saved" button: shown when playlist is already saved and unchanged (disabled state)
+
+**Save Playlist modal — Update vs Create indicator:**
+- When playlist name matches currently loaded playlist: amber banner with sync icon says **'Update "[name]"'**, save button says **"Update"**
+- When playlist name is different from current: green banner with add icon says **"Create new playlist"**, save button says **"Save New"**
+- Name comparison is case-insensitive
+- This prevents accidental overwrites and makes user intent clear
 
 There are various way that user can search
 - random keywords, it will show the source or the content of the quote that match the keyword. If keyword partially matches the source of the quote, allow them to click it to add as a tag
@@ -113,6 +137,10 @@ There should be a button for dark mode, but just make the button first without t
 
 There should a button that helps to export a file that contain the all the data, that includes quotes, recordings, and playlists 
 
+**Export section UI:** Shows stats row (Quotes count, Playlists count, Estimated Size), then an "Export All Data" button with download icon. Note below explains the exported ZIP contains `data.json` and a `recordings/` folder.
+
+**About section in Settings:** Displays app version (1.0.0), data version, and a short description ("Train your mind with inspiring quotes. Designed for mental wellness.")
+
 Screen D: the quote add options. The button to open this screen should be something like a + button in the bottom of the mobile screen. When user press it, it brings user to a screen. They can enter the source and the quote by typing. Then there two ways to play it. One is use the text-to-speech function, preferably the system should detect the language autoly, as a default, or user can select the language they want. Another way is just record the voice, and saved in mobile. The user should be allowed to choose between two. Then user can add tags, it can be 0 tags or unlimited tags. Then they click saved
 
 **Source input autocomplete:** The source field works as both an input and a dropdown:
@@ -147,9 +175,12 @@ Max: continues even after app is killed (needs native/service; not realistic in 
 
 
 2) Navigation flows
-- Entry screen: Screen A
-- Flow: User can go Screen A, B, C
-- Deep link handling: [yes/no]
+- Entry screen: Screen A (Home)
+- Tab navigation: 3 tabs — Home, Library, Settings (using MaterialIcons: home, library-books, settings)
+- **Floating Action Button (FAB)**: A "+" button positioned above the tab bar for adding quotes; navigates to the Add Quote screen (separate full-screen route, not a tab)
+- Safe area handling: 24px minimum bottom padding on Android to avoid gesture area overlap
+- Tab bar hides when keyboard is open
+- Deep link handling: no
 
 3) Data model (TypeScript types)
 - When user create the quote, they must enter:
@@ -209,9 +240,17 @@ Max: continues even after app is killed (needs native/service; not realistic in 
 
 6) UI/UX rules
 - Mobile-first, thumb-friendly
-- Consistent spacing scale
-- Use reusable components: Button, Input, Card, ScreenContainer
+- Consistent spacing scale: xs(4), sm(8), md(12), lg(16), xl(24), xxl(32), xxxl(48)
+- Reusable components:
+  - **Button**: variants (primary, secondary, outline, ghost, danger), sizes (sm, md, lg), icon support, loading/disabled states
+  - **Input**: labeled text input with placeholder, error state
+  - **Card**: surface-colored container with padding and border radius
+  - **ScreenContainer**: safe-area wrapper for each screen
+  - **SourceAccordion**: collapsible source group with header actions (All/Clear/checkbox)
+  - **QuoteCard**: selectable quote display with tags, audio type icon, playing indicator
+  - **Slider**: wraps @react-native-community/slider with left/right labels
 - Accessibility: labels for inputs/buttons
+- **Theme colors**: Primary teal (#4A9B9B), secondary sage (#8BA888), off-white background with green tint (#F7FAF9), dark green-gray text (#2D3B36) — low saturation, cool hues for mental health feel
 - This is a mental health app, the styling should make the feel peaceful, according to below.
 Feeling What Color Strategy Does
 Safety  Low-saturation, cool hues reduce visual threat
