@@ -521,6 +521,7 @@ export default function LibraryScreen() {
                 onDeleteQuote={handleDeleteQuote}
                 showActions={true}
                 currentPlayingQuoteId={currentQuoteId}
+                hasActiveSearch={searchFilters.keywords.length > 0 || searchFilters.tagIds.length > 0}
               />
             ))
           )}

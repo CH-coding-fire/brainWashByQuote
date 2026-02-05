@@ -19,7 +19,7 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
   - expo-file-system + expo-sharing
   - export creates a ZIP (or a folder share) containing:
     - data.json (quotes, tags, playlists, settings)
-    - recordings/ (all audio files)
+    - recordings/ (all augitdio files)
 - Styling: StyleSheet only (consistent spacing scale)
 - No additional libraries unless essential; if you add one, explain why in 1 sentence.
 -**Library preferences:**
@@ -104,7 +104,10 @@ Below the search bar, should be a space that show what keywords are searched, or
 
 When the result comes, for example, I search the tag "education", then it might show quotes from esintein, but not quotess, e.g. only 2 of his 18 quotes is about eduucation, then it will show 2/18 on the result, then when user expand, they will only see the two quotes.
 
-**Quote count display rule:** Always show quote counts in "x/y quotes" format (matching/total), even when all quotes match. This ensures consistent display across all sources (e.g., "2/2 quotes" not "2 quotes").
+**Quote count display rule:**
+- No search active: `"19 quotes"` — simple count
+- Search active: `"12/19 matched"` — shows how many matched the search filter out of total
+- Selected quotes always appended: `" · 4 selected"`
 
 I think in the search bar, there should be toggle that allow user to adjust if e.g. I search "muscle", "intestine", one mode is, it is OR logic, another is AND logic. 
 

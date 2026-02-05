@@ -39,6 +39,7 @@ interface SourceAccordionProps {
   onDeleteQuote?: (quoteId: string) => void;
   showActions?: boolean;
   currentPlayingQuoteId?: string | null;
+  hasActiveSearch?: boolean;
 }
 
 export function SourceAccordion({
@@ -56,6 +57,7 @@ export function SourceAccordion({
   onDeleteQuote,
   showActions = false,
   currentPlayingQuoteId,
+  hasActiveSearch = false,
 }: SourceAccordionProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
@@ -105,7 +107,9 @@ export function SourceAccordion({
               {source}
             </Text>
             <Text style={[styles.countText, { color: colors.textSecondary }]}>
-              {`${matchCount}/${totalCount} quotes`}
+              {hasActiveSearch
+                ? `${matchCount}/${totalCount} matched`
+                : `${totalCount} quotes`}
               {selectedCount > 0 && ` · ${selectedCount} selected`}
             </Text>
           </View>
