@@ -99,6 +99,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'en-GB', name: 'English (UK)', flag: '🇬🇧' },
   { code: 'zh-CN', name: 'Chinese (Simplified)', flag: '🇨🇳' },
   { code: 'zh-TW', name: 'Chinese (Traditional)', flag: '🇹🇼' },
+  { code: 'yue-HK', name: 'Cantonese (Hong Kong)', flag: '🇭🇰' },
   { code: 'ja-JP', name: 'Japanese', flag: '🇯🇵' },
   { code: 'ko-KR', name: 'Korean', flag: '🇰🇷' },
   { code: 'es-ES', name: 'Spanish (Spain)', flag: '🇪🇸' },

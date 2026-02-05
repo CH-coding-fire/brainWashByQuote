@@ -7,9 +7,11 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
   - Zustand for local UI state (running/stopped, current playlist selection, search filters)
 - Forms: react-hook-form + zod
 - Audio/TTS/Recording:
-  - **expo-audio** for recording and playback (migrated from expo-av in Feb 2026)
+  - **expo-av** for voice recording (uses `Audio.Recording.createAsync` - non-hook API needed for service layer)
+  - **expo-audio** for audio playback (uses `createAudioPlayer` for recorded quotes)
   - **expo-speech** for TTS with multi-language support
-  - Migration note: expo-av was deprecated in SDK 54, replaced with expo-audio which provides cleaner API for recording/playback
+  - Migration note: expo-audio's recording API requires React hooks (`useAudioRecorder`), so we use expo-av for recording in the service layer while using expo-audio for playback
+  - **Cantonese TTS**: Use language code `yue-HK` instead of `zh-HK` for proper Cantonese pronunciation (not Mandarin). Note: Requires Cantonese voice data installed on device.
 - Storage:
   - Quote metadata + playlists + tags in AsyncStorage (single JSON store with versioning)
   - Voice recordings saved in expo-file-system documentDirectory

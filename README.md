@@ -7,7 +7,7 @@ A mental health mobile app that plays inspirational quotes randomly to train you
 - **Quote Playback**: Randomly plays quotes using Text-to-Speech or recorded audio
 - **Playlist Management**: Create and save custom playlists of quotes
 - **Search & Filter**: Find quotes by keywords, sources, or tags with AND/OR logic
-- **Multi-language TTS**: Supports 17+ languages with automatic language detection
+- **Multi-language TTS**: Supports 18+ languages including Cantonese (yue-HK) for authentic pronunciation
 - **Voice Recording**: Record your own voice for personalized quote playback
 - **Configurable Randomness**: Adjust probability distribution between sources and quotes
 - **Background Audio**: Continues playing when app is in background
@@ -20,7 +20,9 @@ A mental health mobile app that plays inspirational quotes randomly to train you
   - React Query for async data operations
   - Zustand for local UI state
 - **Forms**: react-hook-form + zod validation
-- **Audio**: expo-audio (playback/recording) + expo-speech (TTS)
+- **Audio**: expo-av (recording) + expo-audio (playback) + expo-speech (TTS)
+  - Hybrid approach: expo-av for recording (non-hook API), expo-audio for playback
+  - Cantonese TTS uses `yue-HK` language code for authentic pronunciation
 - **Storage**: AsyncStorage + expo-file-system
 - **Export**: jszip + expo-sharing
 
@@ -102,7 +104,9 @@ constants/               # Theme and constants
 ### Add Quote (Screen D)
 - Source and quote input
 - TTS or Recording selection
-- Language picker for TTS
+- Language picker for TTS (18+ languages including Cantonese)
+  - **Note**: For authentic Cantonese pronunciation, use language code `yue-HK`
+  - Requires Cantonese voice data installed on device
 - Voice recording controls
 - Tag management
 
