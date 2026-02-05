@@ -92,6 +92,7 @@ export default function HomeScreen() {
   // Countdown timer - only run when playback is running
   useEffect(() => {
     if (!isRunning) return;
+
     
     if (quoteDisplayRemaining > 0) {
       const timer = setTimeout(() => {

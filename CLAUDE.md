@@ -62,7 +62,7 @@ The following features were added after initial implementation:
 
 - Screen B: There will be a search bar. It search quotes by keywords or their tags. When user don't input anything, it will just show the all quotes. 
 
-When user search, it always appear with a list of sources of quote that comply to the critieria of search term. The sequence should be by alphabet orders. And the selected all partially selected source should always rank higher than the non-selected done Use can expand or collapse the source, after expand user should be able to "select all" or unselect all. When selected, it means it is in the playlist. Also, there should be a trash bin that users can edit, delete quotes or the whole source. 
+When user search, it always appear with a list of sources of quote that comply to the critieria of search term. The sequence should be by alphabet orders. And the selected all or partially selected source should always rank higher than the non-selected done Use can expand or collapse the source, after expand user should be able to "select all" or unselect all. When selected, it means it is in the playlist. Also, there should be a trash bin that users can edit, delete quotes or the whole source. 
 
 There are various way that user can search
 - random keywords, it will show the source or the content of the quote that match the keyword. If keyword partially matches the source of the quote, allow them to click it to add as a tag
@@ -156,6 +156,49 @@ Max: continues even after app is killed (needs native/service; not realistic in 
 - Optimistic update for: [which action] OR “none”.
 - Offline behavior: [none / cache only / queue actions].
 
+5) Debugging & Error Handling
+**Critical: This app MUST be easily debuggable**
+
+**Console Logging:**
+- Log all key operations: quote added, playlist saved, audio played, settings changed
+- Include relevant data in logs: IDs, timestamps, values (e.g., `console.log('Quote added:', newQuote.id, newQuote.audioType)`)
+- Log errors with full context: operation name, input values, error details
+
+**Error States:**
+- Show detailed error messages in UI (not just "Something went wrong")
+- Include error type, location, and timestamp
+- For debugging builds, show full error stack traces
+- Example: "Error saving quote: Quote content cannot be empty (addQuote.tsx:234)"
+
+**Data Flow Traceability:**
+- All async operations should log start and completion
+- Log state changes in Zustand store (e.g., playlist updates, playback state)
+- Log React Query cache invalidations
+- Include operation IDs or timestamps to trace related events
+
+**Error Boundaries:**
+- Wrap each screen in error boundary that shows error details
+- Log component stack traces on crashes
+- Provide "Copy Error" button to share error details
+
+**Development Helpers:**
+- Add debug panel toggle in Settings (hidden by default)
+- Debug panel shows: current state, recent logs, storage contents
+- Include "Clear All Data" button for testing fresh installs
+- Show React Query devtools info when available
+
+**Audio Debugging:**
+- Log TTS operations: language, text length, playback status
+- Log recording operations: start time, duration, file path, file size
+- Log permission requests and results
+- Show audio state in UI during development (is playing, current position)
+
+**Storage Debugging:**
+- Log all AsyncStorage operations (read/write/delete)
+- Log file system operations (recording save/load/delete)
+- Include data size in logs for performance tracking
+- Validate JSON structure on load and log if corrupted
+
 6) UI/UX rules
 - Mobile-first, thumb-friendly
 - Consistent spacing scale
@@ -173,11 +216,23 @@ Don't invade the smartphone's native UI, such as top bar and low bar NOT render 
 Status bar (top system bar)
 Navigation bar / gesture area (bottom)
 
-How to tell an AI to do this
-> "Make sure the app's bottom tab bar doesn't overlap with Android's native navigation bar or gesture area. Disable edgeToEdgeEnabled in app.json for Android, and add manual bottom padding using useSafeAreaInsets() from react-native-safe-area-context. Use Math.max(insets.bottom, 24) on Android to ensure minimum spacing even if the system reports 0 for the bottom inset."
+## Constraints
+- MUST use AsyncStorage (not SQLite or Realm)
+- MUST support offline-first (no API calls)
+- MUST NOT use custom gesture handlers (use react-native-gesture-handler)
+- MUST show loading/empty/error states on every screen
+- MUST log all key operations for debugging (see section 5)
+- MUST show detailed error messages in UI (not generic "Error occurred")
 
-In the UI, if there is error, show detail logs, for debugging
-
+## Acceptance Criteria
+- [ ] Can add quote via TTS or recording
+- [ ] Can search by keywords with AND/OR logic
+- [ ] Playback continues when app backgrounded
+- [ ] Export creates valid ZIP with recordings
+- [ ] All screens have loading/error states
+- [ ] All key operations logged to console with context
+- [ ] Error messages show details (type, location, values)
+- [ ] Async operations traceable via logs
 
 ### Deliverable
 Return:
