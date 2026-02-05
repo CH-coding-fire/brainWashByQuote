@@ -444,23 +444,34 @@ export default function LibraryScreen() {
         {/* Playlist Actions */}
         <View style={styles.playlistActions}>
           <View style={styles.playlistInfo}>
-            <Text style={[styles.playlistLabel, { color: colors.textSecondary }]}>
-              {currentPlaylistName || 'Unsaved Playlist'}
-            </Text>
-            <Text style={[styles.selectedCount, { color: colors.text }]}>
-              {currentPlaylistQuoteIds.length} selected
+            <View style={styles.playlistNameRow}>
+              {hasUnsavedChanges && (
+                <MaterialIcons name="edit" size={14} color={colors.warning} style={{ marginRight: 4 }} />
+              )}
+              <Text
+                style={[
+                  styles.playlistName,
+                  { color: hasUnsavedChanges ? colors.warning : colors.text },
+                ]}
+                numberOfLines={1}
+              >
+                {currentPlaylistName || 'No Playlist'}
+              </Text>
+            </View>
+            <Text style={[styles.selectedCount, { color: colors.textSecondary }]}>
+              {currentPlaylistQuoteIds.length} quotes selected
             </Text>
           </View>
           <View style={styles.playlistButtons}>
             <Button
-              title="Load Playlist"
+              title="Load"
               onPress={() => setShowLoadModal(true)}
               variant="ghost"
               size="sm"
               disabled={playlists.length === 0}
             />
             <Button
-              title={hasUnsavedChanges ? 'Save Playlist' : 'Playlist Saved'}
+              title={hasUnsavedChanges ? 'Save List' : 'List Saved'}
               onPress={() => {
                 setPlaylistName(currentPlaylistName || '');
                 setShowSaveModal(true);
@@ -534,6 +545,50 @@ export default function LibraryScreen() {
                 value={playlistName}
                 onChangeText={setPlaylistName}
               />
+              
+              {/* Save mode indicator */}
+              {playlistName.trim() !== '' && (
+                <View style={[
+                  styles.saveIndicator,
+                  {
+                    backgroundColor: currentPlaylistName && 
+                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                      ? colors.warningLight
+                      : colors.successLight,
+                  },
+                ]}>
+                  <MaterialIcons
+                    name={
+                      currentPlaylistName && 
+                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                        ? 'sync'
+                        : 'add-circle-outline'
+                    }
+                    size={16}
+                    color={
+                      currentPlaylistName && 
+                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                        ? colors.warning
+                        : colors.success
+                    }
+                  />
+                  <Text style={[
+                    styles.saveIndicatorText,
+                    {
+                      color: currentPlaylistName && 
+                        playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                        ? colors.warning
+                        : colors.success,
+                    },
+                  ]}>
+                    {currentPlaylistName && 
+                     playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                      ? `Update "${currentPlaylistName}"`
+                      : 'Create new playlist'}
+                  </Text>
+                </View>
+              )}
+              
               <View style={styles.modalButtons}>
                 <Button
                   title="Cancel"
@@ -542,7 +597,12 @@ export default function LibraryScreen() {
                   style={styles.modalButton}
                 />
                 <Button
-                  title="Save"
+                  title={
+                    currentPlaylistName && 
+                    playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                      ? 'Update'
+                      : 'Save New'
+                  }
                   onPress={handleSavePlaylist}
                   variant="primary"
                   style={styles.modalButton}
@@ -702,13 +762,20 @@ const styles = StyleSheet.create({
   },
   playlistInfo: {
     flex: 1,
+    marginRight: Spacing.sm,
   },
-  playlistLabel: {
-    fontSize: FontSizes.xs,
+  playlistNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  playlistName: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.bold,
+    flexShrink: 1,
   },
   selectedCount: {
-    fontSize: FontSizes.md,
-    fontWeight: FontWeights.semibold,
+    fontSize: FontSizes.xs,
+    marginTop: 2,
   },
   playlistButtons: {
     flexDirection: 'row',
@@ -747,6 +814,18 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     minWidth: 80,
+  },
+  saveIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    marginTop: Spacing.sm,
+  },
+  saveIndicatorText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+    marginLeft: Spacing.xs,
   },
   loadModalContainer: {
     flex: 1,
