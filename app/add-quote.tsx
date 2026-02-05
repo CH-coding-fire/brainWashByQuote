@@ -374,6 +374,17 @@ export default function AddQuoteScreen() {
                   style={[styles.timeDelayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
                   onPress={() => {
                     const currentContent = content || '';
+                    setValue('content', currentContent + '{{3s}}');
+                  }}
+                  accessibilityLabel="Insert 3 second pause"
+                >
+                  <MaterialIcons name="timer" size={14} color={colors.textSecondary} />
+                  <Text style={[styles.timeDelayButtonText, { color: colors.textSecondary }]}>3s</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.timeDelayButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  onPress={() => {
+                    const currentContent = content || '';
                     setValue('content', currentContent + '{{5s}}');
                   }}
                   accessibilityLabel="Insert 5 second pause"

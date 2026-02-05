@@ -197,10 +197,16 @@ export default function LibraryScreen() {
     if (!playlistName.trim()) return;
     
     try {
+      // Only use existingId if the name matches the current playlist name
+      // If user types a different name, create a new playlist instead of overwriting
+      const isSameName = currentPlaylistName && 
+        playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase();
+      const existingId = isSameName ? (currentPlaylistId || undefined) : undefined;
+      
       const result = await savePlaylistMutation.mutateAsync({
         name: playlistName.trim(),
         quoteIds: currentPlaylistQuoteIds,
-        existingId: currentPlaylistId || undefined,
+        existingId,
       });
       
       markPlaylistSaved(result.name, result.id);
