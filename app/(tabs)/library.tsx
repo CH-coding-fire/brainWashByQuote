@@ -3,36 +3,35 @@
  * Search, filter, and manage quotes with playlist functionality
  */
 
-import React, { useState, useMemo, useCallback } from 'react';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { Input } from '@/components/ui/Input';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ScreenContainer } from '@/components/ui/ScreenContainer';
+import { SourceAccordion } from '@/components/ui/SourceAccordion';
+import { TagChip } from '@/components/ui/TagChip';
+import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useDeletePlaylist, useSavePlaylist } from '@/hooks/usePlaylists';
+import { useDeleteQuote, useDeleteQuotesBySource, usePlaylists, useQuotes, useTags } from '@/hooks/useQuotes';
+import { useAppStore } from '@/store/useAppStore';
+import { Playlist, SourceGroup } from '@/types';
+import { sortSources } from '@/utils/helpers';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import React, { useMemo, useState } from 'react';
 import {
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
   StyleSheet,
-  View,
   Text,
   TextInput,
   TouchableOpacity,
-  Modal,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
+  View,
 } from 'react-native';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { TagChip } from '@/components/ui/TagChip';
-import { SourceAccordion } from '@/components/ui/SourceAccordion';
-import { LoadingState } from '@/components/ui/LoadingState';
-import { ErrorState } from '@/components/ui/ErrorState';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useAppStore } from '@/store/useAppStore';
-import { useQuotes, useTags, usePlaylists, useDeleteQuote, useDeleteQuotesBySource } from '@/hooks/useQuotes';
-import { useSavePlaylist, useDeletePlaylist } from '@/hooks/usePlaylists';
-import { Quote, Playlist, SourceGroup } from '@/types';
-import { sortSources } from '@/utils/helpers';
 
 export default function LibraryScreen() {
   const colorScheme = useColorScheme();
@@ -293,7 +292,7 @@ export default function LibraryScreen() {
             <MaterialIcons name="search" size={20} color={colors.textSecondary} />
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
-              placeholder="Search quotes, sources, or tags..."
+              placeholder="Source, tags or keywords"
               placeholderTextColor={colors.textTertiary}
               value={searchText}
               onChangeText={(text) => {
