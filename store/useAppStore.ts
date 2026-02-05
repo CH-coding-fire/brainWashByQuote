@@ -136,11 +136,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   addQuoteToPlaylist: (quoteId) => {
     const state = get();
+    // #region agent log
+    fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useAppStore.ts:137',message:'addQuoteToPlaylist called',data:{quoteId,currentPlaylistIds:state.currentPlaylistQuoteIds,alreadyInPlaylist:state.currentPlaylistQuoteIds.includes(quoteId)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
+    // #endregion
     if (!state.currentPlaylistQuoteIds.includes(quoteId)) {
       set({
         currentPlaylistQuoteIds: [...state.currentPlaylistQuoteIds, quoteId],
         hasUnsavedChanges: true,
       });
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useAppStore.ts:145',message:'quote added to playlist',data:{quoteId,newPlaylistIds:[...state.currentPlaylistQuoteIds,quoteId]},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
     }
   },
   

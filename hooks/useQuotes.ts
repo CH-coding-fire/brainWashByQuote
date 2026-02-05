@@ -38,9 +38,13 @@ export function useAppData() {
  */
 export function useQuotes() {
   const { data, ...rest } = useAppData();
+  // #region agent log
+  const quotes = data?.quotes ?? [];
+  fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:43',message:'useQuotes returning quotes',data:{quotesCount:quotes.length,quoteIds:quotes.map(q=>q.id),audioTypes:quotes.map(q=>({id:q.id,audioType:q.audioType,hasRecordingPath:!!q.recordingPath}))},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'C'})}).catch(()=>{});
+  // #endregion
   return {
     ...rest,
-    data: data?.quotes ?? [],
+    data: quotes,
   };
 }
 
@@ -88,12 +92,23 @@ export function useAddQuote() {
       quote: Omit<Quote, 'id' | 'createdAt'>;
       tempRecordingUri?: string;
     }) => {
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:91',message:'addQuote called',data:{audioType:params.quote.audioType,hasRecordingUri:!!params.tempRecordingUri,source:params.quote.source},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      
       // First add the quote
       const newQuote = await addQuote(params.quote);
+      
+      // #region agent log
+      fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:96',message:'newQuote created',data:{id:newQuote.id,audioType:newQuote.audioType,hasRecordingPath:!!newQuote.recordingPath},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
       
       // If there's a recording, save it
       if (params.tempRecordingUri && params.quote.audioType === 'recording') {
         const recordingPath = await saveRecording(params.tempRecordingUri, newQuote.id);
+        // #region agent log
+        fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:102',message:'recording saved and quote updated',data:{id:newQuote.id,recordingPath},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'E'})}).catch(()=>{});
+        // #endregion
         // Update the quote with the recording path
         await updateQuote(newQuote.id, { recordingPath });
         return { ...newQuote, recordingPath };

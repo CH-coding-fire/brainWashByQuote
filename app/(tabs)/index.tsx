@@ -194,7 +194,12 @@ export default function HomeScreen() {
     : null;
   
   // Get playlist quotes
+  // #region agent log
+  React.useEffect(()=>{fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:154',message:'filtering playlist quotes',data:{allQuotesCount:quotes.length,allQuoteIds:quotes.map(q=>q.id),playlistIds:currentPlaylistQuoteIds,quotesAudioTypes:quotes.map(q=>({id:q.id,audioType:q.audioType,hasRecPath:!!q.recordingPath}))},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'D'})}).catch(()=>{});},[quotes,currentPlaylistQuoteIds]);
+  // #endregion
   const playlistQuotes = quotes.filter(q => currentPlaylistQuoteIds.includes(q.id));
+  // #region agent log
+  React.useEffect(()=>{fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'index.tsx:158',message:'playlist quotes filtered',data:{playlistQuotesCount:playlistQuotes.length,playlistQuoteIds:playlistQuotes.map(q=>q.id)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'D'})}).catch(()=>{});},[playlistQuotes]);
   
   const handleTestSound = async () => {
     try {
