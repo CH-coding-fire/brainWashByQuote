@@ -62,7 +62,14 @@ The following features were added after initial implementation:
 
 - Screen B: There will be a search bar. It search quotes by keywords or their tags. When user don't input anything, it will just show the all quotes. 
 
-When user search, it always appear with a list of sources of quote that comply to the critieria of search term. The sequence should be by alphabet orders. And the selected all or partially selected source should always rank higher than the non-selected done Use can expand or collapse the source, after expand user should be able to "select all" or unselect all. When selected, it means it is in the playlist. Also, there should be a trash bin that users can edit, delete quotes or the whole source. 
+When user search, it always appear with a list of sources of quote that comply to the critieria of search term. The sequence should be by alphabet orders. And the selected all or partially selected source should always rank higher than the non-selected ones. When selected, it means it is in the playlist. Also, there should be a trash bin that users can edit, delete quotes or the whole source. 
+
+**Source accordion header design:** Each source card has a header bar with:
+- Left: Expand/collapse arrow + source name + quote counts (e.g., "7/7 quotes · 4 selected")
+- Right: **"All" button** (selects all quotes from source) + **"Clear" button** (deselects all) + checkbox indicator
+- "All" and "Clear" buttons are always visible on the header WITHOUT needing to expand
+- "Clear" button is greyed out when no quotes are selected from that source
+- Expanding shows individual quotes + "Delete Source" button (only in edit mode)
 
 There are various way that user can search
 - random keywords, it will show the source or the content of the quote that match the keyword. If keyword partially matches the source of the quote, allow them to click it to add as a tag

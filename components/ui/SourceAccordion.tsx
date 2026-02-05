@@ -84,14 +84,14 @@ export function SourceAccordion({
       ]}
     >
       {/* Header */}
-      <TouchableOpacity
-        style={styles.header}
-        onPress={handleToggleExpand}
-        activeOpacity={0.7}
-        accessibilityLabel={`${source}. ${matchCount} of ${totalCount} quotes. ${isExpanded ? 'Collapse' : 'Expand'}`}
-        accessibilityRole="button"
-      >
-        <View style={styles.headerLeft}>
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.headerLeft}
+          onPress={handleToggleExpand}
+          activeOpacity={0.7}
+          accessibilityLabel={`${source}. ${matchCount} of ${totalCount} quotes. ${isExpanded ? 'Collapse' : 'Expand'}`}
+          accessibilityRole="button"
+        >
           <MaterialIcons
             name={isExpanded ? 'keyboard-arrow-down' : 'keyboard-arrow-right'}
             size={24}
@@ -109,6 +109,31 @@ export function SourceAccordion({
               {selectedCount > 0 && ` · ${selectedCount} selected`}
             </Text>
           </View>
+        </TouchableOpacity>
+        
+        {/* Select All / Deselect All buttons - always visible */}
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={[styles.headerActionButton, { backgroundColor: colors.primaryLight }]}
+            onPress={onSelectAll}
+            accessibilityLabel="Select all quotes from this source"
+          >
+            <MaterialIcons name="add-circle-outline" size={14} color={colors.primary} />
+            <Text style={[styles.headerActionText, { color: colors.primary }]}>All</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.headerActionButton, { backgroundColor: selectedCount > 0 ? colors.errorLight : colors.background }]}
+            onPress={onDeselectAll}
+            accessibilityLabel="Deselect all quotes from this source"
+            disabled={selectedCount === 0}
+          >
+            <MaterialIcons 
+              name="remove-circle-outline" 
+              size={14} 
+              color={selectedCount > 0 ? colors.error : colors.textTertiary} 
+            />
+            <Text style={[styles.headerActionText, { color: selectedCount > 0 ? colors.error : colors.textTertiary }]}>Clear</Text>
+          </TouchableOpacity>
         </View>
         
         {/* Selection indicator */}
@@ -132,29 +157,14 @@ export function SourceAccordion({
             <MaterialIcons name="remove" size={14} color={colors.primary} />
           )}
         </View>
-      </TouchableOpacity>
+      </View>
       
       {/* Expanded content */}
       {isExpanded && (
         <View style={styles.expandedContent}>
-          {/* Action buttons */}
-          <View style={[styles.actionBar, { borderTopColor: colors.border }]}>
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: colors.primaryLight }]}
-              onPress={allSelected ? onDeselectAll : onSelectAll}
-              accessibilityLabel={allSelected ? 'Deselect all' : 'Select all'}
-            >
-              <MaterialIcons
-                name={allSelected ? 'remove-circle-outline' : 'add-circle-outline'}
-                size={16}
-                color={colors.primary}
-              />
-              <Text style={[styles.actionText, { color: colors.primary }]}>
-                {allSelected ? 'Deselect All' : 'Select All'}
-              </Text>
-            </TouchableOpacity>
-            
-            {showActions && onDeleteSource && (
+          {/* Delete source button - only in edit mode */}
+          {showActions && onDeleteSource && (
+            <View style={[styles.actionBar, { borderTopColor: colors.border }]}>
               <TouchableOpacity
                 style={[styles.actionButton, { backgroundColor: colors.errorLight }]}
                 onPress={onDeleteSource}
@@ -165,8 +175,8 @@ export function SourceAccordion({
                   Delete Source
                 </Text>
               </TouchableOpacity>
-            )}
-          </View>
+            </View>
+          )}
           
           {/* Quotes list */}
           <View style={styles.quotesContainer}>
@@ -209,10 +219,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    marginRight: Spacing.sm,
   },
   headerContent: {
     flex: 1,
     marginLeft: Spacing.xs,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: Spacing.xs,
+    marginRight: Spacing.sm,
+  },
+  headerActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 3,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    gap: 3,
+  },
+  headerActionText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
   },
   sourceTitle: {
     fontSize: FontSizes.md,
