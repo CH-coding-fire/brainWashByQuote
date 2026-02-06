@@ -179,7 +179,9 @@ export default function HomeScreen() {
     Keyboard.dismiss();
   };
 
-  const isFrequencyUnsaved = localFrequency !== String(settings?.frequencyValue ?? 10);
+  const isFrequencyUnsaved = settings
+    ? localFrequency !== String(settings.frequencyValue)
+    : false;
   
   const handleUnitChange = (unit: FrequencyUnit) => {
     updateSettingsMutation.mutate({ frequencyUnit: unit });

@@ -270,7 +270,9 @@ export default function AddQuoteScreen() {
             tags: selectedTags,
           },
           tempRecordingUri: !hasMultiple ? (uploadedFileUri || recorder.recordingUri || undefined) : undefined,
-          originalExtension: !hasMultiple && uploadedFileName ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.')) : undefined,
+          originalExtension: !hasMultiple && uploadedFileName && uploadedFileName.lastIndexOf('.') > 0
+            ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.'))
+            : undefined,
         });
       }
       

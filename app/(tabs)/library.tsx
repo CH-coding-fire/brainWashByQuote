@@ -74,6 +74,12 @@ export default function LibraryScreen() {
   const [playlistName, setPlaylistName] = useState('');
   const [showTagSuggestions, setShowTagSuggestions] = useState(false);
   
+  // Whether the save modal should show "Update" or "Create new"
+  const isUpdatingExistingPlaylist = !!(
+    currentPlaylistName &&
+    playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+  );
+
   // Filter quotes based on search criteria
   const filteredQuotes = useMemo(() => {
     const { keywords, tagIds, searchMode } = searchFilters;
@@ -551,38 +557,23 @@ export default function LibraryScreen() {
                 <View style={[
                   styles.saveIndicator,
                   {
-                    backgroundColor: currentPlaylistName && 
-                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                    backgroundColor: isUpdatingExistingPlaylist
                       ? colors.warningLight
                       : colors.successLight,
                   },
                 ]}>
                   <MaterialIcons
-                    name={
-                      currentPlaylistName && 
-                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
-                        ? 'sync'
-                        : 'add-circle-outline'
-                    }
+                    name={isUpdatingExistingPlaylist ? 'sync' : 'add-circle-outline'}
                     size={16}
-                    color={
-                      currentPlaylistName && 
-                      playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
-                        ? colors.warning
-                        : colors.success
-                    }
+                    color={isUpdatingExistingPlaylist ? colors.warning : colors.success}
                   />
                   <Text style={[
                     styles.saveIndicatorText,
                     {
-                      color: currentPlaylistName && 
-                        playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
-                        ? colors.warning
-                        : colors.success,
+                      color: isUpdatingExistingPlaylist ? colors.warning : colors.success,
                     },
                   ]}>
-                    {currentPlaylistName && 
-                     playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
+                    {isUpdatingExistingPlaylist
                       ? `Update "${currentPlaylistName}"`
                       : 'Create new playlist'}
                   </Text>
@@ -597,12 +588,7 @@ export default function LibraryScreen() {
                   style={styles.modalButton}
                 />
                 <Button
-                  title={
-                    currentPlaylistName && 
-                    playlistName.trim().toLowerCase() === currentPlaylistName.toLowerCase()
-                      ? 'Update'
-                      : 'Save New'
-                  }
+                  title={isUpdatingExistingPlaylist ? 'Update' : 'Save New'}
                   onPress={handleSavePlaylist}
                   variant="primary"
                   style={styles.modalButton}

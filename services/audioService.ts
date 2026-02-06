@@ -361,8 +361,8 @@ export async function playQuote(
     const fileInfo = await FileSystem.getInfoAsync(quote.recordingPath);
     if (fileInfo.exists) {
       // Wait for recording to finish
-      await new Promise<void>((resolve) => {
-        playRecording(quote.recordingPath!, () => resolve());
+      await new Promise<void>((resolve, reject) => {
+        playRecording(quote.recordingPath!, () => resolve()).catch(reject);
       });
       
       // Read source after recording if enabled
