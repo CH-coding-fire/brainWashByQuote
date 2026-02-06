@@ -12,12 +12,13 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAddQuote, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
-import { speakText, stopSpeaking } from '@/services/audioService';
+import { playRecording as playAudioFile, speakText, stopSpeaking, stopPlayback } from '@/services/audioService';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { detectLanguage, formatDuration } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as Clipboard from 'expo-clipboard';
+import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -69,6 +70,8 @@ export default function AddQuoteScreen() {
   const [showSourceSuggestions, setShowSourceSuggestions] = useState(false);
   const [showAllSources, setShowAllSources] = useState(false);
   const [lockedQuotes, setLockedQuotes] = useState<string[]>([]);
+  const [uploadedFileUri, setUploadedFileUri] = useState<string | null>(null);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   
   const {
     control,
@@ -119,6 +122,32 @@ export default function AddQuoteScreen() {
       setAudioType('tts');
     }
   }, [isMultiQuoteMode, audioType]);
+
+  // Handle audio file upload
+  const handleUploadAudio = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'audio/*',
+      });
+      
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const file = result.assets[0];
+        console.log('Audio file selected:', { name: file.name, uri: file.uri, size: file.size });
+        setUploadedFileUri(file.uri);
+        setUploadedFileName(file.name);
+        // Reset any existing recording
+        recorder.reset();
+      }
+    } catch (err) {
+      console.error('Error picking audio file:', err);
+      Alert.alert('Upload Error', 'Failed to select audio file. Please try again.');
+    }
+  };
+
+  const clearUploadedFile = () => {
+    setUploadedFileUri(null);
+    setUploadedFileName(null);
+  };
   
   // Filter source suggestions based on input (or show all if dropdown is open)
   const sourceSuggestions = useMemo(() => {
@@ -223,8 +252,8 @@ export default function AddQuoteScreen() {
     const hasMultiple = allQuotes.length > 1;
     
     // Validate recording if that's the selected type (only for single quote)
-    if (!hasMultiple && audioType === 'recording' && !recorder.recordingUri) {
-      Alert.alert('Recording Required', 'Please record your voice for this quote');
+    if (!hasMultiple && audioType === 'recording' && !recorder.recordingUri && !uploadedFileUri) {
+      Alert.alert('Audio Required', 'Please record your voice or upload an audio file');
       return;
     }
     
@@ -240,7 +269,8 @@ export default function AddQuoteScreen() {
             language: selectedLanguage,
             tags: selectedTags,
           },
-          tempRecordingUri: !hasMultiple ? (recorder.recordingUri || undefined) : undefined,
+          tempRecordingUri: !hasMultiple ? (uploadedFileUri || recorder.recordingUri || undefined) : undefined,
+          originalExtension: !hasMultiple && uploadedFileName ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.')) : undefined,
         });
       }
       
@@ -597,79 +627,133 @@ export default function AddQuoteScreen() {
           {audioType === 'recording' && (
             <Card style={styles.optionsCard}>
               <View style={styles.recorderContainer}>
-                {/* Recording Status */}
-                <View style={styles.recorderStatus}>
-                  {recorder.state === 'idle' && (
-                    <Text style={[styles.recorderText, { color: colors.textSecondary }]}>
-                      Tap the button to start recording
+                {/* Upload Audio File */}
+                {!uploadedFileUri && recorder.state === 'idle' && (
+                  <TouchableOpacity
+                    style={[styles.uploadButton, { backgroundColor: colors.primaryLight, borderColor: colors.primary }]}
+                    onPress={handleUploadAudio}
+                  >
+                    <MaterialIcons name="file-upload" size={20} color={colors.primary} />
+                    <Text style={[styles.uploadButtonText, { color: colors.primary }]}>
+                      Upload Audio File
                     </Text>
-                  )}
-                  {recorder.state === 'recording' && (
-                    <View style={styles.recordingIndicator}>
-                      <View style={[styles.recordingDot, { backgroundColor: colors.error }]} />
-                      <Text style={[styles.recordingTime, { color: colors.text }]}>
-                        {formatDuration(recorder.duration)}
-                      </Text>
-                    </View>
-                  )}
-                  {recorder.state === 'recorded' && (
-                    <Text style={[styles.recorderText, { color: colors.success }]}>
-                      Recording saved ({formatDuration(recorder.duration)})
+                  </TouchableOpacity>
+                )}
+
+                {/* Uploaded File Info */}
+                {uploadedFileUri && (
+                  <View style={[styles.uploadedFileCard, { backgroundColor: colors.successLight, borderColor: colors.success }]}>
+                    <MaterialIcons name="audio-file" size={20} color={colors.success} />
+                    <Text style={[styles.uploadedFileName, { color: colors.success }]} numberOfLines={1}>
+                      {uploadedFileName || 'Audio file'}
                     </Text>
-                  )}
-                  {recorder.state === 'playing' && (
-                    <Text style={[styles.recorderText, { color: colors.primary }]}>
-                      Playing recording...
-                    </Text>
-                  )}
-                </View>
-                
-                {/* Recording Controls */}
-                <View style={styles.recorderControls}>
-                  {recorder.state === 'idle' && (
-                    <TouchableOpacity
-                      style={[styles.recordButton, { backgroundColor: colors.error }]}
-                      onPress={recorder.startRecording}
-                    >
-                      <MaterialIcons name="mic" size={32} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  )}
-                  
-                  {recorder.state === 'recording' && (
-                    <TouchableOpacity
-                      style={[styles.recordButton, { backgroundColor: colors.error }]}
-                      onPress={recorder.stopRecording}
-                    >
-                      <MaterialIcons name="stop" size={32} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  )}
-                  
-                  {recorder.state === 'recorded' && (
-                    <View style={styles.playbackControls}>
+                    <View style={styles.uploadedFileActions}>
                       <TouchableOpacity
                         style={[styles.controlButton, { backgroundColor: colors.primary }]}
-                        onPress={recorder.playRecording}
+                        onPress={() => {
+                          if (uploadedFileUri) {
+                            playAudioFile(uploadedFileUri, () => {});
+                          }
+                        }}
                       >
                         <MaterialIcons name="play-arrow" size={24} color="#FFFFFF" />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.controlButton, { backgroundColor: colors.error }]}
-                        onPress={recorder.reset}
+                        onPress={clearUploadedFile}
                       >
                         <MaterialIcons name="delete" size={24} color="#FFFFFF" />
                       </TouchableOpacity>
                     </View>
-                  )}
-                  
-                  {recorder.state === 'playing' && (
-                    <TouchableOpacity
-                      style={[styles.recordButton, { backgroundColor: colors.primary }]}
-                      onPress={recorder.stopPlaying}
-                    >
-                      <MaterialIcons name="stop" size={32} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  )}
-                </View>
+                  </View>
+                )}
+
+                {/* Divider between upload and record */}
+                {!uploadedFileUri && recorder.state === 'idle' && (
+                  <View style={styles.orDivider}>
+                    <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+                    <Text style={[styles.orText, { color: colors.textSecondary }]}>or record</Text>
+                    <View style={[styles.orLine, { backgroundColor: colors.border }]} />
+                  </View>
+                )}
+
+                {/* Recording Status */}
+                {!uploadedFileUri && (
+                  <View style={styles.recorderStatus}>
+                    {recorder.state === 'idle' && (
+                      <Text style={[styles.recorderText, { color: colors.textSecondary }]}>
+                        Tap the button to start recording
+                      </Text>
+                    )}
+                    {recorder.state === 'recording' && (
+                      <View style={styles.recordingIndicator}>
+                        <View style={[styles.recordingDot, { backgroundColor: colors.error }]} />
+                        <Text style={[styles.recordingTime, { color: colors.text }]}>
+                          {formatDuration(recorder.duration)}
+                        </Text>
+                      </View>
+                    )}
+                    {recorder.state === 'recorded' && (
+                      <Text style={[styles.recorderText, { color: colors.success }]}>
+                        Recording saved ({formatDuration(recorder.duration)})
+                      </Text>
+                    )}
+                    {recorder.state === 'playing' && (
+                      <Text style={[styles.recorderText, { color: colors.primary }]}>
+                        Playing recording...
+                      </Text>
+                    )}
+                  </View>
+                )}
+                
+                {/* Recording Controls */}
+                {!uploadedFileUri && (
+                  <View style={styles.recorderControls}>
+                    {recorder.state === 'idle' && (
+                      <TouchableOpacity
+                        style={[styles.recordButton, { backgroundColor: colors.error }]}
+                        onPress={recorder.startRecording}
+                      >
+                        <MaterialIcons name="mic" size={32} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    )}
+                    
+                    {recorder.state === 'recording' && (
+                      <TouchableOpacity
+                        style={[styles.recordButton, { backgroundColor: colors.error }]}
+                        onPress={recorder.stopRecording}
+                      >
+                        <MaterialIcons name="stop" size={32} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    )}
+                    
+                    {recorder.state === 'recorded' && (
+                      <View style={styles.playbackControls}>
+                        <TouchableOpacity
+                          style={[styles.controlButton, { backgroundColor: colors.primary }]}
+                          onPress={recorder.playRecording}
+                        >
+                          <MaterialIcons name="play-arrow" size={24} color="#FFFFFF" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[styles.controlButton, { backgroundColor: colors.error }]}
+                          onPress={recorder.reset}
+                        >
+                          <MaterialIcons name="delete" size={24} color="#FFFFFF" />
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                    
+                    {recorder.state === 'playing' && (
+                      <TouchableOpacity
+                        style={[styles.recordButton, { backgroundColor: colors.primary }]}
+                        onPress={recorder.stopPlaying}
+                      >
+                        <MaterialIcons name="stop" size={32} color="#FFFFFF" />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
                 
                 {recorder.error && (
                   <Text style={[styles.errorText, { color: colors.error }]}>
@@ -1025,6 +1109,54 @@ const styles = StyleSheet.create({
   recorderContainer: {
     alignItems: 'center',
     paddingVertical: Spacing.md,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    gap: Spacing.sm,
+    width: '100%',
+  },
+  uploadButtonText: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.medium,
+  },
+  uploadedFileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    width: '100%',
+    gap: Spacing.sm,
+  },
+  uploadedFileName: {
+    flex: 1,
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.medium,
+  },
+  uploadedFileActions: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  orDivider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    marginVertical: Spacing.md,
+  },
+  orLine: {
+    flex: 1,
+    height: 1,
+  },
+  orText: {
+    fontSize: FontSizes.sm,
+    marginHorizontal: Spacing.md,
   },
   recorderStatus: {
     marginBottom: Spacing.lg,

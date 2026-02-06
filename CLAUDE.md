@@ -12,6 +12,7 @@ You are a senior mobile engineer. Generate a complete, runnable mobile app in ON
   - **expo-speech** for TTS with multi-language support
   - Migration note: expo-audio's recording API requires React hooks (`useAudioRecorder`), so we use expo-av for recording in the service layer while using expo-audio for playback
   - **Cantonese TTS**: Use language code `yue-HK` instead of `zh-HK` for proper Cantonese pronunciation (not Mandarin). Note: Requires Cantonese voice data installed on device.
+  - **expo-document-picker** for uploading audio files from device storage
 - Storage:
   - Quote metadata + playlists + tags in AsyncStorage (single JSON store with versioning)
   - Voice recordings saved in expo-file-system documentDirectory
@@ -145,7 +146,15 @@ There should a button that helps to export a file that contain the all the data,
 
 **About section in Settings:** Displays app version (1.0.0), data version, and a short description ("Train your mind with inspiring quotes. Designed for mental wellness.")
 
-Screen D: the quote add options. The button to open this screen should be something like a + button in the bottom of the mobile screen. When user press it, it brings user to a screen. They can enter the source and the quote by typing. Then there two ways to play it. One is use the text-to-speech function, preferably the system should detect the language autoly, as a default, or user can select the language they want. Another way is just record the voice, and saved in mobile. The user should be allowed to choose between two. Then user can add tags, it can be 0 tags or unlimited tags. Then they click saved
+Screen D: the quote add options. The button to open this screen should be something like a + button in the bottom of the mobile screen. When user press it, it brings user to a screen. They can enter the source and the quote by typing. Then there are three ways to provide audio: (1) Text-to-speech with auto-detected or user-selected language, (2) Record voice directly in the app, or (3) Upload an audio file from the device. The user should be allowed to choose between TTS and recording/upload. Then user can add tags, it can be 0 tags or unlimited tags. Then they click saved
+
+**Audio file upload:** When recording mode is selected:
+- Users can tap "Upload Audio File" button (dashed border, file-upload icon) to pick an audio file from their device
+- Uses `expo-document-picker` with `audio/*` type filter
+- Uploaded file shown in a green card with filename, play button, and delete button
+- An "or record" divider separates upload from the recording controls
+- Upload and recording are mutually exclusive — uploading clears any recording, and the recording controls are hidden while a file is uploaded
+- Uploaded files are copied to the app's recordings directory with their original file extension preserved
 
 **Source input autocomplete:** The source field works as both an input and a dropdown:
 - When user types, show filtered suggestions that match the input

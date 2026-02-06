@@ -91,6 +91,7 @@ export function useAddQuote() {
     mutationFn: async (params: {
       quote: Omit<Quote, 'id' | 'createdAt'>;
       tempRecordingUri?: string;
+      originalExtension?: string;
     }) => {
       // #region agent log
       fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:91',message:'addQuote called',data:{audioType:params.quote.audioType,hasRecordingUri:!!params.tempRecordingUri,source:params.quote.source},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'A'})}).catch(()=>{});
@@ -105,7 +106,7 @@ export function useAddQuote() {
       
       // If there's a recording, save it
       if (params.tempRecordingUri && params.quote.audioType === 'recording') {
-        const recordingPath = await saveRecording(params.tempRecordingUri, newQuote.id);
+        const recordingPath = await saveRecording(params.tempRecordingUri, newQuote.id, params.originalExtension);
         // #region agent log
         fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useQuotes.ts:102',message:'recording saved and quote updated',data:{id:newQuote.id,recordingPath},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'E'})}).catch(()=>{});
         // #endregion

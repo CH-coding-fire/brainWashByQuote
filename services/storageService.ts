@@ -320,7 +320,8 @@ export async function updateSettings(
  */
 export async function saveRecording(
   tempUri: string,
-  quoteId: string
+  quoteId: string,
+  originalExtension?: string
 ): Promise<string> {
   const recordingsDir = getRecordingsDir();
   if (!recordingsDir) {
@@ -329,7 +330,8 @@ export async function saveRecording(
   
   await ensureRecordingsDir();
   
-  const fileName = `${quoteId}.m4a`;
+  const ext = originalExtension || '.m4a';
+  const fileName = `${quoteId}${ext.startsWith('.') ? ext : `.${ext}`}`;
   const destinationPath = `${recordingsDir}${fileName}`;
   
   await FileSystem.copyAsync({
