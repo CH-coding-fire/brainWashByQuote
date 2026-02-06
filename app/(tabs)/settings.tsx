@@ -14,7 +14,6 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { exportData, formatBytes, getExportSize } from '@/services/exportService';
-import { Settings } from '@/types';
 import { getProbabilityDescription } from '@/utils/probability';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useEffect, useState } from 'react';
@@ -27,8 +26,6 @@ import {
   View
 } from 'react-native';
 
-type FrequencyUnit = Settings['frequencyUnit'];
-
 export default function SettingsScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'light'];
@@ -40,17 +37,10 @@ export default function SettingsScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [exportSize, setExportSize] = useState<string | null>(null);
   
-  // Local state for frequency input to prevent jittering
-  const [localFrequency, setLocalFrequency] = useState('10');
+  // Local state for display duration input to prevent jittering
   const [localDisplayDuration, setLocalDisplayDuration] = useState('30');
   
   // Sync local state when settings load (initial load only)
-  useEffect(() => {
-    if (settings?.frequencyValue !== undefined) {
-      setLocalFrequency(String(settings.frequencyValue));
-    }
-  }, [settings?.frequencyValue]);
-  
   useEffect(() => {
     if (settings?.quoteDisplayDuration !== undefined) {
       setLocalDisplayDuration(String(settings.quoteDisplayDuration));
@@ -61,28 +51,6 @@ export default function SettingsScreen() {
   useEffect(() => {
     getExportSize().then(size => setExportSize(formatBytes(size)));
   }, [appData]);
-  
-  // Update local state immediately (no jitter)
-  const handleFrequencyChange = (value: string) => {
-    // Only allow numeric input
-    const numericValue = value.replace(/[^0-9]/g, '');
-    setLocalFrequency(numericValue);
-  };
-  
-  // Persist to storage on blur (when user finishes editing)
-  const handleFrequencyBlur = () => {
-    const num = parseInt(localFrequency, 10);
-    if (!isNaN(num) && num > 0) {
-      updateSettingsMutation.mutate({ frequencyValue: num });
-    } else {
-      // Reset to last valid value if invalid
-      setLocalFrequency(String(settings?.frequencyValue ?? 10));
-    }
-  };
-  
-  const handleUnitChange = (unit: FrequencyUnit) => {
-    updateSettingsMutation.mutate({ frequencyUnit: unit });
-  };
   
   const handleDisplayDurationChange = (value: string) => {
     const numericValue = value.replace(/[^0-9]/g, '');
@@ -164,66 +132,6 @@ export default function SettingsScreen() {
   return (
     <ScreenContainer scrollable>
       <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
-      
-      {/* Frequency Settings */}
-      <Card style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <MaterialIcons name="timer" size={20} color={colors.primary} />
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Quote Frequency
-          </Text>
-        </View>
-        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          How often should quotes be played?
-        </Text>
-        
-        <View style={styles.frequencyRow}>
-          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
-            <TextInput
-              style={[styles.frequencyText, { color: colors.text }]}
-              value={localFrequency}
-              onChangeText={handleFrequencyChange}
-              onBlur={handleFrequencyBlur}
-              keyboardType="number-pad"
-              selectTextOnFocus
-            />
-          </View>
-          
-          <View style={styles.unitToggle}>
-            {(['seconds', 'minutes', 'hours'] as FrequencyUnit[]).map(unit => (
-              <TouchableOpacity
-                key={unit}
-                style={[
-                  styles.unitButton,
-                  settings.frequencyUnit === unit && {
-                    backgroundColor: colors.primary,
-                  },
-                ]}
-                onPress={() => handleUnitChange(unit)}
-              >
-                <Text
-                  style={[
-                    styles.unitButtonText,
-                    {
-                      color:
-                        settings.frequencyUnit === unit
-                          ? '#FFFFFF'
-                          : colors.textSecondary,
-                    },
-                  ]}
-                >
-                  {unit === 'seconds' ? 'Sec' : unit === 'minutes' ? 'Min' : 'Hour'}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-        
-        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-          A quote will play every {localFrequency || '0'}{' '}
-          {settings.frequencyUnit}
-        </Text>
-      </Card>
       
       {/* Quote Display Duration */}
       <Card style={styles.section}>
@@ -497,11 +405,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: Spacing.md,
   },
-  frequencyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-  },
   frequencyInput: {
     width: 80,
     height: 48,
@@ -514,22 +417,6 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.xl,
     fontWeight: FontWeights.semibold,
     textAlign: 'center',
-  },
-  unitToggle: {
-    flexDirection: 'row',
-    marginLeft: Spacing.md,
-    flex: 1,
-  },
-  unitButton: {
-    flex: 1,
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.md,
-    alignItems: 'center',
-  },
-  unitButtonText: {
-    fontSize: FontSizes.sm,
-    fontWeight: FontWeights.medium,
   },
   frequencyPreview: {
     fontSize: FontSizes.sm,
@@ -577,6 +464,7 @@ const styles = StyleSheet.create({
   },
   settingInfo: {
     flex: 1,
+    marginRight: Spacing.lg,
   },
   settingLabel: {
     fontSize: FontSizes.md,
