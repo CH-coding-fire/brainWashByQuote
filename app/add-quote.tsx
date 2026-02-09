@@ -90,10 +90,10 @@ export default function AddQuoteScreen() {
   const content = watch('content');
   const sourceValue = watch('source');
   
-  // Check if current content has multiple quotes (separated by /)
+  // Check if current content has multiple quotes (separated by //)
   const currentContentQuotes = useMemo(() => {
     if (!content) return [];
-    return content.split('/').map(q => q.trim()).filter(q => q.length > 0);
+    return content.split('//').map(q => q.trim()).filter(q => q.length > 0);
   }, [content]);
   
   // Total quotes = locked quotes + quotes in current content (split by /)
@@ -103,8 +103,8 @@ export default function AddQuoteScreen() {
   // Lock current quote(s) and clear input for new one
   const handleLockQuote = () => {
     if (!content?.trim()) return;
-    // Split by "/" and add all to locked quotes
-    const quotesToLock = content.split('/').map(q => q.trim()).filter(q => q.length > 0);
+    // Split by "//" and add all to locked quotes
+    const quotesToLock = content.split('//').map(q => q.trim()).filter(q => q.length > 0);
     setLockedQuotes([...lockedQuotes, ...quotesToLock]);
     setValue('content', '');
   };
@@ -238,9 +238,9 @@ export default function AddQuoteScreen() {
   };
   
   const onSubmit = async (data: QuoteFormData) => {
-    // Collect all quotes: locked quotes + current content (split by /)
+    // Collect all quotes: locked quotes + current content (split by //)
     const currentQuotes = data.content?.trim() 
-      ? data.content.split('/').map(q => q.trim()).filter(q => q.length > 0)
+      ? data.content.split('//').map(q => q.trim()).filter(q => q.length > 0)
       : [];
     const allQuotes = [...lockedQuotes, ...currentQuotes];
     
@@ -485,7 +485,7 @@ export default function AddQuoteScreen() {
               name="content"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  placeholder={lockedQuotes.length > 0 ? "Enter another quote... (or use / for multiple)" : "Enter quote... (use / to separate multiple)"}
+                  placeholder={lockedQuotes.length > 0 ? "Enter another quote... (or use // for multiple)" : "Enter quote... (use // to separate multiple)"}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -512,7 +512,7 @@ export default function AddQuoteScreen() {
             {/* Multi-quote hint */}
             {currentContentQuotes.length > 1 && (
               <Text style={[styles.multiQuoteHint, { color: colors.textSecondary }]}>
-                {currentContentQuotes.length} quotes detected in current input (separated by /)
+                {currentContentQuotes.length} quotes detected in current input (separated by //)
               </Text>
             )}
           </View>

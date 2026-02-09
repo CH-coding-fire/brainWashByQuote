@@ -178,10 +178,10 @@ Screen D: the quote add options. The button to open this screen should be someth
 **Multi-quote input:** Users can add multiple quotes at once:
 - After entering a quote, click "Lock & add another quote" to lock it and add more
 - Locked quotes are displayed above the input and can be deleted
-- Use "/" as separator to enter multiple quotes in one input (e.g., "Quote 1/Quote 2/Quote 3")
-- When multiple quotes exist (locked or "/" separated), recording is disabled - only TTS works
+- Use "//" as separator to enter multiple quotes in one input (e.g., "Quote 1//Quote 2//Quote 3")
+- When multiple quotes exist (locked or "//" separated), recording is disabled - only TTS works
 - Tags and source apply to all quotes
-- If user doesn't lock, the system still splits by "/" when saving
+- If user doesn't lock, the system still splits by "//" when saving
 
 2. 
 Regarding to when the playlist is playing
