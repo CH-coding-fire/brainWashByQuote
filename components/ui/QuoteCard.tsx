@@ -22,6 +22,7 @@ interface QuoteCardProps {
   isSelected: boolean;
   onToggleSelect: () => void;
   onDelete?: () => void;
+  onEdit?: () => void;
   showActions?: boolean;
   isPlaying?: boolean;
 }
@@ -32,6 +33,7 @@ export function QuoteCard({
   isSelected,
   onToggleSelect,
   onDelete,
+  onEdit,
   showActions = false,
   isPlaying = false,
 }: QuoteCardProps) {
@@ -125,15 +127,29 @@ export function QuoteCard({
         </View>
         
         {/* Actions */}
-        {showActions && onDelete && (
-          <TouchableOpacity
-            style={styles.deleteButton}
-            onPress={onDelete}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityLabel="Delete quote"
-          >
-            <MaterialIcons name="delete-outline" size={20} color={colors.error} />
-          </TouchableOpacity>
+        {showActions && (
+          <View style={styles.actionsColumn}>
+            {onEdit && (
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={onEdit}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="Edit quote"
+              >
+                <MaterialIcons name="edit" size={20} color={colors.primary} />
+              </TouchableOpacity>
+            )}
+            {onDelete && (
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={onDelete}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel="Delete quote"
+              >
+                <MaterialIcons name="delete-outline" size={20} color={colors.error} />
+              </TouchableOpacity>
+            )}
+          </View>
         )}
       </View>
     </TouchableOpacity>
@@ -193,8 +209,11 @@ const styles = StyleSheet.create({
   playingIcon: {
     marginLeft: Spacing.md,
   },
-  deleteButton: {
-    padding: Spacing.xs,
+  actionsColumn: {
     marginLeft: Spacing.sm,
+    gap: Spacing.sm,
+  },
+  actionButton: {
+    padding: Spacing.xs,
   },
 });

@@ -37,6 +37,7 @@ interface SourceAccordionProps {
   onDeselectAll: () => void;
   onDeleteSource?: () => void;
   onDeleteQuote?: (quoteId: string) => void;
+  onEditQuote?: (quoteId: string) => void;
   showActions?: boolean;
   currentPlayingQuoteId?: string | null;
   hasActiveSearch?: boolean;
@@ -55,6 +56,7 @@ export function SourceAccordion({
   onDeselectAll,
   onDeleteSource,
   onDeleteQuote,
+  onEditQuote,
   showActions = false,
   currentPlayingQuoteId,
   hasActiveSearch = false,
@@ -192,6 +194,7 @@ export function SourceAccordion({
                 isSelected={selectedQuoteIds.includes(quote.id)}
                 onToggleSelect={() => onToggleQuote(quote.id)}
                 onDelete={showActions ? () => onDeleteQuote?.(quote.id) : undefined}
+                onEdit={showActions && onEditQuote ? () => onEditQuote(quote.id) : undefined}
                 showActions={showActions}
                 isPlaying={currentPlayingQuoteId === quote.id}
               />

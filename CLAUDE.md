@@ -55,6 +55,7 @@ The following features were added after initial implementation:
 14. **Enhanced "Next in Xs" indicator**: Positioned horizontally next to the Total Time display to save vertical space. Features prominent styling with icon, semibold font, background color, and subtle shadow for visibility (Feb 10, 2026)
 15. **Removed redundant status badge**: Eliminated the "Running/Stopped" status badge from home screen as it was redundant with the next quote countdown, stop button, and visible quote already indicating playback state. Creates a cleaner, more minimal UI (Feb 10, 2026)
 16. **Animated speaker icon**: The speaker/volume icon pulses (scales up/down) **only while audio is actively playing** (not just while the quote is visible). Tracks actual audio playback state via `isAudioPlaying` in Zustand store, updated by the playback engine. This gives users precise visual feedback to confirm their phone should be producing sound, helping troubleshoot audio issues (Feb 10, 2026)
+17. **Edit Quote**: Users can edit existing quotes from the library by tapping the pencil icon on any quote card. Opens a modal screen (`app/edit-quote.tsx`) similar to the Add Quote screen, pre-filled with the quote's current source, content, audio type, language, and tags. Supports changing all fields and saving via `useUpdateQuote`. No multi-quote features in edit mode. (Feb 10, 2026)
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)

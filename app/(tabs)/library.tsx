@@ -19,6 +19,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { Playlist, SourceGroup } from '@/types';
 import { sortSources } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -253,6 +254,10 @@ export default function LibraryScreen() {
         },
       ]
     );
+  };
+  
+  const handleEditQuote = (quoteId: string) => {
+    router.push(`/edit-quote?quoteId=${quoteId}`);
   };
   
   const handleDeleteSource = (source: string) => {
@@ -524,6 +529,7 @@ export default function LibraryScreen() {
                 onDeselectAll={() => deselectAllFromSource(group.quotes.map(q => q.id))}
                 onDeleteSource={() => handleDeleteSource(group.source)}
                 onDeleteQuote={handleDeleteQuote}
+                onEditQuote={handleEditQuote}
                 showActions={true}
                 currentPlayingQuoteId={currentQuoteId}
                 hasActiveSearch={searchFilters.keywords.length > 0 || searchFilters.tagIds.length > 0}
