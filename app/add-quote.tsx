@@ -13,6 +13,7 @@ import { useAddQuote, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
 import { playRecording as playAudioFile, speakText, stopSpeaking, stopPlayback } from '@/services/audioService';
+import { useAppStore } from '@/store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { detectLanguage, formatDuration } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -51,6 +52,7 @@ export default function AddQuoteScreen() {
   const { data: existingQuotes = [] } = useQuotes();
   const addQuoteMutation = useAddQuote();
   const addTagMutation = useAddTag();
+  const { addQuoteToPlaylist } = useAppStore();
   
   // Get unique sources from existing quotes
   const existingSources = useMemo(() => {
@@ -72,6 +74,7 @@ export default function AddQuoteScreen() {
   const [lockedQuotes, setLockedQuotes] = useState<string[]>([]);
   const [uploadedFileUri, setUploadedFileUri] = useState<string | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [addToPlaylist, setAddToPlaylist] = useState(false);
   
   const {
     control,
@@ -258,10 +261,12 @@ export default function AddQuoteScreen() {
     }
     
     try {
-      console.log('Saving quotes...', { source: data.source, count: allQuotes.length, audioType, tagsCount: selectedTags.length });
+      console.log('Saving quotes...', { source: data.source, count: allQuotes.length, audioType, tagsCount: selectedTags.length, addToPlaylist });
+      
+      const savedQuoteIds: string[] = [];
       
       for (const quoteContent of allQuotes) {
-        await addQuoteMutation.mutateAsync({
+        const savedQuote = await addQuoteMutation.mutateAsync({
           quote: {
             source: data.source.trim(),
             content: quoteContent.trim(),
@@ -274,10 +279,24 @@ export default function AddQuoteScreen() {
             ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.'))
             : undefined,
         });
+        savedQuoteIds.push(savedQuote.id);
       }
       
-      console.log(`${allQuotes.length} quote(s) saved successfully`);
-      router.back();
+      // Add to playlist if checkbox is checked
+      if (addToPlaylist) {
+        savedQuoteIds.forEach(quoteId => addQuoteToPlaylist(quoteId));
+        console.log(`${allQuotes.length} quote(s) saved and added to playlist`);
+        // Show success feedback for playlist addition
+        const countText = allQuotes.length > 1 ? `${allQuotes.length} quotes` : '1 quote';
+        Alert.alert(
+          'Added to Playlist',
+          `${countText} saved and added to playlist!\n\nReminder: Go to Library to save your playlist changes.`,
+          [{ text: 'OK', onPress: () => router.back() }]
+        );
+      } else {
+        console.log(`${allQuotes.length} quote(s) saved successfully`);
+        router.back();
+      }
     } catch (error: any) {
       console.error('Save quote error:', error);
       Alert.alert('Error', `Failed to save quote: ${error?.message || 'Unknown error'}`);
@@ -833,6 +852,31 @@ export default function AddQuoteScreen() {
             </View>
           </View>
           
+          {/* Add to Playlist Option */}
+          <TouchableOpacity
+            style={[styles.playlistOption, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            onPress={() => setAddToPlaylist(!addToPlaylist)}
+            activeOpacity={0.7}
+          >
+            <View style={[
+              styles.checkbox,
+              { borderColor: colors.border },
+              addToPlaylist && { backgroundColor: colors.primary, borderColor: colors.primary }
+            ]}>
+              {addToPlaylist && (
+                <MaterialIcons name="check" size={16} color="#FFFFFF" />
+              )}
+            </View>
+            <View style={styles.playlistOptionContent}>
+              <Text style={[styles.playlistOptionTitle, { color: colors.text }]}>
+                Add to Playlist
+              </Text>
+              <Text style={[styles.playlistOptionDesc, { color: colors.textSecondary }]}>
+                Include {totalQuoteCount > 1 ? 'these quotes' : 'this quote'} in the active playlist
+              </Text>
+            </View>
+          </TouchableOpacity>
+          
           {/* Submit Button */}
           <Button
             title="Save Quote"
@@ -1247,6 +1291,35 @@ const styles = StyleSheet.create({
   },
   tagInputAction: {
     padding: Spacing.xs,
+  },
+  playlistOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginTop: Spacing.lg,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: BorderRadius.sm,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.md,
+  },
+  playlistOptionContent: {
+    flex: 1,
+  },
+  playlistOptionTitle: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.semibold,
+    marginBottom: 2,
+  },
+  playlistOptionDesc: {
+    fontSize: FontSizes.xs,
+    lineHeight: 16,
   },
   submitButton: {
     marginTop: Spacing.md,
