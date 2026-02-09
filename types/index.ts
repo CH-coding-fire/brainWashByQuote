@@ -30,6 +30,7 @@ export interface Settings {
   darkMode: boolean;
   quoteDisplayDuration: number; // How long (in seconds) to show the current quote on home screen
   readSourceAfterQuote: boolean; // After playing quote, also read the source aloud
+  debugMode: boolean; // Show technical indicators like countdown timer on home screen
 }
 
 export interface AppData {
@@ -123,6 +124,7 @@ export const DEFAULT_SETTINGS: Settings = {
   darkMode: false,
   quoteDisplayDuration: 30, // Show quote for 30 seconds by default
   readSourceAfterQuote: false, // Don't read source by default
+  debugMode: false, // Hide technical indicators by default
 };
 
 export const DEFAULT_APP_DATA: AppData = {

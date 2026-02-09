@@ -344,30 +344,35 @@ export default function HomeScreen() {
               <Text style={[styles.currentQuoteSourceInline, { color: colors.primary }]}>
                 {visibleQuote.source}
               </Text>
-              <View style={styles.countdownBadge}>
-                <Text style={[styles.countdownText, { color: colors.textSecondary }]}>
-                  {quoteDisplayRemaining}s
-                </Text>
-              </View>
+              {/* Show countdown badge only in debug mode */}
+              {settings?.debugMode && (
+                <View style={styles.countdownBadge}>
+                  <Text style={[styles.countdownText, { color: colors.textSecondary }]}>
+                    {quoteDisplayRemaining}s
+                  </Text>
+                </View>
+              )}
             </View>
             <Text style={[styles.currentQuoteText, { color: colors.text }]}>
               "{visibleQuote.content}"
             </Text>
-            {/* Countdown progress bar */}
-            <View style={[styles.countdownBarContainer, { backgroundColor: colors.border }]}>
-              <Animated.View
-                style={[
-                  styles.countdownBar,
-                  {
-                    backgroundColor: colors.primary,
-                    width: countdownProgress.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['0%', '100%'],
-                    }),
-                  },
-                ]}
-              />
-            </View>
+            {/* Countdown progress bar - only show in debug mode */}
+            {settings?.debugMode && (
+              <View style={[styles.countdownBarContainer, { backgroundColor: colors.border }]}>
+                <Animated.View
+                  style={[
+                    styles.countdownBar,
+                    {
+                      backgroundColor: colors.primary,
+                      width: countdownProgress.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0%', '100%'],
+                      }),
+                    },
+                  ]}
+                />
+              </View>
+            )}
           </View>
         )}
       </Card>

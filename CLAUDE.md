@@ -40,7 +40,7 @@ Primary job-to-be-done: The phone should play sound or recording of quotes rando
 ### Additional Features Implemented (Feb 2026)
 The following features were added after initial implementation:
 1. **Quote Display Duration**: Configurable timeout for how long quotes stay visible on home screen (default: 30s)
-2. **Quote Display Countdown**: Visual timer showing remaining seconds with animated progress bar
+2. **Quote Display Countdown**: Visual timer showing remaining seconds with animated progress bar (hidden in normal mode, visible in debug mode)
 3. **Next Quote Countdown**: "Next in Xs" indicator showing when next quote will play
 4. **Read Source Aloud**: Toggle setting to read the source name after each quote plays
 5. **About Section**: Descriptive card on home screen explaining app purpose and use cases
@@ -51,6 +51,7 @@ The following features were added after initial implementation:
 10. **Source delete UX**: No separate edit mode — delete buttons visible directly when source accordion is expanded
 11. **Playback engine**: Plays first quote immediately on start, then at configured frequency intervals; weighted random selection based on probability balance setting; persists playback state across app restarts
 12. **18 TTS languages supported**: English (US/UK/AU), Spanish, French, German, Italian, Portuguese (BR), Japanese, Korean, Chinese (Simplified/Traditional), Cantonese (HK), Hindi, Arabic, Russian, Dutch, Swedish, Polish
+13. **Debug Mode**: Toggle in Settings to show/hide technical indicators like quote countdown timer (29s badge) and progress bar on home screen (Feb 10, 2026)
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)

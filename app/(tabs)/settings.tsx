@@ -70,6 +70,10 @@ export default function SettingsScreen() {
     updateSettingsMutation.mutate({ readSourceAfterQuote: !settings?.readSourceAfterQuote });
   };
   
+  const handleDebugModeToggle = () => {
+    updateSettingsMutation.mutate({ debugMode: !settings?.debugMode });
+  };
+  
   // Local state for slider to provide smooth visual feedback
   const [localProbability, setLocalProbability] = useState(settings?.probabilityBalance ?? 1);
   
@@ -204,6 +208,43 @@ export default function SettingsScreen() {
                 {
                   backgroundColor: colors.surface,
                   alignSelf: settings.readSourceAfterQuote ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            />
+          </View>
+        </TouchableOpacity>
+        
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        
+        <TouchableOpacity
+          style={styles.settingRow}
+          onPress={handleDebugModeToggle}
+          activeOpacity={0.7}
+        >
+          <View style={styles.settingInfo}>
+            <Text style={[styles.settingLabel, { color: colors.text }]}>
+              Debug Mode
+            </Text>
+            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
+              Show technical indicators like countdown timer on home screen
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.toggleButton,
+              {
+                backgroundColor: settings.debugMode
+                  ? colors.primary
+                  : colors.border,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.toggleKnob,
+                {
+                  backgroundColor: colors.surface,
+                  alignSelf: settings.debugMode ? 'flex-end' : 'flex-start',
                 },
               ]}
             />
@@ -473,6 +514,10 @@ const styles = StyleSheet.create({
   settingDesc: {
     fontSize: FontSizes.sm,
     marginTop: 2,
+  },
+  divider: {
+    height: 1,
+    marginVertical: Spacing.md,
   },
   toggleButton: {
     width: 50,
