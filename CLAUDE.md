@@ -54,6 +54,7 @@ The following features were added after initial implementation:
 13. **Debug Mode**: Toggle in Settings to show/hide technical indicators like quote countdown timer (29s badge) and progress bar on home screen (Feb 10, 2026)
 14. **Enhanced "Next in Xs" indicator**: Positioned horizontally next to the Total Time display to save vertical space. Features prominent styling with icon, semibold font, background color, and subtle shadow for visibility (Feb 10, 2026)
 15. **Removed redundant status badge**: Eliminated the "Running/Stopped" status badge from home screen as it was redundant with the next quote countdown, stop button, and visible quote already indicating playback state. Creates a cleaner, more minimal UI (Feb 10, 2026)
+16. **Animated speaker icon**: The speaker/volume icon pulses (scales up/down) **only while audio is actively playing** (not just while the quote is visible). Tracks actual audio playback state via `isAudioPlaying` in Zustand store, updated by the playback engine. This gives users precise visual feedback to confirm their phone should be producing sound, helping troubleshoot audio issues (Feb 10, 2026)
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)
@@ -64,7 +65,8 @@ The following features were added after initial implementation:
 - **Next quote countdown**: Shows "Next in Xs" indicator horizontally next to the time display (helps users know when next quote will play while saving vertical space)
 - **Note**: Removed redundant "Running/Stopped" status badge as the next quote countdown, stop button, and visible quote already indicate playback state (Feb 10, 2026)
 - Current quote shown below with full text (no line limit) when playing
-  - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar
+  - **Animated speaker icon**: Pulses **only while audio is actively playing** (not just while quote is visible). Stops pulsing after audio finishes but quote remains visible. Helps users confirm sound should be coming out.
+  - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar (visible only in debug mode)
   - Quote auto-hides after configurable duration (default 30s, adjustable in settings)
 - Quote Frequency setting moved from Settings to Home (important for user visibility)
   - **Save confirmation**: When user edits the number, a teal "Done" button appears to confirm and dismiss keyboard. Once saved, a green "Saved" badge with checkmark shows. This prevents confusion about whether the value was applied.

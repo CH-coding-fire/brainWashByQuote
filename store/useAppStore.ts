@@ -13,6 +13,7 @@ interface AppState {
   currentQuoteId: string | null;
   sessionStartTime: number | null;
   lastQuotePlayedAt: number | null;
+  isAudioPlaying: boolean; // Tracks if audio is actively playing (not just quote visible)
   
   // Current playlist (selected quote IDs)
   currentPlaylistQuoteIds: string[];
@@ -35,6 +36,7 @@ interface AppState {
   updateCumulativeTime: (ms: number) => void;
   addToCumulativeTime: (ms: number) => void;
   setCurrentQuoteId: (id: string | null) => void;
+  setIsAudioPlaying: (isPlaying: boolean) => void;
   
   // Playlist actions
   setCurrentPlaylist: (quoteIds: string[], name: string | null, id: string | null) => void;
@@ -77,6 +79,7 @@ const initialState = {
   cumulativeTimeMs: 0,
   currentQuoteId: null,
   sessionStartTime: null,
+  isAudioPlaying: false,
   
   currentPlaylistQuoteIds: [],
   currentPlaylistName: null,
@@ -125,6 +128,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   })),
   
   setCurrentQuoteId: (id) => set({ currentQuoteId: id }),
+  
+  setIsAudioPlaying: (isPlaying) => set({ isAudioPlaying: isPlaying }),
   
   // Playlist actions
   setCurrentPlaylist: (quoteIds, name, id) => set({

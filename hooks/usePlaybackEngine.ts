@@ -26,6 +26,7 @@ export function usePlaybackEngine() {
     stopPlayback,
     setCurrentQuoteId,
     updateCumulativeTime,
+    setIsAudioPlaying,
   } = useAppStore();
   
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -99,20 +100,23 @@ export function usePlaybackEngine() {
     
     isPlayingRef.current = true;
     setCurrentQuoteId(quote.id);
+    setIsAudioPlaying(true); // Audio starts playing
     
     try {
       await playQuote(quote, () => {
         isPlayingRef.current = false;
-        setCurrentQuoteId(null);
+        setIsAudioPlaying(false); // Audio finished playing
+        // Note: Keep currentQuoteId for display duration, will be cleared by countdown
       }, {
         readSourceAfterQuote: settingsRef.current?.readSourceAfterQuote ?? false,
       });
     } catch (error) {
       console.error('Error playing quote:', error);
       isPlayingRef.current = false;
+      setIsAudioPlaying(false);
       setCurrentQuoteId(null);
     }
-  }, [setCurrentQuoteId]);
+  }, [setCurrentQuoteId, setIsAudioPlaying]);
   
   // Start/stop playback interval
   useEffect(() => {
@@ -160,7 +164,8 @@ export function usePlaybackEngine() {
     stopPlayback();
     stopQuotePlayback();
     isPlayingRef.current = false;
-  }, [stopPlayback]);
+    setIsAudioPlaying(false);
+  }, [stopPlayback, setIsAudioPlaying]);
   
   const toggle = useCallback(() => {
     if (playbackStatus === 'running') {

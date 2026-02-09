@@ -51,6 +51,7 @@ export default function HomeScreen() {
     currentQuoteId,
     currentPlaylistQuoteIds,
     sessionStartTime,
+    isAudioPlaying,
   } = useAppStore();
   
   const { isRunning, canStart, playlistQuoteCount, toggle } = usePlaybackEngine();
@@ -64,6 +65,9 @@ export default function HomeScreen() {
   const [displayedQuoteId, setDisplayedQuoteId] = useState<string | null>(null);
   const countdownProgress = useRef(new Animated.Value(1)).current;
   const quoteDisplayDuration = settings?.quoteDisplayDuration ?? 30;
+  
+  // Speaker icon animation (pulses when audio is playing)
+  const speakerPulse = useRef(new Animated.Value(1)).current;
   
   // Track when currentQuoteId changes to start countdown
   useEffect(() => {
@@ -110,6 +114,35 @@ export default function HomeScreen() {
   const visibleQuote = displayedQuoteId
     ? quotes.find(q => q.id === displayedQuoteId)
     : null;
+  
+  // Animate speaker icon when audio is actively playing
+  useEffect(() => {
+    if (isAudioPlaying) {
+      // Start pulsing animation
+      const pulseAnimation = Animated.loop(
+        Animated.sequence([
+          Animated.timing(speakerPulse, {
+            toValue: 1.3,
+            duration: 400,
+            useNativeDriver: true,
+          }),
+          Animated.timing(speakerPulse, {
+            toValue: 1,
+            duration: 400,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      pulseAnimation.start();
+      return () => {
+        pulseAnimation.stop();
+        speakerPulse.setValue(1);
+      };
+    } else {
+      // Reset to normal size when audio stops
+      speakerPulse.setValue(1);
+    }
+  }, [isAudioPlaying, speakerPulse]);
   
   // Track next quote countdown
   const [nextQuoteIn, setNextQuoteIn] = useState<number | null>(null);
@@ -315,7 +348,9 @@ export default function HomeScreen() {
         {visibleQuote && (
           <View style={[styles.currentQuote, { backgroundColor: colors.primaryLight }]}>
             <View style={styles.currentQuoteHeader}>
-              <MaterialIcons name="volume-up" size={16} color={colors.primary} />
+              <Animated.View style={{ transform: [{ scale: speakerPulse }] }}>
+                <MaterialIcons name="volume-up" size={16} color={colors.primary} />
+              </Animated.View>
               <Text style={[styles.currentQuoteSourceInline, { color: colors.primary }]}>
                 {visibleQuote.source}
               </Text>
