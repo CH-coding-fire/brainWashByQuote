@@ -240,6 +240,52 @@ export default function AddQuoteScreen() {
     }
   };
   
+  const saveQuotes = async (data: QuoteFormData, quotesToSave: string[]) => {
+    const hasMultiple = quotesToSave.length > 1;
+    
+    try {
+      console.log('Saving quotes...', { source: data.source, count: quotesToSave.length, audioType, tagsCount: selectedTags.length, addToPlaylist });
+      
+      const savedQuoteIds: string[] = [];
+      
+      for (const quoteContent of quotesToSave) {
+        const savedQuote = await addQuoteMutation.mutateAsync({
+          quote: {
+            source: data.source.trim(),
+            content: quoteContent.trim(),
+            audioType: hasMultiple ? 'tts' : audioType,
+            language: selectedLanguage,
+            tags: selectedTags,
+          },
+          tempRecordingUri: !hasMultiple ? (uploadedFileUri || recorder.recordingUri || undefined) : undefined,
+          originalExtension: !hasMultiple && uploadedFileName && uploadedFileName.lastIndexOf('.') > 0
+            ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.'))
+            : undefined,
+        });
+        savedQuoteIds.push(savedQuote.id);
+      }
+      
+      // Add to playlist if checkbox is checked
+      if (addToPlaylist) {
+        savedQuoteIds.forEach(quoteId => addQuoteToPlaylist(quoteId));
+        console.log(`${quotesToSave.length} quote(s) saved and added to playlist`);
+        // Show success feedback for playlist addition
+        const countText = quotesToSave.length > 1 ? `${quotesToSave.length} quotes` : '1 quote';
+        Alert.alert(
+          'Added to Playlist',
+          `${countText} saved and added to playlist!\n\nReminder: Go to Library to save your playlist changes.`,
+          [{ text: 'OK', onPress: () => router.back() }]
+        );
+      } else {
+        console.log(`${quotesToSave.length} quote(s) saved successfully`);
+        router.back();
+      }
+    } catch (error: any) {
+      console.error('Save quote error:', error);
+      Alert.alert('Error', `Failed to save quote: ${error?.message || 'Unknown error'}`);
+    }
+  };
+
   const onSubmit = async (data: QuoteFormData) => {
     // Collect all quotes: locked quotes + current content (split by //)
     const currentQuotes = data.content?.trim() 
@@ -260,47 +306,53 @@ export default function AddQuoteScreen() {
       return;
     }
     
-    try {
-      console.log('Saving quotes...', { source: data.source, count: allQuotes.length, audioType, tagsCount: selectedTags.length, addToPlaylist });
+    // Check for duplicates in the same source
+    const sourceTrimmedLower = data.source.trim().toLowerCase();
+    const existingInSource = existingQuotes.filter(
+      q => q.source.trim().toLowerCase() === sourceTrimmedLower
+    );
+    const duplicates = allQuotes.filter(newQ =>
+      existingInSource.some(
+        existing => existing.content.trim().toLowerCase() === newQ.trim().toLowerCase()
+      )
+    );
+    
+    if (duplicates.length > 0) {
+      const nonDuplicates = allQuotes.filter(newQ =>
+        !existingInSource.some(
+          existing => existing.content.trim().toLowerCase() === newQ.trim().toLowerCase()
+        )
+      );
       
-      const savedQuoteIds: string[] = [];
+      const snippets = duplicates
+        .map(d => `"${d.length > 60 ? d.substring(0, 60) + '...' : d}"`)
+        .join('\n');
       
-      for (const quoteContent of allQuotes) {
-        const savedQuote = await addQuoteMutation.mutateAsync({
-          quote: {
-            source: data.source.trim(),
-            content: quoteContent.trim(),
-            audioType: hasMultiple ? 'tts' : audioType,
-            language: selectedLanguage,
-            tags: selectedTags,
-          },
-          tempRecordingUri: !hasMultiple ? (uploadedFileUri || recorder.recordingUri || undefined) : undefined,
-          originalExtension: !hasMultiple && uploadedFileName && uploadedFileName.lastIndexOf('.') > 0
-            ? uploadedFileName.substring(uploadedFileName.lastIndexOf('.'))
-            : undefined,
+      const buttons: { text: string; style?: 'cancel' | 'destructive' | 'default'; onPress?: () => void }[] = [
+        { text: 'Cancel', style: 'cancel' },
+      ];
+      
+      if (nonDuplicates.length > 0) {
+        buttons.push({
+          text: `Omit ${duplicates.length} Duplicate${duplicates.length > 1 ? 's' : ''}`,
+          onPress: () => saveQuotes(data, nonDuplicates),
         });
-        savedQuoteIds.push(savedQuote.id);
       }
       
-      // Add to playlist if checkbox is checked
-      if (addToPlaylist) {
-        savedQuoteIds.forEach(quoteId => addQuoteToPlaylist(quoteId));
-        console.log(`${allQuotes.length} quote(s) saved and added to playlist`);
-        // Show success feedback for playlist addition
-        const countText = allQuotes.length > 1 ? `${allQuotes.length} quotes` : '1 quote';
-        Alert.alert(
-          'Added to Playlist',
-          `${countText} saved and added to playlist!\n\nReminder: Go to Library to save your playlist changes.`,
-          [{ text: 'OK', onPress: () => router.back() }]
-        );
-      } else {
-        console.log(`${allQuotes.length} quote(s) saved successfully`);
-        router.back();
-      }
-    } catch (error: any) {
-      console.error('Save quote error:', error);
-      Alert.alert('Error', `Failed to save quote: ${error?.message || 'Unknown error'}`);
+      buttons.push({
+        text: 'Keep All',
+        onPress: () => saveQuotes(data, allQuotes),
+      });
+      
+      Alert.alert(
+        'Duplicate Quotes Found',
+        `${duplicates.length} quote${duplicates.length > 1 ? 's' : ''} already exist${duplicates.length === 1 ? 's' : ''} under "${data.source.trim()}":\n\n${snippets}`,
+        buttons
+      );
+      return;
     }
+    
+    await saveQuotes(data, allQuotes);
   };
   
   const selectedLanguageObj = SUPPORTED_LANGUAGES.find(l => l.code === selectedLanguage);
