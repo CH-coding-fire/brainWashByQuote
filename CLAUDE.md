@@ -52,14 +52,17 @@ The following features were added after initial implementation:
 11. **Playback engine**: Plays first quote immediately on start, then at configured frequency intervals; weighted random selection based on probability balance setting; persists playback state across app restarts
 12. **18 TTS languages supported**: English (US/UK/AU), Spanish, French, German, Italian, Portuguese (BR), Japanese, Korean, Chinese (Simplified/Traditional), Cantonese (HK), Hindi, Arabic, Russian, Dutch, Swedish, Polish
 13. **Debug Mode**: Toggle in Settings to show/hide technical indicators like quote countdown timer (29s badge) and progress bar on home screen (Feb 10, 2026)
+14. **Enhanced "Next in Xs" indicator**: Positioned horizontally next to the Total Time display to save vertical space. Features prominent styling with icon, semibold font, background color, and subtle shadow for visibility (Feb 10, 2026)
+15. **Removed redundant status badge**: Eliminated the "Running/Stopped" status badge from home screen as it was redundant with the next quote countdown, stop button, and visible quote already indicating playback state. Creates a cleaner, more minimal UI (Feb 10, 2026)
 
 ### Core requirements (must match exactly)
 1) Screens (exact list)
 - Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen.
 
 **Home screen layout (compact design):**
-- Status card: Compact row with status badge + total time on left, smaller play button (64px) on right
-- **Next quote countdown**: Shows "Next in Xs" indicator below status (helps users know when next quote will play)
+- Status card: Compact row with total time on left, play/stop button (64px) on right
+- **Next quote countdown**: Shows "Next in Xs" indicator horizontally next to the time display (helps users know when next quote will play while saving vertical space)
+- **Note**: Removed redundant "Running/Stopped" status badge as the next quote countdown, stop button, and visible quote already indicate playback state (Feb 10, 2026)
 - Current quote shown below with full text (no line limit) when playing
   - **Quote countdown**: Shows remaining seconds before quote disappears (e.g., "25s") with animated progress bar
   - Quote auto-hides after configurable duration (default 30s, adjustable in settings)

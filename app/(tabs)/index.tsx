@@ -259,53 +259,28 @@ export default function HomeScreen() {
       {/* Compact Status Card */}
       <Card style={styles.statusCard}>
         <View style={styles.statusRow}>
-          {/* Status Badge + Time */}
+          {/* Time + Next Quote Countdown */}
           <View style={styles.statusLeft}>
-            <View
-              style={[
-                styles.statusBadge,
-                {
-                  backgroundColor: isRunning ? colors.successLight : colors.border,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.statusDot,
-                  {
-                    backgroundColor: isRunning ? colors.success : colors.textSecondary,
-                  },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.statusText,
-                  {
-                    color: isRunning ? colors.success : colors.textSecondary,
-                  },
-                ]}
-              >
-                {isRunning ? 'Running' : 'Stopped'}
-              </Text>
-            </View>
             <View style={styles.timeContainer}>
               <Text style={[styles.timeLabel, { color: colors.textSecondary }]}>
                 Total Time
               </Text>
-              <Text style={[styles.timeValue, { color: colors.text }]}>
-                {formatDuration(displayTime)}
-              </Text>
-            </View>
-            
-            {/* Next quote countdown */}
-            {isRunning && nextQuoteIn !== null && (
-              <View style={[styles.nextQuoteIndicator, { backgroundColor: colors.primaryLight }]}>
-                <MaterialIcons name="schedule" size={14} color={colors.primary} />
-                <Text style={[styles.nextQuoteText, { color: colors.primary }]}>
-                  Next in {nextQuoteIn}s
+              <View style={styles.timeRow}>
+                <Text style={[styles.timeValue, { color: colors.text }]}>
+                  {formatDuration(displayTime)}
                 </Text>
+                
+                {/* Next quote countdown - positioned next to time */}
+                {isRunning && nextQuoteIn !== null && (
+                  <View style={[styles.nextQuoteIndicator, { backgroundColor: colors.primaryLight }, Shadows.sm]}>
+                    <MaterialIcons name="schedule" size={18} color={colors.primary} />
+                    <Text style={[styles.nextQuoteText, { color: colors.primary }]}>
+                      Next in {nextQuoteIn}s
+                    </Text>
+                  </View>
+                )}
               </View>
-            )}
+            </View>
           </View>
           
           {/* Play/Stop Button */}
@@ -679,27 +654,12 @@ const styles = StyleSheet.create({
   statusLeft: {
     flex: 1,
   },
-  statusBadge: {
+  timeContainer: {
+  },
+  timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: Spacing.xs,
-    paddingHorizontal: Spacing.sm,
-    borderRadius: BorderRadius.full,
-    alignSelf: 'flex-start',
-    marginBottom: Spacing.sm,
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: Spacing.xs,
-  },
-  statusText: {
-    fontSize: FontSizes.xs,
-    fontWeight: FontWeights.semibold,
-  },
-  timeContainer: {
-    marginTop: Spacing.xs,
+    gap: Spacing.md,
   },
   timeLabel: {
     fontSize: FontSizes.xs,
@@ -715,11 +675,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.sm,
     borderRadius: BorderRadius.md,
-    marginTop: Spacing.sm,
-    alignSelf: 'flex-start',
   },
   nextQuoteText: {
-    fontSize: FontSizes.xs,
+    fontSize: FontSizes.sm,
     fontWeight: FontWeights.semibold,
     marginLeft: Spacing.xs,
     fontVariant: ['tabular-nums'],
