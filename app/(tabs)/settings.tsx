@@ -14,7 +14,7 @@ import { useColors } from '@/hooks/useColors';
 import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { useTranslation } from '@/hooks/useTranslation';
-import { exportData, formatBytes, getExportSize } from '@/services/exportService';
+import { exportData, formatBytes, getExportSize, importData } from '@/services/exportService';
 import { useAppStore } from '@/store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { getProbabilityDescriptionKey } from '@/utils/probability';
@@ -40,6 +40,7 @@ export default function SettingsScreen() {
   
   const { t } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [exportSize, setExportSize] = useState<string | null>(null);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   
@@ -126,6 +127,39 @@ export default function SettingsScreen() {
       );
     } finally {
       setIsExporting(false);
+    }
+  };
+  
+  const handleImport = async () => {
+    try {
+      setIsImporting(true);
+      const result = await importData();
+      // Refetch app data to reflect imported content
+      refetch();
+      // Refresh export size
+      getExportSize().then(size => setExportSize(formatBytes(size)));
+      Alert.alert(
+        t('settings.importSuccess'),
+        t('settings.importSummary', {
+          quotes: result.quotesAdded,
+          tags: result.tagsAdded,
+          playlists: result.playlistsAdded,
+          skipped: result.quotesSkipped,
+        })
+      );
+    } catch (error: any) {
+      if (error?.message === 'CANCELLED') {
+        // User cancelled the file picker - do nothing
+        return;
+      }
+      Alert.alert(
+        t('settings.importFailed'),
+        error?.message?.includes('Invalid import file')
+          ? t('settings.importInvalidFile')
+          : t('settings.importFailedMsg')
+      );
+    } finally {
+      setIsImporting(false);
     }
   };
   
@@ -555,6 +589,28 @@ export default function SettingsScreen() {
         <Text style={[styles.exportNote, { color: colors.textTertiary }]}>
           {t('settings.exportNote')}
         </Text>
+        
+        <View style={[styles.divider, { backgroundColor: colors.border, marginVertical: Spacing.lg }]} />
+        
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="cloud-upload" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {t('settings.importData')}
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          {t('settings.importDesc')}
+        </Text>
+        
+        <Button
+          title={isImporting ? t('settings.importing') : t('settings.importAllData')}
+          onPress={handleImport}
+          variant="secondary"
+          fullWidth
+          loading={isImporting}
+          disabled={isImporting || isExporting}
+          icon={<MaterialIcons name="file-upload" size={18} color={colors.primary} />}
+        />
       </Card>
       
       {/* App Info */}
