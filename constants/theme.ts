@@ -143,6 +143,51 @@ export const Colors = {
     overlay: 'rgba(44, 62, 80, 0.5)',
     overlayLight: 'rgba(44, 62, 80, 0.1)',
   },
+  rainbowSteroids: {
+    // Base static palette (overridden by cycling hook in psychedelic mode)
+    // Primary colors
+    primary: '#FF6B6B',
+    primaryLight: '#FFEDED',
+    primaryDark: '#E74C3C',
+    secondary: '#9B59B6',
+    secondaryLight: '#F5EEF8',
+
+    // Backgrounds
+    background: '#E0F2F7',
+    surface: '#FFFFFF',
+    surfaceElevated: '#FFFFFF',
+
+    // Text
+    text: '#2C3E50',
+    textSecondary: '#34495E',
+    textTertiary: '#7F8C8D',
+
+    // UI elements
+    border: '#FFA500',
+    borderLight: '#FFDAB9',
+    divider: '#BDC3C7',
+
+    // States
+    error: '#E74C3C',
+    errorLight: '#FADBD8',
+    success: '#2ECC71',
+    successLight: '#D4EFDF',
+    warning: '#F1C40F',
+    warningLight: '#FCF3CF',
+
+    // Icons
+    icon: '#3498DB',
+    iconActive: '#2980B9',
+
+    // Tab bar
+    tint: '#00BCD4',
+    tabIconDefault: '#7F8C8D',
+    tabIconSelected: '#00BCD4',
+
+    // Overlays
+    overlay: 'rgba(44, 62, 80, 0.5)',
+    overlayLight: 'rgba(44, 62, 80, 0.1)',
+  },
   dark: {
     // Primary colors
     primary: '#6BB3B3',           // Lighter teal for dark mode

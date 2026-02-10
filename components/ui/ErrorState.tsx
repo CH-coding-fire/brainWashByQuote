@@ -10,8 +10,8 @@ import {
   Text,
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors, Spacing, FontSizes, FontWeights } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, FontSizes, FontWeights } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -25,8 +25,7 @@ export function ErrorState({
   message = 'An error occurred. Please try again.',
   onRetry,
 }: ErrorStateProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   return (
     <View style={styles.container}>

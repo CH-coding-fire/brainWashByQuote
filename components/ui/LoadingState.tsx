@@ -10,8 +10,8 @@ import {
   Text,
   ActivityIndicator,
 } from 'react-native';
-import { Colors, Spacing, FontSizes } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, FontSizes } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 
 interface LoadingStateProps {
   message?: string;
@@ -22,8 +22,7 @@ export function LoadingState({
   message = 'Loading...',
   fullScreen = true,
 }: LoadingStateProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   return (
     <View style={[styles.container, fullScreen && styles.fullScreen]}>

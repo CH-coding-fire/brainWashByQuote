@@ -9,12 +9,11 @@ import { StyleSheet, View, TouchableOpacity, Platform } from 'react-native';
 import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors, Spacing, Shadows } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, Shadows } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   
   // Ensure minimum bottom padding for Android gesture navigation

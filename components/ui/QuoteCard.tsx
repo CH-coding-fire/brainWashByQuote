@@ -11,8 +11,8 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { Quote, Tag } from '@/types';
 import { TagChip } from './TagChip';
 
@@ -37,8 +37,7 @@ export function QuoteCard({
   showActions = false,
   isPlaying = false,
 }: QuoteCardProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const quoteTags = tags.filter(t => quote.tags.includes(t.id));
   

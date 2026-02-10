@@ -10,8 +10,8 @@ import {
   Text,
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors, Spacing, FontSizes, FontWeights } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, FontSizes, FontWeights } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { Button } from './Button';
 
 interface EmptyStateProps {
@@ -29,8 +29,7 @@ export function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   return (
     <View style={styles.container}>

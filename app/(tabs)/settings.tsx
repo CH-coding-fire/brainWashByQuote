@@ -9,8 +9,8 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { Slider } from '@/components/ui/Slider';
-import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { BorderRadius, FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { exportData, formatBytes, getExportSize } from '@/services/exportService';
@@ -28,8 +28,7 @@ import {
 } from 'react-native';
 
 export default function SettingsScreen() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const { data: settings, isLoading, isError, refetch } = useSettings();
   const { data: appData } = useAppData();
@@ -97,7 +96,7 @@ export default function SettingsScreen() {
   
   const setColorMode = useAppStore((state) => state.setColorMode);
   
-  const handleColorModeChange = (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark') => {
+  const handleColorModeChange = (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark') => {
     // Update both the store (for immediate UI update) and settings (for persistence)
     setColorMode(mode);
     updateSettingsMutation.mutate({ colorMode: mode });
@@ -395,6 +394,35 @@ export default function SettingsScreen() {
               Vibrant & energetic
             </Text>
             {settings?.colorMode === 'rainbow' && (
+              <View style={styles.colorModeCheck}>
+                <MaterialIcons name="check-circle" size={20} color={colors.primary} />
+              </View>
+            )}
+          </TouchableOpacity>
+          
+          {/* Rainbow on Steroids Mode */}
+          <TouchableOpacity
+            style={[
+              styles.colorModeCard,
+              { 
+                backgroundColor: colors.surface,
+                borderColor: settings?.colorMode === 'rainbowSteroids' ? colors.primary : colors.border,
+                borderWidth: settings?.colorMode === 'rainbowSteroids' ? 2 : 1,
+              }
+            ]}
+            onPress={() => handleColorModeChange('rainbowSteroids')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.colorModeIcon, { backgroundColor: '#FFE0F0' }]}>
+              <Text style={styles.colorModeEmoji}>🤯</Text>
+            </View>
+            <Text style={[styles.colorModeLabel, { color: colors.text }]}>
+              Psychedelic
+            </Text>
+            <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
+              Trippy cycling colors
+            </Text>
+            {settings?.colorMode === 'rainbowSteroids' && (
               <View style={styles.colorModeCheck}>
                 <MaterialIcons name="check-circle" size={20} color={colors.primary} />
               </View>

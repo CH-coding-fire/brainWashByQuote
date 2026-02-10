@@ -28,7 +28,7 @@ interface AppState {
   // UI state
   isEditMode: boolean;
   showPlaylistModal: boolean;
-  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark';
+  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark';
   
   // Actions
   setPlaybackStatus: (status: PlaybackStatus) => void;
@@ -70,7 +70,7 @@ interface AppState {
   setEditMode: (enabled: boolean) => void;
   toggleEditMode: () => void;
   setShowPlaylistModal: (show: boolean) => void;
-  setColorMode: (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark') => void;
+  setColorMode: (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark') => void;
   
   // Reset
   reset: () => void;

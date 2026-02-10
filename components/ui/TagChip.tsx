@@ -10,8 +10,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, BorderRadius, FontSizes, FontWeights } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 interface TagChipProps {
@@ -31,8 +31,7 @@ export function TagChip({
   variant = 'default',
   size = 'md',
 }: TagChipProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const getBackgroundColor = () => {
     if (selected) {

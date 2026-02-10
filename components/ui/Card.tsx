@@ -10,8 +10,8 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import { Colors, Spacing, BorderRadius, Shadows } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, BorderRadius, Shadows } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 
 interface CardProps {
   children: React.ReactNode;
@@ -30,8 +30,7 @@ export function Card({
   bordered = false,
   padded = true,
 }: CardProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const cardStyle = [
     styles.card,

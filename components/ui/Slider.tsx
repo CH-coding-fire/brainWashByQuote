@@ -3,8 +3,8 @@
  * Uses @react-native-community/slider for reliable gesture handling
  */
 
-import { Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import RNSlider from '@react-native-community/slider';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -36,8 +36,7 @@ export function Slider({
   leftLabel,
   rightLabel,
 }: SliderProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   // Local state for smooth display during sliding
   const [localValue, setLocalValue] = useState(value);

@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
 import { TagChip } from '@/components/ui/TagChip';
-import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { BorderRadius, FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { useQuotes, useTags, useUpdateQuote } from '@/hooks/useQuotes';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
@@ -43,8 +43,7 @@ const quoteSchema = z.object({
 type QuoteFormData = z.infer<typeof quoteSchema>;
 
 export default function EditQuoteScreen() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { quoteId } = useLocalSearchParams<{ quoteId: string }>();
 

@@ -14,8 +14,8 @@ import {
   UIManager,
 } from 'react-native';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Colors, Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { Quote, Tag } from '@/types';
 import { QuoteCard } from './QuoteCard';
 
@@ -61,8 +61,7 @@ export function SourceAccordion({
   currentPlayingQuoteId,
   hasActiveSearch = false,
 }: SourceAccordionProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const selectedCount = quotes.filter(q => selectedQuoteIds.includes(q.id)).length;
   const matchCount = matchingQuotes.length;

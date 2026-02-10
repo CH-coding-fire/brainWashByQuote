@@ -27,7 +27,7 @@ export interface Settings {
   frequencyValue: number;
   frequencyUnit: 'seconds' | 'minutes' | 'hours';
   probabilityBalance: number; // 0 = source-weighted (equal per source), 1 = quote-weighted (equal per quote)
-  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark';
+  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark';
   quoteDisplayDuration: number; // How long (in seconds) to show the current quote on home screen
   readSourceAfterQuote: boolean; // After playing quote, also read the source aloud
   debugMode: boolean; // Show technical indicators like countdown timer on home screen

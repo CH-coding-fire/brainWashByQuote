@@ -14,6 +14,7 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { configureAudioMode } from '@/services/audioService';
 import { useSettings } from '@/hooks/useQuotes';
 import { useAppStore } from '@/store/useAppStore';
@@ -87,7 +88,7 @@ export const unstable_settings = {
 
 function RootLayoutInner() {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'mentalHealth'];
+  const colors = useColors();
   const { data: settings } = useSettings();
   const setColorMode = useAppStore((state) => state.setColorMode);
   
@@ -99,11 +100,24 @@ function RootLayoutInner() {
   }, [settings?.colorMode, setColorMode]);
   
   // Select the appropriate theme based on color mode
-  const navigationTheme = 
-    colorScheme === 'dark' ? CustomDarkTheme :
-    colorScheme === 'pink' ? CustomPinkTheme :
-    colorScheme === 'rainbow' ? CustomRainbowTheme :
-    CustomMentalHealthTheme;
+  // For rainbowSteroids, build theme dynamically from cycling colors
+  const navigationTheme = colorScheme === 'rainbowSteroids'
+    ? {
+        ...DefaultTheme,
+        colors: {
+          ...DefaultTheme.colors,
+          primary: colors.primary,
+          background: colors.background,
+          card: colors.surface,
+          text: colors.text,
+          border: colors.border,
+          notification: colors.primary,
+        },
+      }
+    : colorScheme === 'dark' ? CustomDarkTheme
+    : colorScheme === 'pink' ? CustomPinkTheme
+    : colorScheme === 'rainbow' ? CustomRainbowTheme
+    : CustomMentalHealthTheme;
   
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>

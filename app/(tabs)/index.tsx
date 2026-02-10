@@ -9,8 +9,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
-import { BorderRadius, Colors, FontSizes, FontWeights, Shadows, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { BorderRadius, FontSizes, FontWeights, Shadows, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { usePlaybackEngine } from '@/hooks/usePlaybackEngine';
 import { useQuotes, useSettings, useTags } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
@@ -37,8 +37,7 @@ import {
 type FrequencyUnit = Settings['frequencyUnit'];
 
 export default function HomeScreen() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const { data: quotes = [], isLoading, isError, refetch } = useQuotes();
   const { data: tags = [] } = useTags();

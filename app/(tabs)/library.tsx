@@ -11,8 +11,8 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ScreenContainer } from '@/components/ui/ScreenContainer';
 import { SourceAccordion } from '@/components/ui/SourceAccordion';
 import { TagChip } from '@/components/ui/TagChip';
-import { BorderRadius, Colors, FontSizes, FontWeights, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { BorderRadius, FontSizes, FontWeights, Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 import { useDeletePlaylist, useSavePlaylist } from '@/hooks/usePlaylists';
 import { useDeleteQuote, useDeleteQuotesBySource, usePlaylists, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useAppStore } from '@/store/useAppStore';
@@ -35,8 +35,7 @@ import {
 } from 'react-native';
 
 export default function LibraryScreen() {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   
   const { data: quotes = [], isLoading, isError, refetch } = useQuotes();
   const { data: tags = [] } = useTags();

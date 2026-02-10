@@ -7,8 +7,8 @@
 import React from 'react';
 import { StyleSheet, View, ScrollView, ViewStyle, RefreshControl } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Spacing } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Spacing } from '@/constants/theme';
+import { useColors } from '@/hooks/useColors';
 
 interface ScreenContainerProps {
   children: React.ReactNode;
@@ -35,8 +35,7 @@ export function ScreenContainer({
   safeTop = true,
   safeBottom = false,
 }: ScreenContainerProps) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = useColors();
   const insets = useSafeAreaInsets();
   
   // Build edges array based on props
