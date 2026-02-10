@@ -117,6 +117,9 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'vi-VN', name: 'Vietnamese', flag: '🇻🇳' },
 ];
 
+// Import default quotes and tags
+import { DEFAULT_QUOTES, DEFAULT_TAGS } from './defaultQuotes';
+
 // Default values
 export const DEFAULT_SETTINGS: Settings = {
   frequencyValue: 10,
@@ -131,8 +134,8 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const DEFAULT_APP_DATA: AppData = {
   version: 1,
-  quotes: [],
-  tags: [],
+  quotes: DEFAULT_QUOTES,
+  tags: DEFAULT_TAGS,
   playlists: [],
   settings: DEFAULT_SETTINGS,
 };
