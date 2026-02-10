@@ -15,6 +15,7 @@ import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
 import { exportData, formatBytes, getExportSize } from '@/services/exportService';
 import { getProbabilityDescription } from '@/utils/probability';
+import { useAppStore } from '@/store/useAppStore';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useEffect, useState } from 'react';
 import {
@@ -94,13 +95,12 @@ export default function SettingsScreen() {
     updateSettingsMutation.mutate({ probabilityBalance: value });
   };
   
-  const handleDarkModeToggle = () => {
-    // This is just a button without functionality as specified
-    Alert.alert(
-      'Dark Mode',
-      'Dark mode toggle is not yet implemented. The app follows your system settings.',
-      [{ text: 'OK' }]
-    );
+  const setColorMode = useAppStore((state) => state.setColorMode);
+  
+  const handleColorModeChange = (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark') => {
+    // Update both the store (for immediate UI update) and settings (for persistence)
+    setColorMode(mode);
+    updateSettingsMutation.mutate({ colorMode: mode });
   };
   
   const handleExport = async () => {
@@ -309,28 +309,127 @@ export default function SettingsScreen() {
             Appearance
           </Text>
         </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          Choose your color theme
+        </Text>
         
-        <TouchableOpacity
-          style={[styles.settingRow, { borderBottomColor: colors.border }]}
-          onPress={handleDarkModeToggle}
-        >
-          <View style={styles.settingInfo}>
-            <Text style={[styles.settingLabel, { color: colors.text }]}>
-              Dark Mode
+        <View style={styles.colorModeContainer}>
+          {/* Mental Health Mode */}
+          <TouchableOpacity
+            style={[
+              styles.colorModeCard,
+              { 
+                backgroundColor: colors.surface,
+                borderColor: settings?.colorMode === 'mentalHealth' ? colors.primary : colors.border,
+                borderWidth: settings?.colorMode === 'mentalHealth' ? 2 : 1,
+              }
+            ]}
+            onPress={() => handleColorModeChange('mentalHealth')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.colorModeIcon, { backgroundColor: '#E8F4F4' }]}>
+              <Text style={styles.colorModeEmoji}>🧘</Text>
+            </View>
+            <Text style={[styles.colorModeLabel, { color: colors.text }]}>
+              Mental Health
             </Text>
-            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
-              Currently follows system settings
+            <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
+              Calming teal & sage
             </Text>
-          </View>
-          <View style={[styles.toggleButton, { backgroundColor: colors.border }]}>
-            <View
-              style={[
-                styles.toggleKnob,
-                { backgroundColor: colors.surface },
-              ]}
-            />
-          </View>
-        </TouchableOpacity>
+            {settings?.colorMode === 'mentalHealth' && (
+              <View style={styles.colorModeCheck}>
+                <MaterialIcons name="check-circle" size={20} color={colors.primary} />
+              </View>
+            )}
+          </TouchableOpacity>
+          
+          {/* Pink Mode */}
+          <TouchableOpacity
+            style={[
+              styles.colorModeCard,
+              { 
+                backgroundColor: colors.surface,
+                borderColor: settings?.colorMode === 'pink' ? colors.primary : colors.border,
+                borderWidth: settings?.colorMode === 'pink' ? 2 : 1,
+              }
+            ]}
+            onPress={() => handleColorModeChange('pink')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.colorModeIcon, { backgroundColor: '#FFF0F7' }]}>
+              <Text style={styles.colorModeEmoji}>💖</Text>
+            </View>
+            <Text style={[styles.colorModeLabel, { color: colors.text }]}>
+              Pink
+            </Text>
+            <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
+              Pretty in pink
+            </Text>
+            {settings?.colorMode === 'pink' && (
+              <View style={styles.colorModeCheck}>
+                <MaterialIcons name="check-circle" size={20} color={colors.primary} />
+              </View>
+            )}
+          </TouchableOpacity>
+          
+          {/* Rainbow Mode */}
+          <TouchableOpacity
+            style={[
+              styles.colorModeCard,
+              { 
+                backgroundColor: colors.surface,
+                borderColor: settings?.colorMode === 'rainbow' ? colors.primary : colors.border,
+                borderWidth: settings?.colorMode === 'rainbow' ? 2 : 1,
+              }
+            ]}
+            onPress={() => handleColorModeChange('rainbow')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.colorModeIcon, { backgroundColor: '#FFF4E6' }]}>
+              <Text style={styles.colorModeEmoji}>🌈</Text>
+            </View>
+            <Text style={[styles.colorModeLabel, { color: colors.text }]}>
+              Rainbow
+            </Text>
+            <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
+              Vibrant & energetic
+            </Text>
+            {settings?.colorMode === 'rainbow' && (
+              <View style={styles.colorModeCheck}>
+                <MaterialIcons name="check-circle" size={20} color={colors.primary} />
+              </View>
+            )}
+          </TouchableOpacity>
+          
+          {/* Dark Mode */}
+          <TouchableOpacity
+            style={[
+              styles.colorModeCard,
+              { 
+                backgroundColor: colors.surface,
+                borderColor: settings?.colorMode === 'dark' ? colors.primary : colors.border,
+                borderWidth: settings?.colorMode === 'dark' ? 2 : 1,
+              }
+            ]}
+            onPress={() => handleColorModeChange('dark')}
+            activeOpacity={0.7}
+          >
+            <View style={[styles.colorModeIcon, { backgroundColor: '#1E2D2D' }]}>
+              <Text style={styles.colorModeEmoji}>🌙</Text>
+            </View>
+            <Text style={[styles.colorModeLabel, { color: colors.text }]}>
+              Dark
+            </Text>
+            <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
+              Easy on the eyes
+            </Text>
+            {settings?.colorMode === 'dark' && (
+              <View style={styles.colorModeCheck}>
+                <MaterialIcons name="check-circle" size={20} color={colors.primary} />
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
       </Card>
       
       {/* Export */}
@@ -570,6 +669,38 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: Spacing.md,
     textAlign: 'center',
+  },
+  colorModeContainer: {
+    gap: Spacing.md,
+  },
+  colorModeCard: {
+    padding: Spacing.md,
+    borderRadius: BorderRadius.lg,
+    position: 'relative',
+  },
+  colorModeIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: BorderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm,
+  },
+  colorModeEmoji: {
+    fontSize: 24,
+  },
+  colorModeLabel: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.semibold,
+    marginBottom: 2,
+  },
+  colorModeDesc: {
+    fontSize: FontSizes.sm,
+  },
+  colorModeCheck: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
   },
   bottomSpacer: {
     height: 100,

@@ -1,21 +1,20 @@
 import { useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import { useAppStore } from '@/store/useAppStore';
 
 /**
  * To support static rendering, this value needs to be re-calculated on the client side for web
  */
-export function useColorScheme() {
+export function useColorScheme(): 'mentalHealth' | 'pink' | 'rainbow' | 'dark' {
   const [hasHydrated, setHasHydrated] = useState(false);
+  const colorMode = useAppStore((state) => state.colorMode);
 
   useEffect(() => {
     setHasHydrated(true);
   }, []);
 
-  const colorScheme = useRNColorScheme();
-
   if (hasHydrated) {
-    return colorScheme;
+    return colorMode;
   }
 
-  return 'light';
+  return 'mentalHealth';
 }

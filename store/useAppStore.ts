@@ -28,6 +28,7 @@ interface AppState {
   // UI state
   isEditMode: boolean;
   showPlaylistModal: boolean;
+  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark';
   
   // Actions
   setPlaybackStatus: (status: PlaybackStatus) => void;
@@ -69,6 +70,7 @@ interface AppState {
   setEditMode: (enabled: boolean) => void;
   toggleEditMode: () => void;
   setShowPlaylistModal: (show: boolean) => void;
+  setColorMode: (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark') => void;
   
   // Reset
   reset: () => void;
@@ -95,6 +97,7 @@ const initialState = {
   
   isEditMode: false,
   showPlaylistModal: false,
+  colorMode: 'mentalHealth' as const,
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -137,17 +140,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   addQuoteToPlaylist: (quoteId) => {
     const state = get();
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useAppStore.ts:137',message:'addQuoteToPlaylist called',data:{quoteId,currentPlaylistIds:state.currentPlaylistQuoteIds,alreadyInPlaylist:state.currentPlaylistQuoteIds.includes(quoteId)},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
     if (!state.currentPlaylistQuoteIds.includes(quoteId)) {
       set({
         currentPlaylistQuoteIds: [...state.currentPlaylistQuoteIds, quoteId],
         hasUnsavedChanges: true,
       });
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/d25782b7-ab8c-4efb-a36c-c1081c41d296',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'useAppStore.ts:145',message:'quote added to playlist',data:{quoteId,newPlaylistIds:[...state.currentPlaylistQuoteIds,quoteId]},timestamp:Date.now(),sessionId:'debug-session',hypothesisId:'B'})}).catch(()=>{});
-      // #endregion
     }
   },
   
@@ -290,6 +287,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setEditMode: (enabled) => set({ isEditMode: enabled }),
   toggleEditMode: () => set((state) => ({ isEditMode: !state.isEditMode })),
   setShowPlaylistModal: (show) => set({ showPlaylistModal: show }),
+  setColorMode: (mode) => set({ colorMode: mode }),
   
   // Reset
   reset: () => set(initialState),

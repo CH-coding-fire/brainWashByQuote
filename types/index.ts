@@ -27,7 +27,7 @@ export interface Settings {
   frequencyValue: number;
   frequencyUnit: 'seconds' | 'minutes' | 'hours';
   probabilityBalance: number; // 0 = source-weighted (equal per source), 1 = quote-weighted (equal per quote)
-  darkMode: boolean;
+  colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'dark';
   quoteDisplayDuration: number; // How long (in seconds) to show the current quote on home screen
   readSourceAfterQuote: boolean; // After playing quote, also read the source aloud
   debugMode: boolean; // Show technical indicators like countdown timer on home screen
@@ -121,7 +121,7 @@ export const DEFAULT_SETTINGS: Settings = {
   frequencyValue: 10,
   frequencyUnit: 'seconds',
   probabilityBalance: 0, // Default to source-weighted (Extreme A)
-  darkMode: false,
+  colorMode: 'mentalHealth',
   quoteDisplayDuration: 30, // Show quote for 30 seconds by default
   readSourceAfterQuote: false, // Don't read source by default
   debugMode: false, // Hide technical indicators by default

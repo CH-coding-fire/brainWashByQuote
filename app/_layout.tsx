@@ -15,6 +15,8 @@ import 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Colors } from '@/constants/theme';
 import { configureAudioMode } from '@/services/audioService';
+import { useSettings } from '@/hooks/useQuotes';
+import { useAppStore } from '@/store/useAppStore';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -27,16 +29,42 @@ const queryClient = new QueryClient({
 });
 
 // Custom navigation themes based on our color palette
-const CustomLightTheme = {
+const CustomMentalHealthTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: Colors.light.primary,
-    background: Colors.light.background,
-    card: Colors.light.surface,
-    text: Colors.light.text,
-    border: Colors.light.border,
-    notification: Colors.light.primary,
+    primary: Colors.mentalHealth.primary,
+    background: Colors.mentalHealth.background,
+    card: Colors.mentalHealth.surface,
+    text: Colors.mentalHealth.text,
+    border: Colors.mentalHealth.border,
+    notification: Colors.mentalHealth.primary,
+  },
+};
+
+const CustomPinkTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: Colors.pink.primary,
+    background: Colors.pink.background,
+    card: Colors.pink.surface,
+    text: Colors.pink.text,
+    border: Colors.pink.border,
+    notification: Colors.pink.primary,
+  },
+};
+
+const CustomRainbowTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: Colors.rainbow.primary,
+    background: Colors.rainbow.background,
+    card: Colors.rainbow.surface,
+    text: Colors.rainbow.text,
+    border: Colors.rainbow.border,
+    notification: Colors.rainbow.primary,
   },
 };
 
@@ -57,19 +85,29 @@ export const unstable_settings = {
   initialRouteName: '(tabs)',
 };
 
-export default function RootLayout() {
+function RootLayoutInner() {
   const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? 'light'];
+  const colors = Colors[colorScheme ?? 'mentalHealth'];
+  const { data: settings } = useSettings();
+  const setColorMode = useAppStore((state) => state.setColorMode);
   
-  // Configure audio mode on app start
+  // Sync colorMode from settings to store
   useEffect(() => {
-    configureAudioMode().catch(console.error);
-  }, []);
+    if (settings?.colorMode) {
+      setColorMode(settings.colorMode);
+    }
+  }, [settings?.colorMode, setColorMode]);
+  
+  // Select the appropriate theme based on color mode
+  const navigationTheme = 
+    colorScheme === 'dark' ? CustomDarkTheme :
+    colorScheme === 'pink' ? CustomPinkTheme :
+    colorScheme === 'rainbow' ? CustomRainbowTheme :
+    CustomMentalHealthTheme;
   
   return (
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <ThemeProvider value={colorScheme === 'dark' ? CustomDarkTheme : CustomLightTheme}>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <ThemeProvider value={navigationTheme}>
           <View style={{ flex: 1, backgroundColor: colors.background }}>
             <Stack
               screenOptions={{
@@ -108,6 +146,18 @@ export default function RootLayout() {
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         </ThemeProvider>
       </SafeAreaProvider>
+  );
+}
+
+export default function RootLayout() {
+  // Configure audio mode on app start
+  useEffect(() => {
+    configureAudioMode().catch(console.error);
+  }, []);
+  
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RootLayoutInner />
     </QueryClientProvider>
   );
 }

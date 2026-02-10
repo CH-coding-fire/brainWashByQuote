@@ -45,7 +45,30 @@ export async function loadAppData(): Promise<AppData> {
     const jsonData = await AsyncStorage.getItem(STORAGE_KEY);
     if (jsonData) {
       const data = JSON.parse(jsonData) as AppData;
-      // Migration logic can be added here based on version
+      
+      // Migration: Convert old darkMode boolean to colorMode
+      if (data.settings && 'darkMode' in data.settings) {
+        const oldSettings = data.settings as any;
+        const darkMode = oldSettings.darkMode as boolean;
+        
+        // Convert darkMode to colorMode
+        data.settings.colorMode = darkMode ? 'dark' : 'mentalHealth';
+        
+        // Remove old darkMode property
+        delete oldSettings.darkMode;
+        
+        // Save migrated data
+        await saveAppData(data);
+        console.log('Migrated darkMode to colorMode:', data.settings.colorMode);
+      }
+      
+      // Migration: Convert old 'psychedelic' to 'pink'
+      if (data.settings && data.settings.colorMode === 'psychedelic' as any) {
+        data.settings.colorMode = 'pink';
+        await saveAppData(data);
+        console.log('Migrated psychedelic to pink mode');
+      }
+      
       return data;
     }
     return DEFAULT_APP_DATA;
