@@ -16,6 +16,7 @@ import {
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Spacing, BorderRadius, FontSizes, FontWeights, Shadows } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Quote, Tag } from '@/types';
 import { QuoteCard } from './QuoteCard';
 
@@ -62,6 +63,7 @@ export function SourceAccordion({
   hasActiveSearch = false,
 }: SourceAccordionProps) {
   const colors = useColors();
+  const { t } = useTranslation();
   
   const selectedCount = quotes.filter(q => selectedQuoteIds.includes(q.id)).length;
   const matchCount = matchingQuotes.length;
@@ -109,9 +111,9 @@ export function SourceAccordion({
             </Text>
             <Text style={[styles.countText, { color: colors.textSecondary }]}>
               {hasActiveSearch
-                ? `${matchCount}/${totalCount} matched`
-                : `${totalCount} quotes`}
-              {selectedCount > 0 && ` · ${selectedCount} selected`}
+                ? t('source.nMatched', { match: matchCount, total: totalCount })
+                : t('source.nQuotes', { n: totalCount })}
+              {selectedCount > 0 && t('source.nSelected', { n: selectedCount })}
             </Text>
           </View>
         </TouchableOpacity>
@@ -124,7 +126,7 @@ export function SourceAccordion({
             accessibilityLabel="Select all quotes from this source"
           >
             <MaterialIcons name="add-circle-outline" size={14} color={colors.primary} />
-            <Text style={[styles.headerActionText, { color: colors.primary }]}>All</Text>
+            <Text style={[styles.headerActionText, { color: colors.primary }]}>{t('source.all')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.headerActionButton, { backgroundColor: selectedCount > 0 ? colors.errorLight : colors.background }]}
@@ -137,7 +139,7 @@ export function SourceAccordion({
               size={14} 
               color={selectedCount > 0 ? colors.error : colors.textTertiary} 
             />
-            <Text style={[styles.headerActionText, { color: selectedCount > 0 ? colors.error : colors.textTertiary }]}>Clear</Text>
+            <Text style={[styles.headerActionText, { color: selectedCount > 0 ? colors.error : colors.textTertiary }]}>{t('source.clear')}</Text>
           </TouchableOpacity>
         </View>
         
@@ -177,7 +179,7 @@ export function SourceAccordion({
               >
                 <MaterialIcons name="delete-outline" size={16} color={colors.error} />
                 <Text style={[styles.actionText, { color: colors.error }]}>
-                  Delete Source
+                  {t('source.deleteSource')}
                 </Text>
               </TouchableOpacity>
             </View>

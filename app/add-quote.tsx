@@ -12,7 +12,8 @@ import { useColors } from '@/hooks/useColors';
 import { useAddQuote, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
-import { playRecording as playAudioFile, speakText, stopSpeaking, stopPlayback } from '@/services/audioService';
+import { useTranslation } from '@/hooks/useTranslation';
+import { playRecording as playAudioFile, speakText, stopSpeaking } from '@/services/audioService';
 import { useAppStore } from '@/store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { detectLanguage, formatDuration } from '@/utils/helpers';
@@ -46,6 +47,7 @@ type QuoteFormData = z.infer<typeof quoteSchema>;
 export default function AddQuoteScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   const { data: existingTags = [] } = useTags();
   const { data: existingQuotes = [] } = useQuotes();
@@ -142,7 +144,7 @@ export default function AddQuoteScreen() {
       }
     } catch (err) {
       console.error('Error picking audio file:', err);
-      Alert.alert('Upload Error', 'Failed to select audio file. Please try again.');
+      Alert.alert(t('addQuote.uploadError'), t('addQuote.uploadErrorMsg'));
     }
   };
 
@@ -181,7 +183,7 @@ export default function AddQuoteScreen() {
   
   const handleTestTTS = async () => {
     if (!content) {
-      Alert.alert('No Content', 'Enter a quote first to test TTS');
+      Alert.alert(t('addQuote.noContent'), t('addQuote.enterQuoteFirst'));
       return;
     }
     
@@ -192,7 +194,7 @@ export default function AddQuoteScreen() {
       });
     } catch (error) {
       setIsTesting(false);
-      Alert.alert('Error', 'Failed to play TTS');
+      Alert.alert(t('common.error'), t('addQuote.ttsError'));
     }
   };
   
@@ -219,7 +221,7 @@ export default function AddQuoteScreen() {
         setSelectedTags([...selectedTags, newTag.id]);
       } catch (error: any) {
         console.error('Add tag error:', error);
-        Alert.alert('Error', `Failed to create tag: ${error?.message || 'Unknown error'}`);
+        Alert.alert(t('common.error'), t('addQuote.tagError', { error: error?.message || 'Unknown error' }));
       }
     }
     
@@ -271,8 +273,8 @@ export default function AddQuoteScreen() {
         // Show success feedback for playlist addition
         const countText = quotesToSave.length > 1 ? `${quotesToSave.length} quotes` : '1 quote';
         Alert.alert(
-          'Added to Playlist',
-          `${countText} saved and added to playlist!\n\nReminder: Go to Library to save your playlist changes.`,
+          t('addQuote.addedToPlaylist'),
+          t('addQuote.savedToPlaylistMsg', { count: countText }),
           [{ text: 'OK', onPress: () => router.back() }]
         );
       } else {
@@ -281,7 +283,7 @@ export default function AddQuoteScreen() {
       }
     } catch (error: any) {
       console.error('Save quote error:', error);
-      Alert.alert('Error', `Failed to save quote: ${error?.message || 'Unknown error'}`);
+      Alert.alert(t('common.error'), t('addQuote.saveError', { error: error?.message || 'Unknown error' }));
     }
   };
 
@@ -293,7 +295,7 @@ export default function AddQuoteScreen() {
     const allQuotes = [...lockedQuotes, ...currentQuotes];
     
     if (allQuotes.length === 0) {
-      Alert.alert('No Quotes', 'Please enter at least one quote');
+      Alert.alert(t('addQuote.noQuotes'), t('addQuote.enterAtLeastOne'));
       return;
     }
     
@@ -301,7 +303,7 @@ export default function AddQuoteScreen() {
     
     // Validate recording if that's the selected type (only for single quote)
     if (!hasMultiple && audioType === 'recording' && !recorder.recordingUri && !uploadedFileUri) {
-      Alert.alert('Audio Required', 'Please record your voice or upload an audio file');
+      Alert.alert(t('addQuote.audioRequired'), t('addQuote.audioRequiredMsg'));
       return;
     }
     
@@ -328,24 +330,24 @@ export default function AddQuoteScreen() {
         .join('\n');
       
       const buttons: { text: string; style?: 'cancel' | 'destructive' | 'default'; onPress?: () => void }[] = [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
       ];
       
       if (nonDuplicates.length > 0) {
         buttons.push({
-          text: `Omit ${duplicates.length} Duplicate${duplicates.length > 1 ? 's' : ''}`,
+          text: t('addQuote.omitDuplicates', { n: duplicates.length }),
           onPress: () => saveQuotes(data, nonDuplicates),
         });
       }
       
       buttons.push({
-        text: 'Keep All',
+        text: t('addQuote.keepAll'),
         onPress: () => saveQuotes(data, allQuotes),
       });
       
       Alert.alert(
-        'Duplicate Quotes Found',
-        `${duplicates.length} quote${duplicates.length > 1 ? 's' : ''} already exist${duplicates.length === 1 ? 's' : ''} under "${data.source.trim()}":\n\n${snippets}`,
+        t('addQuote.duplicatesFound'),
+        t('addQuote.duplicatesMsg', { n: duplicates.length, source: data.source.trim(), snippets }),
         buttons
       );
       return;
@@ -371,7 +373,7 @@ export default function AddQuoteScreen() {
             <MaterialIcons name="close" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
-            Add Quote
+            {t('addQuote.title')}
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -390,8 +392,8 @@ export default function AddQuoteScreen() {
                   name="source"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      label="Source *"
-                      placeholder="e.g., Albert Einstein"
+                      label={t('addQuote.sourceLabel')}
+                      placeholder={t('addQuote.sourcePlaceholder')}
                       value={value}
                       onChangeText={(text) => {
                         onChange(text);
@@ -440,7 +442,7 @@ export default function AddQuoteScreen() {
             {(showSourceSuggestions || showAllSources) && sourceSuggestions.length > 0 && (
               <View style={[styles.suggestionsDropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.suggestionsLabel, { color: colors.textSecondary }]}>
-                  {showAllSources ? 'Select a source:' : 'Existing sources:'}
+                  {showAllSources ? t('addQuote.selectSource') : t('addQuote.existingSources')}
                 </Text>
                 <ScrollView style={styles.suggestionsList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
                   {sourceSuggestions.slice(0, showAllSources ? 10 : 5).map(source => (
@@ -468,7 +470,7 @@ export default function AddQuoteScreen() {
           <View style={styles.quoteInputContainer}>
             <View style={styles.quoteInputHeader}>
               <Text style={[styles.quoteInputLabel, { color: colors.text }]}>
-                Quote {totalQuoteCount > 1 ? `(${totalQuoteCount} quotes)` : '*'}
+                {totalQuoteCount > 1 ? t('addQuote.quoteCount', { n: totalQuoteCount }) : `${t('addQuote.quoteLabel')} *`}
               </Text>
               {/* Action buttons: Paste + Time delays */}
               <View style={styles.quoteActionButtons}>
@@ -513,16 +515,16 @@ export default function AddQuoteScreen() {
                       if (text) {
                         setValue('content', text);
                       } else {
-                        Alert.alert('Clipboard Empty', 'No text found in clipboard');
+                        Alert.alert(t('addQuote.clipboardEmpty'), t('addQuote.clipboardEmptyMsg'));
                       }
                     } catch (error) {
-                      Alert.alert('Error', 'Failed to access clipboard');
+                      Alert.alert(t('common.error'), t('addQuote.clipboardError'));
                     }
                   }}
                   accessibilityLabel="Paste from clipboard"
                 >
                   <MaterialIcons name="content-paste" size={16} color={colors.primary} />
-                  <Text style={[styles.pasteButtonText, { color: colors.primary }]}>Paste</Text>
+                  <Text style={[styles.pasteButtonText, { color: colors.primary }]}>{t('addQuote.paste')}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -555,7 +557,7 @@ export default function AddQuoteScreen() {
               name="content"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  placeholder={lockedQuotes.length > 0 ? "Enter another quote... (or use // for multiple)" : "Enter quote... (use // to separate multiple)"}
+                  placeholder={lockedQuotes.length > 0 ? t('addQuote.quotePlaceholderMulti') : t('addQuote.quotePlaceholderSingle')}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -574,7 +576,7 @@ export default function AddQuoteScreen() {
               >
                 <MaterialIcons name="add-circle-outline" size={18} color={colors.primary} />
                 <Text style={[styles.lockQuoteButtonText, { color: colors.primary }]}>
-                  Lock & add another quote
+                  {t('addQuote.lockAndAdd')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -582,7 +584,7 @@ export default function AddQuoteScreen() {
             {/* Multi-quote hint */}
             {currentContentQuotes.length > 1 && (
               <Text style={[styles.multiQuoteHint, { color: colors.textSecondary }]}>
-                {currentContentQuotes.length} quotes detected in current input (separated by //)
+                {t('addQuote.multiQuoteHint', { n: currentContentQuotes.length })}
               </Text>
             )}
           </View>
@@ -590,7 +592,7 @@ export default function AddQuoteScreen() {
           {/* Audio Type Selection */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Audio Type
+              {t('addQuote.audioType')}
             </Text>
             <View style={styles.audioTypeRow}>
               <TouchableOpacity
@@ -615,7 +617,7 @@ export default function AddQuoteScreen() {
                     { color: audioType === 'tts' ? colors.primary : colors.textSecondary },
                   ]}
                 >
-                  Text-to-Speech
+                  {t('addQuote.tts')}
                 </Text>
               </TouchableOpacity>
               
@@ -646,13 +648,13 @@ export default function AddQuoteScreen() {
                     },
                   ]}
                 >
-                  Recording
+                  {t('addQuote.recording')}
                 </Text>
               </TouchableOpacity>
             </View>
             {isMultiQuoteMode && (
               <Text style={[styles.multiQuoteModeNote, { color: colors.textTertiary }]}>
-                Recording is disabled for multiple quotes. TTS will be used.
+                {t('addQuote.recordingDisabled')}
               </Text>
             )}
           </View>
@@ -666,7 +668,7 @@ export default function AddQuoteScreen() {
               >
                 <View style={styles.languageSelectorContent}>
                   <Text style={[styles.languageLabel, { color: colors.textSecondary }]}>
-                    Language
+                    {t('addQuote.language')}
                   </Text>
                   <Text style={[styles.languageValue, { color: colors.text }]}>
                     {selectedLanguageObj?.flag} {selectedLanguageObj?.name}
@@ -676,11 +678,11 @@ export default function AddQuoteScreen() {
               </TouchableOpacity>
               
               <Text style={[styles.ttsNote, { color: colors.textTertiary }]}>
-                Language auto-detected from quote content
+                {t('addQuote.languageAutoDetect')}
               </Text>
               
               <Button
-                title={isTesting ? 'Stop' : 'Test TTS'}
+                title={isTesting ? t('addQuote.stop') : t('addQuote.testTTS')}
                 onPress={isTesting ? handleStopTTS : handleTestTTS}
                 variant="outline"
                 fullWidth
@@ -707,7 +709,7 @@ export default function AddQuoteScreen() {
                   >
                     <MaterialIcons name="file-upload" size={20} color={colors.primary} />
                     <Text style={[styles.uploadButtonText, { color: colors.primary }]}>
-                      Upload Audio File
+                      {t('addQuote.uploadAudio')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -717,7 +719,7 @@ export default function AddQuoteScreen() {
                   <View style={[styles.uploadedFileCard, { backgroundColor: colors.successLight, borderColor: colors.success }]}>
                     <MaterialIcons name="audio-file" size={20} color={colors.success} />
                     <Text style={[styles.uploadedFileName, { color: colors.success }]} numberOfLines={1}>
-                      {uploadedFileName || 'Audio file'}
+                      {uploadedFileName || t('addQuote.audioFile')}
                     </Text>
                     <View style={styles.uploadedFileActions}>
                       <TouchableOpacity
@@ -744,7 +746,7 @@ export default function AddQuoteScreen() {
                 {!uploadedFileUri && recorder.state === 'idle' && (
                   <View style={styles.orDivider}>
                     <View style={[styles.orLine, { backgroundColor: colors.border }]} />
-                    <Text style={[styles.orText, { color: colors.textSecondary }]}>or record</Text>
+                    <Text style={[styles.orText, { color: colors.textSecondary }]}>{t('addQuote.orRecord')}</Text>
                     <View style={[styles.orLine, { backgroundColor: colors.border }]} />
                   </View>
                 )}
@@ -754,7 +756,7 @@ export default function AddQuoteScreen() {
                   <View style={styles.recorderStatus}>
                     {recorder.state === 'idle' && (
                       <Text style={[styles.recorderText, { color: colors.textSecondary }]}>
-                        Tap the button to start recording
+                        {t('addQuote.tapToRecord')}
                       </Text>
                     )}
                     {recorder.state === 'recording' && (
@@ -767,12 +769,12 @@ export default function AddQuoteScreen() {
                     )}
                     {recorder.state === 'recorded' && (
                       <Text style={[styles.recorderText, { color: colors.success }]}>
-                        Recording saved ({formatDuration(recorder.duration)})
+                        {t('addQuote.recordingSaved', { duration: formatDuration(recorder.duration) })}
                       </Text>
                     )}
                     {recorder.state === 'playing' && (
                       <Text style={[styles.recorderText, { color: colors.primary }]}>
-                        Playing recording...
+                        {t('addQuote.playingRecording')}
                       </Text>
                     )}
                   </View>
@@ -841,7 +843,7 @@ export default function AddQuoteScreen() {
             {/* Header with Add button */}
             <View style={styles.tagsSectionHeader}>
               <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>
-                Tags
+                {t('addQuote.tags')}
               </Text>
               {!showTagInput && (
                 <TouchableOpacity
@@ -849,7 +851,7 @@ export default function AddQuoteScreen() {
                   onPress={() => setShowTagInput(true)}
                 >
                   <MaterialIcons name="add" size={18} color={colors.primary} />
-                  <Text style={[styles.addTagText, { color: colors.primary }]}>New tag</Text>
+                  <Text style={[styles.addTagText, { color: colors.primary }]}>{t('addQuote.newTag')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -858,7 +860,7 @@ export default function AddQuoteScreen() {
             {showTagInput && (
               <View style={[styles.tagInputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Input
-                  placeholder="Enter tag name..."
+                  placeholder={t('addQuote.tagPlaceholder')}
                   value={newTagText}
                   onChangeText={setNewTagText}
                   onSubmitEditing={handleAddTag}
@@ -920,17 +922,17 @@ export default function AddQuoteScreen() {
             </View>
             <View style={styles.playlistOptionContent}>
               <Text style={[styles.playlistOptionTitle, { color: colors.text }]}>
-                Add to Playlist
+                {t('addQuote.addToPlaylist')}
               </Text>
               <Text style={[styles.playlistOptionDesc, { color: colors.textSecondary }]}>
-                Include {totalQuoteCount > 1 ? 'these quotes' : 'this quote'} in the active playlist
+                {totalQuoteCount > 1 ? t('addQuote.includeInPlaylistMultiple') : t('addQuote.includeInPlaylistSingle')}
               </Text>
             </View>
           </TouchableOpacity>
           
           {/* Submit Button */}
           <Button
-            title="Save Quote"
+            title={t('addQuote.saveQuote')}
             onPress={handleSubmit(onSubmit)}
             variant="primary"
             fullWidth
@@ -946,7 +948,7 @@ export default function AddQuoteScreen() {
           <View style={[styles.modalOverlay, { backgroundColor: colors.overlay }]}>
             <View style={[styles.languageModal, { backgroundColor: colors.surface }]}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Select Language
+                {t('addQuote.selectLanguage')}
               </Text>
               <ScrollView style={styles.languageList}>
                 {SUPPORTED_LANGUAGES.map(lang => (
@@ -975,7 +977,7 @@ export default function AddQuoteScreen() {
                 ))}
               </ScrollView>
               <Button
-                title="Cancel"
+                title={t('common.cancel')}
                 onPress={() => setShowLanguageModal(false)}
                 variant="ghost"
               />

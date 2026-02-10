@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Spacing, FontSizes } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface LoadingStateProps {
   message?: string;
@@ -19,19 +20,18 @@ interface LoadingStateProps {
 }
 
 export function LoadingState({
-  message = 'Loading...',
+  message,
   fullScreen = true,
 }: LoadingStateProps) {
   const colors = useColors();
+  const { t } = useTranslation();
   
   return (
     <View style={[styles.container, fullScreen && styles.fullScreen]}>
       <ActivityIndicator size="large" color={colors.primary} />
-      {message && (
-        <Text style={[styles.message, { color: colors.textSecondary }]}>
-          {message}
-        </Text>
-      )}
+      <Text style={[styles.message, { color: colors.textSecondary }]}>
+        {message ?? t('common.loading')}
+      </Text>
     </View>
   );
 }

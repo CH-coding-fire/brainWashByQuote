@@ -12,6 +12,7 @@ import {
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Spacing, FontSizes, FontWeights } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from './Button';
 
 interface ErrorStateProps {
@@ -21,11 +22,12 @@ interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = 'Something went wrong',
-  message = 'An error occurred. Please try again.',
+  title,
+  message,
   onRetry,
 }: ErrorStateProps) {
   const colors = useColors();
+  const { t } = useTranslation();
   
   return (
     <View style={styles.container}>
@@ -35,13 +37,13 @@ export function ErrorState({
         color={colors.error}
         style={styles.icon}
       />
-      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{title ?? t('common.errorTitle')}</Text>
       <Text style={[styles.message, { color: colors.textSecondary }]}>
-        {message}
+        {message ?? t('common.errorMessage')}
       </Text>
       {onRetry && (
         <View style={styles.actionContainer}>
-          <Button title="Try Again" onPress={onRetry} variant="primary" />
+          <Button title={t('common.tryAgain')} onPress={onRetry} variant="primary" />
         </View>
       )}
     </View>

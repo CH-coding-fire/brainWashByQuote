@@ -11,10 +11,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Spacing, Shadows } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function TabLayout() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   
   // Ensure minimum bottom padding for Android gesture navigation
   // Some Android devices report 0 for insets.bottom even with gesture nav
@@ -60,7 +62,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Home',
+            title: t('tabs.home'),
             headerShown: false,
             tabBarIcon: ({ color }) => (
               <MaterialIcons name="home" size={24} color={color} />
@@ -70,7 +72,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="library"
           options={{
-            title: 'Library',
+            title: t('tabs.library'),
             headerShown: false,
             tabBarIcon: ({ color }) => (
               <MaterialIcons name="library-books" size={24} color={color} />
@@ -80,7 +82,7 @@ export default function TabLayout() {
         <Tabs.Screen
           name="settings"
           options={{
-            title: 'Settings',
+            title: t('tabs.settings'),
             headerShown: false,
             tabBarIcon: ({ color }) => (
               <MaterialIcons name="settings" size={24} color={color} />
@@ -101,7 +103,7 @@ export default function TabLayout() {
         ]}
         onPress={() => router.push('/add-quote')}
         activeOpacity={0.8}
-        accessibilityLabel="Add new quote"
+        accessibilityLabel={t('tabs.addQuote')}
         accessibilityRole="button"
       >
         <MaterialIcons name="add" size={28} color="#FFFFFF" />

@@ -13,13 +13,17 @@ import { BorderRadius, FontSizes, FontWeights, Spacing } from '@/constants/theme
 import { useColors } from '@/hooks/useColors';
 import { useAppData, useSettings } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
+import { useTranslation } from '@/hooks/useTranslation';
 import { exportData, formatBytes, getExportSize } from '@/services/exportService';
-import { getProbabilityDescription } from '@/utils/probability';
 import { useAppStore } from '@/store/useAppStore';
+import { SUPPORTED_LANGUAGES } from '@/types';
+import { getProbabilityDescriptionKey } from '@/utils/probability';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Modal,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -34,8 +38,10 @@ export default function SettingsScreen() {
   const { data: appData } = useAppData();
   const updateSettingsMutation = useUpdateSettings();
   
+  const { t } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
   const [exportSize, setExportSize] = useState<string | null>(null);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
   
   // Local state for display duration input to prevent jittering
   const [localDisplayDuration, setLocalDisplayDuration] = useState('30');
@@ -74,6 +80,13 @@ export default function SettingsScreen() {
     updateSettingsMutation.mutate({ debugMode: !settings?.debugMode });
   };
   
+  const handleLanguageChange = (languageCode: string) => {
+    updateSettingsMutation.mutate({ language: languageCode });
+    setShowLanguageModal(false);
+  };
+  
+  const selectedLanguageObj = SUPPORTED_LANGUAGES.find(l => l.code === (settings?.language ?? 'en-US'));
+  
   // Local state for slider to provide smooth visual feedback
   const [localProbability, setLocalProbability] = useState(settings?.probabilityBalance ?? 1);
   
@@ -108,8 +121,8 @@ export default function SettingsScreen() {
       await exportData();
     } catch (error) {
       Alert.alert(
-        'Export Failed',
-        'There was an error exporting your data. Please try again.'
+        t('settings.exportFailed'),
+        t('settings.exportFailedMsg')
       );
     } finally {
       setIsExporting(false);
@@ -119,7 +132,7 @@ export default function SettingsScreen() {
   if (isLoading) {
     return (
       <ScreenContainer>
-        <LoadingState message="Loading settings..." />
+        <LoadingState message={t('settings.loading')} />
       </ScreenContainer>
     );
   }
@@ -134,18 +147,48 @@ export default function SettingsScreen() {
   
   return (
     <ScreenContainer scrollable>
-      <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{t('settings.title')}</Text>
+      
+      {/* Language */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="language" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {t('settings.language')}
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          {t('settings.languageDesc')}
+        </Text>
+        
+        <TouchableOpacity
+          style={[styles.languageSelector, { backgroundColor: colors.background, borderColor: colors.border }]}
+          onPress={() => setShowLanguageModal(true)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.languageFlag}>{selectedLanguageObj?.flag}</Text>
+          <View style={styles.languageSelectorContent}>
+            <Text style={[styles.languageName, { color: colors.text }]}>
+              {selectedLanguageObj?.name ?? 'English (US)'}
+            </Text>
+            <Text style={[styles.languageCode, { color: colors.textSecondary }]}>
+              {settings?.language ?? 'en-US'}
+            </Text>
+          </View>
+          <MaterialIcons name="chevron-right" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </Card>
       
       {/* Quote Display Duration */}
       <Card style={styles.section}>
         <View style={styles.sectionHeader}>
           <MaterialIcons name="visibility" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Quote Display Duration
+            {t('settings.quoteDisplayDuration')}
           </Text>
         </View>
         <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          How long should the current quote remain visible on the home screen?
+          {t('settings.quoteDisplayDurationDesc')}
         </Text>
         
         <View style={styles.displayDurationRow}>
@@ -160,12 +203,12 @@ export default function SettingsScreen() {
             />
           </View>
           <Text style={[styles.durationUnit, { color: colors.textSecondary }]}>
-            seconds
+            {t('settings.seconds')}
           </Text>
         </View>
         
         <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-          Quote will be visible for {localDisplayDuration || '0'} seconds after playing
+          {t('settings.displayDurationPreview', { n: localDisplayDuration || '0' })}
         </Text>
       </Card>
       
@@ -174,7 +217,7 @@ export default function SettingsScreen() {
         <View style={styles.sectionHeader}>
           <MaterialIcons name="record-voice-over" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Audio Options
+            {t('settings.audioOptions')}
           </Text>
         </View>
         
@@ -185,10 +228,10 @@ export default function SettingsScreen() {
         >
           <View style={styles.settingInfo}>
             <Text style={[styles.settingLabel, { color: colors.text }]}>
-              Read Source Aloud
+              {t('settings.readSourceAloud')}
             </Text>
             <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
-              After playing a quote, also read the source name
+              {t('settings.readSourceAloudDesc')}
             </Text>
           </View>
           <View
@@ -222,10 +265,10 @@ export default function SettingsScreen() {
         >
           <View style={styles.settingInfo}>
             <Text style={[styles.settingLabel, { color: colors.text }]}>
-              Debug Mode
+              {t('settings.debugMode')}
             </Text>
             <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
-              Show technical indicators like countdown timer on home screen
+              {t('settings.debugModeDesc')}
             </Text>
           </View>
           <View
@@ -256,11 +299,11 @@ export default function SettingsScreen() {
         <View style={styles.sectionHeader}>
           <MaterialIcons name="tune" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Randomness Distribution
+            {t('settings.randomnessDistribution')}
           </Text>
         </View>
         <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          Adjust how quotes are randomly selected
+          {t('settings.adjustRandomness')}
         </Text>
         
         <Slider
@@ -270,31 +313,31 @@ export default function SettingsScreen() {
           minimumValue={0}
           maximumValue={1}
           step={0.1}
-          leftLabel="Source-weighted"
-          rightLabel="Quote-weighted"
+          leftLabel={t('settings.sourceWeighted')}
+          rightLabel={t('settings.quoteWeighted')}
         />
         
         <View style={[styles.probabilityInfo, { backgroundColor: colors.primaryLight }]}>
           <Text style={[styles.probabilityText, { color: colors.text }]}>
-            {getProbabilityDescription(localProbability)}
+            {t(getProbabilityDescriptionKey(localProbability))}
           </Text>
         </View>
         
         <View style={styles.extremeInfo}>
           <View style={styles.extremeItem}>
             <Text style={[styles.extremeLabel, { color: colors.textSecondary }]}>
-              Extreme A (Left):
+              {t('settings.extremeALabel')}
             </Text>
             <Text style={[styles.extremeDesc, { color: colors.textSecondary }]}>
-              Each source plays equally often. Sources with fewer quotes will repeat more.
+              {t('settings.extremeADesc')}
             </Text>
           </View>
           <View style={styles.extremeItem}>
             <Text style={[styles.extremeLabel, { color: colors.textSecondary }]}>
-              Extreme B (Right):
+              {t('settings.extremeBLabel')}
             </Text>
             <Text style={[styles.extremeDesc, { color: colors.textSecondary }]}>
-              Each quote plays equally often. Sources with more quotes will dominate.
+              {t('settings.extremeBDesc')}
             </Text>
           </View>
         </View>
@@ -305,11 +348,11 @@ export default function SettingsScreen() {
         <View style={styles.sectionHeader}>
           <MaterialIcons name="palette" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Appearance
+            {t('settings.appearance')}
           </Text>
         </View>
         <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          Choose your color theme
+          {t('settings.chooseTheme')}
         </Text>
         
         <View style={styles.colorModeContainer}>
@@ -330,10 +373,10 @@ export default function SettingsScreen() {
               <Text style={styles.colorModeEmoji}>🧘</Text>
             </View>
             <Text style={[styles.colorModeLabel, { color: colors.text }]}>
-              Mental Health
+              {t('settings.mentalHealth')}
             </Text>
             <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
-              Calming teal & sage
+              {t('settings.mentalHealthDesc')}
             </Text>
             {settings?.colorMode === 'mentalHealth' && (
               <View style={styles.colorModeCheck}>
@@ -359,10 +402,10 @@ export default function SettingsScreen() {
               <Text style={styles.colorModeEmoji}>💖</Text>
             </View>
             <Text style={[styles.colorModeLabel, { color: colors.text }]}>
-              Pink
+              {t('settings.pink')}
             </Text>
             <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
-              Pretty in pink
+              {t('settings.pinkDesc')}
             </Text>
             {settings?.colorMode === 'pink' && (
               <View style={styles.colorModeCheck}>
@@ -388,10 +431,10 @@ export default function SettingsScreen() {
               <Text style={styles.colorModeEmoji}>🌈</Text>
             </View>
             <Text style={[styles.colorModeLabel, { color: colors.text }]}>
-              Rainbow
+              {t('settings.rainbow')}
             </Text>
             <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
-              Vibrant & energetic
+              {t('settings.rainbowDesc')}
             </Text>
             {settings?.colorMode === 'rainbow' && (
               <View style={styles.colorModeCheck}>
@@ -417,10 +460,10 @@ export default function SettingsScreen() {
               <Text style={styles.colorModeEmoji}>🤯</Text>
             </View>
             <Text style={[styles.colorModeLabel, { color: colors.text }]}>
-              Psychedelic
+              {t('settings.psychedelic')}
             </Text>
             <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
-              Trippy cycling colors
+              {t('settings.psychedelicDesc')}
             </Text>
             {settings?.colorMode === 'rainbowSteroids' && (
               <View style={styles.colorModeCheck}>
@@ -446,10 +489,10 @@ export default function SettingsScreen() {
               <Text style={styles.colorModeEmoji}>🌙</Text>
             </View>
             <Text style={[styles.colorModeLabel, { color: colors.text }]}>
-              Dark
+              {t('settings.dark')}
             </Text>
             <Text style={[styles.colorModeDesc, { color: colors.textSecondary }]}>
-              Easy on the eyes
+              {t('settings.darkDesc')}
             </Text>
             {settings?.colorMode === 'dark' && (
               <View style={styles.colorModeCheck}>
@@ -465,11 +508,11 @@ export default function SettingsScreen() {
         <View style={styles.sectionHeader}>
           <MaterialIcons name="cloud-download" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Export Data
+            {t('settings.exportData')}
           </Text>
         </View>
         <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          Export all your quotes, playlists, tags, and recordings as a ZIP file
+          {t('settings.exportDesc')}
         </Text>
         
         <View style={styles.exportInfo}>
@@ -478,7 +521,7 @@ export default function SettingsScreen() {
               {appData?.quotes.length || 0}
             </Text>
             <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
-              Quotes
+              {t('common.quotes')}
             </Text>
           </View>
           <View style={styles.exportStat}>
@@ -486,7 +529,7 @@ export default function SettingsScreen() {
               {appData?.playlists.length || 0}
             </Text>
             <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
-              Playlists
+              {t('common.playlists')}
             </Text>
           </View>
           <View style={styles.exportStat}>
@@ -494,13 +537,13 @@ export default function SettingsScreen() {
               {exportSize || '...'}
             </Text>
             <Text style={[styles.exportStatLabel, { color: colors.textSecondary }]}>
-              Est. Size
+              {t('settings.estSize')}
             </Text>
           </View>
         </View>
         
         <Button
-          title={isExporting ? 'Exporting...' : 'Export All Data'}
+          title={isExporting ? t('settings.exporting') : t('settings.exportAllData')}
           onPress={handleExport}
           variant="primary"
           fullWidth
@@ -510,7 +553,7 @@ export default function SettingsScreen() {
         />
         
         <Text style={[styles.exportNote, { color: colors.textTertiary }]}>
-          The exported ZIP contains data.json and a recordings/ folder
+          {t('settings.exportNote')}
         </Text>
       </Card>
       
@@ -519,12 +562,12 @@ export default function SettingsScreen() {
         <View style={styles.sectionHeader}>
           <MaterialIcons name="info-outline" size={20} color={colors.primary} />
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            About
+            {t('settings.about')}
           </Text>
         </View>
         <View style={styles.aboutRow}>
           <Text style={[styles.aboutLabel, { color: colors.textSecondary }]}>
-            Version
+            {t('settings.version')}
           </Text>
           <Text style={[styles.aboutValue, { color: colors.text }]}>
             1.0.0
@@ -532,18 +575,60 @@ export default function SettingsScreen() {
         </View>
         <View style={styles.aboutRow}>
           <Text style={[styles.aboutLabel, { color: colors.textSecondary }]}>
-            Data Version
+            {t('settings.dataVersion')}
           </Text>
           <Text style={[styles.aboutValue, { color: colors.text }]}>
             {appData?.version || 1}
           </Text>
         </View>
         <Text style={[styles.aboutDesc, { color: colors.textTertiary }]}>
-          Train your mind with inspiring quotes. Designed for mental wellness.
+          {t('settings.aboutDesc')}
         </Text>
       </Card>
       
       <View style={styles.bottomSpacer} />
+      
+      {/* Language Selection Modal */}
+      <Modal
+        visible={showLanguageModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowLanguageModal(false)}
+      >
+        <View style={[styles.langModalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.langModalHeader, { borderBottomColor: colors.border }]}>
+            <Text style={[styles.langModalTitle, { color: colors.text }]}>
+              {t('settings.selectLanguage')}
+            </Text>
+            <TouchableOpacity onPress={() => setShowLanguageModal(false)}>
+              <MaterialIcons name="close" size={24} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView style={styles.langList}>
+            {SUPPORTED_LANGUAGES.map(lang => (
+              <TouchableOpacity
+                key={lang.code}
+                style={[
+                  styles.langItem,
+                  { borderBottomColor: colors.border },
+                  settings?.language === lang.code && {
+                    backgroundColor: colors.primaryLight,
+                  },
+                ]}
+                onPress={() => handleLanguageChange(lang.code)}
+              >
+                <Text style={styles.langItemFlag}>{lang.flag}</Text>
+                <Text style={[styles.langItemName, { color: colors.text }]}>
+                  {lang.name}
+                </Text>
+                {settings?.language === lang.code && (
+                  <MaterialIcons name="check" size={20} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -729,6 +814,62 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: Spacing.md,
     right: Spacing.md,
+  },
+  languageSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  languageFlag: {
+    fontSize: 28,
+    marginRight: Spacing.md,
+  },
+  languageSelectorContent: {
+    flex: 1,
+  },
+  languageName: {
+    fontSize: FontSizes.md,
+    fontWeight: FontWeights.medium,
+  },
+  languageCode: {
+    fontSize: FontSizes.xs,
+    marginTop: 2,
+  },
+  langModalContainer: {
+    flex: 1,
+  },
+  langModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.lg,
+    borderBottomWidth: 1,
+  },
+  langModalTitle: {
+    fontSize: FontSizes.lg,
+    fontWeight: FontWeights.semibold,
+  },
+  langList: {
+    flex: 1,
+    padding: Spacing.md,
+  },
+  langItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    borderBottomWidth: 1,
+  },
+  langItemFlag: {
+    fontSize: 24,
+    marginRight: Spacing.md,
+  },
+  langItemName: {
+    flex: 1,
+    fontSize: FontSizes.md,
   },
   bottomSpacer: {
     height: 100,

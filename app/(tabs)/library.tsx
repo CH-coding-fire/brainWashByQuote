@@ -16,6 +16,7 @@ import { useColors } from '@/hooks/useColors';
 import { useDeletePlaylist, useSavePlaylist } from '@/hooks/usePlaylists';
 import { useDeleteQuote, useDeleteQuotesBySource, usePlaylists, useQuotes, useTags } from '@/hooks/useQuotes';
 import { useAppStore } from '@/store/useAppStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Playlist, SourceGroup } from '@/types';
 import { sortSources } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -36,6 +37,7 @@ import {
 
 export default function LibraryScreen() {
   const colors = useColors();
+  const { t } = useTranslation();
   
   const { data: quotes = [], isLoading, isError, refetch } = useQuotes();
   const { data: tags = [] } = useTags();
@@ -216,7 +218,7 @@ export default function LibraryScreen() {
       setShowSaveModal(false);
       setPlaylistName('');
     } catch (error) {
-      Alert.alert('Error', 'Failed to save playlist');
+      Alert.alert(t('common.error'), t('library.failedSavePlaylist'));
     }
   };
   
@@ -227,12 +229,12 @@ export default function LibraryScreen() {
   
   const handleDeletePlaylist = (playlist: Playlist) => {
     Alert.alert(
-      'Delete Playlist',
-      `Are you sure you want to delete "${playlist.name}"?`,
+      t('library.deletePlaylistTitle'),
+      t('library.deletePlaylistMsg', { name: playlist.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => deletePlaylistMutation.mutate(playlist.id),
         },
@@ -242,12 +244,12 @@ export default function LibraryScreen() {
   
   const handleDeleteQuote = (quoteId: string) => {
     Alert.alert(
-      'Delete Quote',
-      'Are you sure you want to delete this quote?',
+      t('library.deleteQuoteTitle'),
+      t('library.deleteQuoteMsg'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => deleteQuoteMutation.mutate(quoteId),
         },
@@ -261,12 +263,12 @@ export default function LibraryScreen() {
   
   const handleDeleteSource = (source: string) => {
     Alert.alert(
-      'Delete All Quotes',
-      `Are you sure you want to delete all quotes from "${source}"?`,
+      t('library.deleteAllTitle'),
+      t('library.deleteAllMsg', { source }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete All',
+          text: t('library.deleteAll'),
           style: 'destructive',
           onPress: () => deleteSourceMutation.mutate(source),
         },
@@ -277,7 +279,7 @@ export default function LibraryScreen() {
   if (isLoading) {
     return (
       <ScreenContainer>
-        <LoadingState message="Loading library..." />
+        <LoadingState message={t('library.loading')} />
       </ScreenContainer>
     );
   }
@@ -302,7 +304,7 @@ export default function LibraryScreen() {
             <MaterialIcons name="search" size={20} color={colors.textSecondary} />
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
-              placeholder="Source, tags or keywords"
+              placeholder={t('library.searchPlaceholder')}
               placeholderTextColor={colors.textTertiary}
               value={searchText}
               onChangeText={(text) => {
@@ -376,7 +378,7 @@ export default function LibraryScreen() {
             {tagSuggestions.length > 0 && (
               <View style={styles.suggestionSection}>
                 <Text style={[styles.suggestionLabel, { color: colors.textSecondary }]}>
-                  Tags
+                  {t('library.tags')}
                 </Text>
                 {tagSuggestions.slice(0, 5).map(tag => (
                   <TouchableOpacity
@@ -395,7 +397,7 @@ export default function LibraryScreen() {
             {sourceSuggestions.length > 0 && (
               <View style={styles.suggestionSection}>
                 <Text style={[styles.suggestionLabel, { color: colors.textSecondary }]}>
-                  Sources (tap to search)
+                  {t('library.sourcesTapToSearch')}
                 </Text>
                 {sourceSuggestions.slice(0, 3).map(source => (
                   <TouchableOpacity
@@ -444,7 +446,7 @@ export default function LibraryScreen() {
             </View>
             <TouchableOpacity onPress={clearFilters}>
               <Text style={[styles.clearText, { color: colors.primary }]}>
-                Clear all
+                {t('library.clearAll')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -464,23 +466,23 @@ export default function LibraryScreen() {
                 ]}
                 numberOfLines={1}
               >
-                {currentPlaylistName || 'No Playlist'}
+                {currentPlaylistName || t('library.noPlaylist')}
               </Text>
             </View>
             <Text style={[styles.selectedCount, { color: colors.textSecondary }]}>
-              {currentPlaylistQuoteIds.length} quotes selected
+              {t('library.nQuotesSelected', { n: currentPlaylistQuoteIds.length })}
             </Text>
           </View>
           <View style={styles.playlistButtons}>
             <Button
-              title="Load"
+              title={t('library.load')}
               onPress={() => setShowLoadModal(true)}
               variant="ghost"
               size="sm"
               disabled={playlists.length === 0}
             />
             <Button
-              title={hasUnsavedChanges ? 'Save List' : 'List Saved'}
+              title={hasUnsavedChanges ? t('library.saveList') : t('library.listSaved')}
               onPress={() => {
                 setPlaylistName(currentPlaylistName || '');
                 setShowSaveModal(true);
@@ -501,15 +503,15 @@ export default function LibraryScreen() {
           {quotes.length === 0 ? (
             <EmptyState
               icon="format-quote"
-              title="No quotes yet"
-              message="Add your first quote to get started"
+              title={t('library.noQuotesYet')}
+              message={t('library.addFirstQuote')}
             />
           ) : sourceGroups.length === 0 ? (
             <EmptyState
               icon="search-off"
-              title="No matches found"
-              message="Try adjusting your search or filters"
-              actionLabel="Clear Filters"
+              title={t('library.noMatchesFound')}
+              message={t('library.adjustSearch')}
+              actionLabel={t('library.clearFilters')}
               onAction={clearFilters}
             />
           ) : (
@@ -548,11 +550,11 @@ export default function LibraryScreen() {
           <View style={styles.modalOverlay}>
             <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Save Playlist
+                {t('library.savePlaylist')}
               </Text>
               <Input
-                label="Playlist Name"
-                placeholder="Enter a name"
+                label={t('library.playlistName')}
+                placeholder={t('library.enterName')}
                 value={playlistName}
                 onChangeText={setPlaylistName}
               />
@@ -579,21 +581,21 @@ export default function LibraryScreen() {
                     },
                   ]}>
                     {isUpdatingExistingPlaylist
-                      ? `Update "${currentPlaylistName}"`
-                      : 'Create new playlist'}
+                      ? t('library.updatePlaylist', { name: currentPlaylistName || '' })
+                      : t('library.createNewPlaylist')}
                   </Text>
                 </View>
               )}
               
               <View style={styles.modalButtons}>
                 <Button
-                  title="Cancel"
+                  title={t('common.cancel')}
                   onPress={() => setShowSaveModal(false)}
                   variant="ghost"
                   style={styles.modalButton}
                 />
                 <Button
-                  title={isUpdatingExistingPlaylist ? 'Update' : 'Save New'}
+                  title={isUpdatingExistingPlaylist ? t('library.update') : t('library.saveNew')}
                   onPress={handleSavePlaylist}
                   variant="primary"
                   style={styles.modalButton}
@@ -615,7 +617,7 @@ export default function LibraryScreen() {
           <View style={[styles.loadModalContainer, { backgroundColor: colors.background }]}>
             <View style={[styles.loadModalHeader, { borderBottomColor: colors.border }]}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Load Playlist
+                {t('library.loadPlaylist')}
               </Text>
               <TouchableOpacity onPress={() => setShowLoadModal(false)}>
                 <MaterialIcons name="close" size={24} color={colors.text} />
@@ -625,8 +627,8 @@ export default function LibraryScreen() {
               {playlists.length === 0 ? (
                 <EmptyState
                   icon="playlist-add"
-                  title="No saved playlists"
-                  message="Save your current selection to create a playlist"
+                  title={t('library.noSavedPlaylists')}
+                  message={t('library.saveSelectionMsg')}
                 />
               ) : (
                 playlists.map(playlist => (
@@ -647,7 +649,7 @@ export default function LibraryScreen() {
                         {playlist.name}
                       </Text>
                       <Text style={[styles.playlistItemCount, { color: colors.textSecondary }]}>
-                        {playlist.quoteIds.length} quotes
+                        {t('library.nQuotes', { n: playlist.quoteIds.length })}
                       </Text>
                     </View>
                     <TouchableOpacity

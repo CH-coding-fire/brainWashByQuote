@@ -14,6 +14,7 @@ import { useRecorder } from '@/hooks/useRecorder';
 import { useAddTag } from '@/hooks/useTags';
 import { playRecording as playAudioFile, speakText, stopSpeaking, stopPlayback } from '@/services/audioService';
 import { saveRecording } from '@/services/storageService';
+import { useTranslation } from '@/hooks/useTranslation';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { detectLanguage, formatDuration } from '@/utils/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -45,6 +46,7 @@ type QuoteFormData = z.infer<typeof quoteSchema>;
 export default function EditQuoteScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   const { quoteId } = useLocalSearchParams<{ quoteId: string }>();
 
   const { data: existingTags = [] } = useTags();
@@ -124,7 +126,7 @@ export default function EditQuoteScreen() {
       }
     } catch (err) {
       console.error('Error picking audio file:', err);
-      Alert.alert('Upload Error', 'Failed to select audio file. Please try again.');
+      Alert.alert(t('addQuote.uploadError'), t('addQuote.uploadErrorMsg'));
     }
   };
 
@@ -161,7 +163,7 @@ export default function EditQuoteScreen() {
 
   const handleTestTTS = async () => {
     if (!content) {
-      Alert.alert('No Content', 'Enter a quote first to test TTS');
+      Alert.alert(t('addQuote.noContent'), t('addQuote.enterQuoteFirst'));
       return;
     }
 
@@ -172,7 +174,7 @@ export default function EditQuoteScreen() {
       });
     } catch (error) {
       setIsTesting(false);
-      Alert.alert('Error', 'Failed to play TTS');
+      Alert.alert(t('common.error'), t('addQuote.ttsError'));
     }
   };
 
@@ -198,7 +200,7 @@ export default function EditQuoteScreen() {
         setSelectedTags([...selectedTags, newTag.id]);
       } catch (error: any) {
         console.error('Add tag error:', error);
-        Alert.alert('Error', `Failed to create tag: ${error?.message || 'Unknown error'}`);
+        Alert.alert(t('common.error'), t('addQuote.tagError', { error: error?.message || 'Unknown error' }));
       }
     }
 
@@ -223,7 +225,7 @@ export default function EditQuoteScreen() {
 
     // Validate recording if that's the selected type and user changed it
     if (audioType === 'recording' && !recorder.recordingUri && !uploadedFileUri && quote?.audioType !== 'recording') {
-      Alert.alert('Audio Required', 'Please record your voice or upload an audio file');
+      Alert.alert(t('addQuote.audioRequired'), t('addQuote.audioRequiredMsg'));
       return;
     }
 
@@ -254,7 +256,7 @@ export default function EditQuoteScreen() {
       router.back();
     } catch (error: any) {
       console.error('Update quote error:', error);
-      Alert.alert('Error', `Failed to update quote: ${error?.message || 'Unknown error'}`);
+      Alert.alert(t('common.error'), t('editQuote.saveError', { error: error?.message || 'Unknown error' }));
     }
   };
 
@@ -271,13 +273,13 @@ export default function EditQuoteScreen() {
             >
               <MaterialIcons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>Edit Quote</Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('editQuote.title')}</Text>
             <View style={{ width: 24 }} />
           </View>
           <View style={styles.notFoundContainer}>
             <MaterialIcons name="error-outline" size={48} color={colors.textSecondary} />
             <Text style={[styles.notFoundText, { color: colors.textSecondary }]}>
-              Quote not found
+              {t('editQuote.notFound')}
             </Text>
           </View>
         </View>
@@ -300,7 +302,7 @@ export default function EditQuoteScreen() {
             <MaterialIcons name="close" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
-            Edit Quote
+            {t('editQuote.title')}
           </Text>
           <View style={{ width: 24 }} />
         </View>
@@ -319,8 +321,8 @@ export default function EditQuoteScreen() {
                   name="source"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <Input
-                      label="Source *"
-                      placeholder="e.g., Albert Einstein"
+                      label={t('addQuote.sourceLabel')}
+                      placeholder={t('addQuote.sourcePlaceholder')}
                       value={value}
                       onChangeText={(text) => {
                         onChange(text);
@@ -367,7 +369,7 @@ export default function EditQuoteScreen() {
             {(showSourceSuggestions || showAllSources) && sourceSuggestions.length > 0 && (
               <View style={[styles.suggestionsDropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Text style={[styles.suggestionsLabel, { color: colors.textSecondary }]}>
-                  {showAllSources ? 'Select a source:' : 'Existing sources:'}
+                  {showAllSources ? t('addQuote.selectSource') : t('addQuote.existingSources')}
                 </Text>
                 <ScrollView style={styles.suggestionsList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
                   {sourceSuggestions.slice(0, showAllSources ? 10 : 5).map(source => (
@@ -395,7 +397,7 @@ export default function EditQuoteScreen() {
           <View style={styles.quoteInputContainer}>
             <View style={styles.quoteInputHeader}>
               <Text style={[styles.quoteInputLabel, { color: colors.text }]}>
-                Quote *
+                {t('addQuote.quoteLabel')} *
               </Text>
               {/* Action buttons: Paste + Time delays */}
               <View style={styles.quoteActionButtons}>
@@ -440,7 +442,7 @@ export default function EditQuoteScreen() {
               name="content"
               render={({ field: { onChange, onBlur, value } }) => (
                 <Input
-                  placeholder="Enter quote..."
+                  placeholder={t('addQuote.quotePlaceholder')}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -455,7 +457,7 @@ export default function EditQuoteScreen() {
           {/* Audio Type Selection */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
-              Audio Type
+              {t('addQuote.audioType')}
             </Text>
             <View style={styles.audioTypeRow}>
               <TouchableOpacity
@@ -480,7 +482,7 @@ export default function EditQuoteScreen() {
                     { color: audioType === 'tts' ? colors.primary : colors.textSecondary },
                   ]}
                 >
-                  Text-to-Speech
+                  {t('addQuote.tts')}
                 </Text>
               </TouchableOpacity>
 
@@ -508,7 +510,7 @@ export default function EditQuoteScreen() {
                     },
                   ]}
                 >
-                  Recording
+                  {t('addQuote.recording')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -523,7 +525,7 @@ export default function EditQuoteScreen() {
               >
                 <View style={styles.languageSelectorContent}>
                   <Text style={[styles.languageLabel, { color: colors.textSecondary }]}>
-                    Language
+                    {t('addQuote.language')}
                   </Text>
                   <Text style={[styles.languageValue, { color: colors.text }]}>
                     {selectedLanguageObj?.flag} {selectedLanguageObj?.name}
@@ -533,11 +535,11 @@ export default function EditQuoteScreen() {
               </TouchableOpacity>
 
               <Text style={[styles.ttsNote, { color: colors.textTertiary }]}>
-                Language auto-detected from quote content
+                {t('addQuote.languageAutoDetect')}
               </Text>
 
               <Button
-                title={isTesting ? 'Stop' : 'Test TTS'}
+                title={isTesting ? t('addQuote.stop') : t('addQuote.testTTS')}
                 onPress={isTesting ? handleStopTTS : handleTestTTS}
                 variant="outline"
                 fullWidth
@@ -561,7 +563,7 @@ export default function EditQuoteScreen() {
                   <View style={[styles.existingRecordingNote, { backgroundColor: colors.primaryLight, borderColor: colors.primary }]}>
                     <MaterialIcons name="audio-file" size={20} color={colors.primary} />
                     <Text style={[styles.existingRecordingText, { color: colors.primary }]}>
-                      This quote has an existing recording. Upload or record a new one to replace it.
+                      {t('editQuote.existingRecording')}
                     </Text>
                   </View>
                 )}
@@ -574,7 +576,7 @@ export default function EditQuoteScreen() {
                   >
                     <MaterialIcons name="file-upload" size={20} color={colors.primary} />
                     <Text style={[styles.uploadButtonText, { color: colors.primary }]}>
-                      Upload Audio File
+                      {t('addQuote.uploadAudio')}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -584,7 +586,7 @@ export default function EditQuoteScreen() {
                   <View style={[styles.uploadedFileCard, { backgroundColor: colors.successLight, borderColor: colors.success }]}>
                     <MaterialIcons name="audio-file" size={20} color={colors.success} />
                     <Text style={[styles.uploadedFileName, { color: colors.success }]} numberOfLines={1}>
-                      {uploadedFileName || 'Audio file'}
+                      {uploadedFileName || t('addQuote.audioFile')}
                     </Text>
                     <View style={styles.uploadedFileActions}>
                       <TouchableOpacity
@@ -611,7 +613,7 @@ export default function EditQuoteScreen() {
                 {!uploadedFileUri && recorder.state === 'idle' && (
                   <View style={styles.orDivider}>
                     <View style={[styles.orLine, { backgroundColor: colors.border }]} />
-                    <Text style={[styles.orText, { color: colors.textSecondary }]}>or record</Text>
+                    <Text style={[styles.orText, { color: colors.textSecondary }]}>{t('addQuote.orRecord')}</Text>
                     <View style={[styles.orLine, { backgroundColor: colors.border }]} />
                   </View>
                 )}
@@ -621,7 +623,7 @@ export default function EditQuoteScreen() {
                   <View style={styles.recorderStatus}>
                     {recorder.state === 'idle' && (
                       <Text style={[styles.recorderText, { color: colors.textSecondary }]}>
-                        Tap the button to start recording
+                        {t('addQuote.tapToRecord')}
                       </Text>
                     )}
                     {recorder.state === 'recording' && (
@@ -634,12 +636,12 @@ export default function EditQuoteScreen() {
                     )}
                     {recorder.state === 'recorded' && (
                       <Text style={[styles.recorderText, { color: colors.success }]}>
-                        Recording saved ({formatDuration(recorder.duration)})
+                        {t('addQuote.recordingSaved', { duration: formatDuration(recorder.duration) })}
                       </Text>
                     )}
                     {recorder.state === 'playing' && (
                       <Text style={[styles.recorderText, { color: colors.primary }]}>
-                        Playing recording...
+                        {t('addQuote.playingRecording')}
                       </Text>
                     )}
                   </View>
@@ -707,7 +709,7 @@ export default function EditQuoteScreen() {
           <View style={styles.tagsSection}>
             <View style={styles.tagsSectionHeader}>
               <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>
-                Tags
+                {t('addQuote.tags')}
               </Text>
               {!showTagInput && (
                 <TouchableOpacity
@@ -715,7 +717,7 @@ export default function EditQuoteScreen() {
                   onPress={() => setShowTagInput(true)}
                 >
                   <MaterialIcons name="add" size={18} color={colors.primary} />
-                  <Text style={[styles.addTagText, { color: colors.primary }]}>New tag</Text>
+                  <Text style={[styles.addTagText, { color: colors.primary }]}>{t('addQuote.newTag')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -723,7 +725,7 @@ export default function EditQuoteScreen() {
             {showTagInput && (
               <View style={[styles.tagInputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <Input
-                  placeholder="Enter tag name..."
+                  placeholder={t('addQuote.tagPlaceholder')}
                   value={newTagText}
                   onChangeText={setNewTagText}
                   onSubmitEditing={handleAddTag}
@@ -767,7 +769,7 @@ export default function EditQuoteScreen() {
 
           {/* Submit Button */}
           <Button
-            title="Save Changes"
+            title={t('editQuote.saveChanges')}
             onPress={handleSubmit(onSubmit)}
             variant="primary"
             fullWidth
@@ -783,7 +785,7 @@ export default function EditQuoteScreen() {
           <View style={[styles.modalOverlay, { backgroundColor: colors.overlay }]}>
             <View style={[styles.languageModal, { backgroundColor: colors.surface }]}>
               <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Select Language
+                {t('addQuote.selectLanguage')}
               </Text>
               <ScrollView style={styles.languageList}>
                 {SUPPORTED_LANGUAGES.map(lang => (
@@ -812,7 +814,7 @@ export default function EditQuoteScreen() {
                 ))}
               </ScrollView>
               <Button
-                title="Cancel"
+                title={t('common.cancel')}
                 onPress={() => setShowLanguageModal(false)}
                 variant="ghost"
               />

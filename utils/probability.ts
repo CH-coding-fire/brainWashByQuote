@@ -129,6 +129,23 @@ export function getProbabilityDescription(balance: number): string {
 }
 
 /**
+ * Gets the translation key for the current probability distribution
+ */
+export function getProbabilityDescriptionKey(balance: number): string {
+  if (balance === 0) {
+    return 'probability.sourceEqual';
+  } else if (balance === 1) {
+    return 'probability.quoteEqual';
+  } else if (balance < 0.3) {
+    return 'probability.favorRare';
+  } else if (balance < 0.7) {
+    return 'probability.balanced';
+  } else {
+    return 'probability.favorProlific';
+  }
+}
+
+/**
  * Simulates the distribution to show expected play percentages per source
  * Useful for UI preview
  */

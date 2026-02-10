@@ -14,30 +14,32 @@ import { useColors } from '@/hooks/useColors';
 import { usePlaybackEngine } from '@/hooks/usePlaybackEngine';
 import { useQuotes, useSettings, useTags } from '@/hooks/useQuotes';
 import { useUpdateSettings } from '@/hooks/useSettings';
+import { useTranslation } from '@/hooks/useTranslation';
 import { playTestSound } from '@/services/audioService';
 import { useAppStore } from '@/store/useAppStore';
 import { Settings } from '@/types';
 import { formatDuration } from '@/utils/helpers';
-import { getProbabilityDescription } from '@/utils/probability';
+import { getProbabilityDescriptionKey } from '@/utils/probability';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Animated,
-  FlatList,
-  Keyboard,
-  Modal,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Animated,
+    FlatList,
+    Keyboard,
+    Modal,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 type FrequencyUnit = Settings['frequencyUnit'];
 
 export default function HomeScreen() {
   const colors = useColors();
+  const { t } = useTranslation();
   
   const { data: quotes = [], isLoading, isError, refetch } = useQuotes();
   const { data: tags = [] } = useTags();
@@ -258,7 +260,7 @@ export default function HomeScreen() {
   if (isLoading) {
     return (
       <ScreenContainer>
-        <LoadingState message="Loading your quotes..." />
+        <LoadingState message={t('home.loading')} />
       </ScreenContainer>
     );
   }
@@ -267,8 +269,8 @@ export default function HomeScreen() {
     return (
       <ScreenContainer>
         <ErrorState
-          title="Failed to load"
-          message="We couldn't load your quotes. Please try again."
+          title={t('home.errorTitle')}
+          message={t('home.errorMessage')}
           onRetry={refetch}
         />
       </ScreenContainer>
@@ -279,7 +281,7 @@ export default function HomeScreen() {
     <ScreenContainer scrollable>
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>
-          Brainwashed By Quote
+          {t('home.title')}
         </Text>
       </View>
       
@@ -290,7 +292,7 @@ export default function HomeScreen() {
           <View style={styles.statusLeft}>
             <View style={styles.timeContainer}>
               <Text style={[styles.timeLabel, { color: colors.textSecondary }]}>
-                Total Time
+                {t('home.totalTime')}
               </Text>
               <View style={styles.timeRow}>
                 <Text style={[styles.timeValue, { color: colors.text }]}>
@@ -302,7 +304,7 @@ export default function HomeScreen() {
                   <View style={[styles.nextQuoteIndicator, { backgroundColor: colors.primaryLight }, Shadows.sm]}>
                     <MaterialIcons name="schedule" size={18} color={colors.primary} />
                     <Text style={[styles.nextQuoteText, { color: colors.primary }]}>
-                      Next in {nextQuoteIn}s
+                      {t('home.nextIn', { n: nextQuoteIn })}
                     </Text>
                   </View>
                 )}
@@ -321,7 +323,7 @@ export default function HomeScreen() {
             ]}
             onPress={handleTogglePlayback}
             activeOpacity={0.8}
-            accessibilityLabel={isRunning ? 'Stop playback' : 'Start playback'}
+            accessibilityLabel={isRunning ? t('home.stopPlayback') : t('home.startPlayback')}
             accessibilityRole="button"
           >
             <MaterialIcons
@@ -334,7 +336,7 @@ export default function HomeScreen() {
         
         {!canStart && !isRunning && (
           <Text style={[styles.noPlaylistText, { color: colors.textSecondary }]}>
-            Select quotes in Library to start
+            {t('home.selectQuotes')}
           </Text>
         )}
         
@@ -386,7 +388,7 @@ export default function HomeScreen() {
         <View style={styles.frequencyHeader}>
           <MaterialIcons name="timer" size={18} color={colors.primary} />
           <Text style={[styles.frequencyTitle, { color: colors.text }]}>
-            Quote Frequency
+            {t('home.quoteFrequency')}
           </Text>
         </View>
         <View style={styles.frequencyRow}>
@@ -425,7 +427,7 @@ export default function HomeScreen() {
                     },
                   ]}
                 >
-                  {unit === 'seconds' ? 'Sec' : unit === 'minutes' ? 'Min' : 'Hr'}
+                  {unit === 'seconds' ? t('home.unitSec') : unit === 'minutes' ? t('home.unitMin') : t('home.unitHr')}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -433,7 +435,7 @@ export default function HomeScreen() {
         </View>
         <View style={styles.frequencyFooter}>
           <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-            A quote plays every {localFrequency || '0'} {settings?.frequencyUnit || 'seconds'}
+            {t('home.frequencyPreview', { n: localFrequency || '0', unit: settings?.frequencyUnit || 'seconds' })}
           </Text>
           {isFrequencyUnsaved ? (
             <TouchableOpacity
@@ -441,12 +443,12 @@ export default function HomeScreen() {
               onPress={handleFrequencyConfirm}
             >
               <MaterialIcons name="check" size={14} color="#FFFFFF" />
-              <Text style={styles.frequencySaveText}>Done</Text>
+              <Text style={styles.frequencySaveText}>{t('home.done')}</Text>
             </TouchableOpacity>
           ) : (
             <View style={[styles.frequencySavedBadge, { backgroundColor: colors.successLight }]}>
               <MaterialIcons name="check-circle" size={12} color={colors.success} />
-              <Text style={[styles.frequencySavedText, { color: colors.success }]}>Saved</Text>
+              <Text style={[styles.frequencySavedText, { color: colors.success }]}>{t('home.saved')}</Text>
             </View>
           )}
         </View>
@@ -457,15 +459,15 @@ export default function HomeScreen() {
         <View style={styles.infoRow}>
           <View style={styles.infoItem}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              In Playlist
+              {t('home.inPlaylist')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>
-              {playlistQuoteCount} quotes
+              {t('home.nQuotes', { n: playlistQuoteCount })}
             </Text>
           </View>
           <View style={styles.infoItem}>
             <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              Total Quotes
+              {t('home.totalQuotes')}
             </Text>
             <Text style={[styles.infoValue, { color: colors.text }]}>
               {quotes.length}
@@ -474,7 +476,7 @@ export default function HomeScreen() {
         </View>
         
         <Button
-          title="View Playlist"
+          title={t('home.viewPlaylist')}
           onPress={() => setShowPlaylistModal(true)}
           variant="outline"
           fullWidth
@@ -490,15 +492,15 @@ export default function HomeScreen() {
           <View style={styles.quickActionHeader}>
             <MaterialIcons name="tune" size={16} color={colors.primary} />
             <Text style={[styles.quickActionTitle, { color: colors.text }]}>
-              Randomness
+              {t('home.randomness')}
             </Text>
           </View>
           <Text style={[styles.quickActionDesc, { color: colors.textSecondary }]} numberOfLines={2}>
-            {settings ? getProbabilityDescription(settings.probabilityBalance).split('.')[0] : '...'}
+            {settings ? t(getProbabilityDescriptionKey(settings.probabilityBalance)).split('.')[0] : '...'}
           </Text>
           <TouchableOpacity onPress={() => router.push('/settings')}>
             <Text style={[styles.quickActionLink, { color: colors.primary }]}>
-              Adjust →
+              {t('home.adjust')}
             </Text>
           </TouchableOpacity>
         </Card>
@@ -508,15 +510,15 @@ export default function HomeScreen() {
           <View style={styles.quickActionHeader}>
             <MaterialIcons name="volume-up" size={16} color={colors.primary} />
             <Text style={[styles.quickActionTitle, { color: colors.text }]}>
-              Audio Test
+              {t('home.audioTest')}
             </Text>
           </View>
           <Text style={[styles.quickActionDesc, { color: colors.textSecondary }]} numberOfLines={2}>
-            Test device sound
+            {t('home.testDeviceSound')}
           </Text>
           <TouchableOpacity onPress={handleTestSound}>
             <Text style={[styles.quickActionLink, { color: colors.primary }]}>
-              Play Test →
+              {t('home.playTest')}
             </Text>
           </TouchableOpacity>
         </Card>
@@ -529,12 +531,12 @@ export default function HomeScreen() {
             <MaterialIcons name="auto-awesome" size={24} color={colors.primary} />
           </View>
           <Text style={[styles.aboutTitle, { color: colors.text }]}>
-            What is Brainwashed By Quote?
+            {t('home.aboutTitle')}
           </Text>
         </View>
         
         <Text style={[styles.aboutText, { color: colors.textSecondary }]}>
-          Transform idle moments into growth opportunities. This app delivers your chosen quotes at random intervals throughout your day—perfect for:
+          {t('home.aboutDesc')}
         </Text>
         
         <View style={styles.aboutFeatures}>
@@ -544,10 +546,10 @@ export default function HomeScreen() {
             </View>
             <View style={styles.aboutFeatureContent}>
               <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
-                Daily Inspiration
+                {t('home.featureInspiration')}
               </Text>
               <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
-                Let wisdom from great thinkers guide your mindset and motivation
+                {t('home.featureInspirationDesc')}
               </Text>
             </View>
           </View>
@@ -558,10 +560,10 @@ export default function HomeScreen() {
             </View>
             <View style={styles.aboutFeatureContent}>
               <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
-                Study & Memorization
+                {t('home.featureStudy')}
               </Text>
               <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
-                Quiz yourself on flashcards, vocabulary, or key concepts through spaced repetition
+                {t('home.featureStudyDesc')}
               </Text>
             </View>
           </View>
@@ -572,10 +574,10 @@ export default function HomeScreen() {
             </View>
             <View style={styles.aboutFeatureContent}>
               <Text style={[styles.aboutFeatureTitle, { color: colors.text }]}>
-                Personal Affirmations
+                {t('home.featureAffirmation')}
               </Text>
               <Text style={[styles.aboutFeatureDesc, { color: colors.textSecondary }]}>
-                Reinforce positive beliefs and build healthier thought patterns
+                {t('home.featureAffirmationDesc')}
               </Text>
             </View>
           </View>
@@ -584,7 +586,7 @@ export default function HomeScreen() {
         <View style={[styles.aboutFooter, { borderTopColor: colors.border }]}>
           <MaterialIcons name="format-quote" size={16} color={colors.textTertiary} />
           <Text style={[styles.aboutFooterText, { color: colors.textTertiary }]}>
-            "What we repeatedly hear, we eventually believe"
+            {t('home.aboutQuote')}
           </Text>
         </View>
       </Card>
@@ -599,7 +601,7 @@ export default function HomeScreen() {
         <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
           <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>
-              Current Playlist
+              {t('home.currentPlaylist')}
             </Text>
             <TouchableOpacity
               onPress={() => setShowPlaylistModal(false)}
@@ -612,9 +614,9 @@ export default function HomeScreen() {
           {playlistQuotes.length === 0 ? (
             <EmptyState
               icon="queue-music"
-              title="No quotes in playlist"
-              message="Go to Library to add quotes to your playlist"
-              actionLabel="Go to Library"
+              title={t('home.noQuotesInPlaylist')}
+              message={t('home.goToLibraryMsg')}
+              actionLabel={t('home.goToLibrary')}
               onAction={() => {
                 setShowPlaylistModal(false);
                 router.push('/library');
