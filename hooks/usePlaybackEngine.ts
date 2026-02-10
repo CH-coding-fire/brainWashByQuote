@@ -9,9 +9,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { useQuotes, useSettings } from './useQuotes';
 import { useFrequencyMs } from './useSettings';
 import { playQuote, stopQuotePlayback, configureAudioMode, startSilentLoop, pauseSilentLoop, resumeSilentLoop, stopSilentLoop } from '@/services/audioService';
-import { savePlaybackState, loadPlaybackState } from '@/services/storageService';
 import { selectRandomQuote } from '@/utils/probability';
-import { Quote } from '@/types';
 
 export function usePlaybackEngine() {
   const { data: allQuotes = [] } = useQuotes();
@@ -21,11 +19,9 @@ export function usePlaybackEngine() {
   const {
     playbackStatus,
     currentPlaylistQuoteIds,
-    cumulativeTimeMs,
     startPlayback,
     stopPlayback,
     setCurrentQuoteId,
-    updateCumulativeTime,
     setIsAudioPlaying,
   } = useAppStore();
   
@@ -47,46 +43,21 @@ export function usePlaybackEngine() {
   const playlistQuotesRef = useRef(playlistQuotes);
   playlistQuotesRef.current = playlistQuotes;
   
-  // Load persisted playback state on mount
+  // Configure audio mode on mount
   useEffect(() => {
-    const loadState = async () => {
-      const state = await loadPlaybackState();
-      if (state) {
-        updateCumulativeTime(state.cumulativeTimeMs);
-      }
-    };
-    loadState();
-    
-    // Configure audio mode
     configureAudioMode();
   }, []);
   
-  // Save playback state periodically and on app state change
+  // Handle app state changes for audio management
   useEffect(() => {
-    const saveState = () => {
-      savePlaybackState({
-        cumulativeTimeMs,
-        lastSavedAt: Date.now(),
-      });
-    };
-    
-    // Save every 30 seconds
-    const saveInterval = setInterval(saveState, 30000);
-    
-    // Save on app state change
     const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
-      if (appStateRef.current === 'active' && nextState !== 'active') {
-        saveState();
-      }
       appStateRef.current = nextState;
     });
     
     return () => {
-      clearInterval(saveInterval);
       subscription.remove();
-      saveState();
     };
-  }, [cumulativeTimeMs]);
+  }, []);
   
   // Play a random quote - use refs to avoid recreating this callback
   const playNextQuote = useCallback(async () => {

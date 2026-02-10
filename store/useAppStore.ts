@@ -106,18 +106,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   startPlayback: () => set({
     playbackStatus: 'running',
     sessionStartTime: Date.now(),
+    cumulativeTimeMs: 0,
   }),
   
   stopPlayback: () => {
-    const state = get();
-    let additionalTime = 0;
-    if (state.sessionStartTime) {
-      additionalTime = Date.now() - state.sessionStartTime;
-    }
     set({
       playbackStatus: 'stopped',
       sessionStartTime: null,
-      cumulativeTimeMs: state.cumulativeTimeMs + additionalTime,
+      cumulativeTimeMs: 0,
     });
   },
   
