@@ -18,6 +18,9 @@ let recording: Audio.Recording | null = null;
 // Sound instance for playback (using expo-audio)
 let player: any | null = null;
 
+// Silent audio player for keeping the audio session alive in the background (uses expo-av)
+let silentSound: Audio.Sound | null = null;
+
 // Flag to track if audio mode is configured
 let isAudioModeConfigured = false;
 
@@ -396,6 +399,70 @@ export async function stopQuotePlayback(): Promise<void> {
   await stopPlayback();
 }
 
+// ============ Silent Background Loop ============
+
+// Bundled silent audio asset for keeping the audio session alive
+const silenceAsset = require('../assets/audio/silence.wav');
+
+/**
+ * Starts a silent audio loop to keep the OS audio session alive.
+ * Uses expo-av's Audio.Sound so it goes through the same audio session
+ * configured with staysActiveInBackground: true.
+ * This prevents iOS/Android from suspending the JS thread when
+ * the app is in the background between quote playbacks.
+ */
+export async function startSilentLoop(): Promise<void> {
+  if (silentSound) return; // already running
+
+  try {
+    await configureAudioMode();
+    const { sound } = await Audio.Sound.createAsync(
+      silenceAsset,
+      { isLooping: true, shouldPlay: true }
+    );
+    silentSound = sound;
+  } catch (error) {
+    console.error('Error starting silent loop:', error);
+  }
+}
+
+/**
+ * Pauses the silent audio loop (e.g. while a quote is playing).
+ */
+export async function pauseSilentLoop(): Promise<void> {
+  try {
+    await silentSound?.pauseAsync();
+  } catch (error) {
+    // Ignore
+  }
+}
+
+/**
+ * Resumes the silent audio loop after a quote finishes.
+ */
+export async function resumeSilentLoop(): Promise<void> {
+  try {
+    await silentSound?.playAsync();
+  } catch (error) {
+    // Ignore
+  }
+}
+
+/**
+ * Stops and releases the silent audio loop entirely.
+ */
+export async function stopSilentLoop(): Promise<void> {
+  try {
+    if (silentSound) {
+      await silentSound.stopAsync();
+      await silentSound.unloadAsync();
+      silentSound = null;
+    }
+  } catch (error) {
+    // Ignore
+  }
+}
+
 // ============ Test Sound ============
 
 /**
@@ -418,4 +485,5 @@ export async function cleanup(): Promise<void> {
   await stopSpeaking();
   await stopPlayback();
   await stopRecording();
+  stopSilentLoop();
 }

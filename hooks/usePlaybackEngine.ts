@@ -8,7 +8,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import { useAppStore } from '@/store/useAppStore';
 import { useQuotes, useSettings } from './useQuotes';
 import { useFrequencyMs } from './useSettings';
-import { playQuote, stopQuotePlayback, configureAudioMode } from '@/services/audioService';
+import { playQuote, stopQuotePlayback, configureAudioMode, startSilentLoop, pauseSilentLoop, resumeSilentLoop, stopSilentLoop } from '@/services/audioService';
 import { savePlaybackState, loadPlaybackState } from '@/services/storageService';
 import { selectRandomQuote } from '@/utils/probability';
 import { Quote } from '@/types';
@@ -102,6 +102,9 @@ export function usePlaybackEngine() {
     setCurrentQuoteId(quote.id);
     setIsAudioPlaying(true); // Audio starts playing
     
+    // Pause the silent background loop while the quote plays
+    await pauseSilentLoop();
+    
     try {
       await playQuote(quote, () => {
         isPlayingRef.current = false;
@@ -116,11 +119,17 @@ export function usePlaybackEngine() {
       setIsAudioPlaying(false);
       setCurrentQuoteId(null);
     }
+    
+    // Resume the silent background loop to keep the audio session alive
+    await resumeSilentLoop();
   }, [setCurrentQuoteId, setIsAudioPlaying]);
   
   // Start/stop playback interval
   useEffect(() => {
     if (playbackStatus === 'running' && playlistQuotes.length > 0) {
+      // Start the silent background loop to keep the audio session alive
+      startSilentLoop();
+      
       // Play immediately on start
       playNextQuote();
       
@@ -136,6 +145,9 @@ export function usePlaybackEngine() {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
       }
+      
+      // Stop the silent background loop
+      stopSilentLoop();
       
       // Stop any current playback
       stopQuotePlayback();
@@ -163,6 +175,7 @@ export function usePlaybackEngine() {
   const stop = useCallback(() => {
     stopPlayback();
     stopQuotePlayback();
+    stopSilentLoop();
     isPlayingRef.current = false;
     setIsAudioPlaying(false);
   }, [stopPlayback, setIsAudioPlaying]);
