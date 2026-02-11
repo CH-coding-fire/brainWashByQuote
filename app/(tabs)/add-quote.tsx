@@ -617,11 +617,29 @@ export default function AddQuoteScreen() {
                     <Input
                       placeholder={lockedQuotes.length > 0 ? t('addQuote.quotePlaceholderMulti') : t('addQuote.quotePlaceholderSingle')}
                       value={value}
-                      onChangeText={onChange}
+                      onChangeText={(text) => {
+                        // If user pressed Enter (newline), treat it as "lock quote"
+                        if (text.endsWith('\n') && value && !value.endsWith('\n')) {
+                          const trimmed = text.replace(/\n+$/, '').trim();
+                          if (trimmed.length > 0) {
+                            // Set content first, then lock
+                            onChange(trimmed);
+                            setTimeout(() => handleLockQuote(), 0);
+                            return;
+                          }
+                        }
+                        onChange(text);
+                      }}
                       onBlur={onBlur}
                       error={errors.content?.message}
                       multiline
                       numberOfLines={lockedQuotes.length > 0 ? 3 : 4}
+                      blurOnSubmit
+                      onSubmitEditing={() => {
+                        if (content?.trim()) {
+                          handleLockQuote();
+                        }
+                      }}
                     />
                   )}
                 />
