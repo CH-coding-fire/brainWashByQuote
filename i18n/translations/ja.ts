@@ -32,6 +32,8 @@ const ja: Record<string, string> = {
   'home.stopPlayback': '再生を停止',
   'home.startPlayback': '再生を開始',
   'home.selectQuotes': 'ライブラリで名言を選択して開始',
+  'home.startPlaylistCTA': 'プレイリストを再生開始！',
+  'home.stopPlaybackCTA': 'タップして再生を停止',
   'home.quoteFrequency': '名言の頻度',
   'home.unitSec': '秒',
   'home.unitMin': '分',

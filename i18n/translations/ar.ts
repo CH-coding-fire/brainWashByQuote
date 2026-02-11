@@ -36,6 +36,8 @@ const ar: Record<string, string> = {
   'home.stopPlayback': 'إيقاف التشغيل',
   'home.startPlayback': 'بدء التشغيل',
   'home.selectQuotes': 'اختر اقتباسات في المكتبة للبدء',
+  'home.startPlaylistCTA': 'ابدأ تشغيل قائمة التشغيل!',
+  'home.stopPlaybackCTA': 'انقر لإيقاف التشغيل',
   'home.quoteFrequency': 'تردد الاقتباسات',
   'home.unitSec': 'ث',
   'home.unitMin': 'د',

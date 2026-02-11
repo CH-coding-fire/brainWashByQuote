@@ -36,6 +36,8 @@ const fr: Record<string, string> = {
   'home.stopPlayback': 'Arrêter la lecture',
   'home.startPlayback': 'Démarrer la lecture',
   'home.selectQuotes': 'Sélectionnez des citations dans la Bibliothèque pour commencer',
+  'home.startPlaylistCTA': 'Lancer la lecture de la playlist !',
+  'home.stopPlaybackCTA': 'Appuyez pour arrêter la lecture',
   'home.quoteFrequency': 'Fréquence des Citations',
   'home.unitSec': 'Sec',
   'home.unitMin': 'Min',

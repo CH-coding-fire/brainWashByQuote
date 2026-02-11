@@ -36,6 +36,8 @@ const hi: Record<string, string> = {
   'home.stopPlayback': 'प्लेबैक रोकें',
   'home.startPlayback': 'प्लेबैक शुरू करें',
   'home.selectQuotes': 'शुरू करने के लिए लाइब्रेरी में उद्धरण चुनें',
+  'home.startPlaylistCTA': 'प्लेलिस्ट चलाना शुरू करें!',
+  'home.stopPlaybackCTA': 'प्लेबैक रोकने के लिए टैप करें',
   'home.quoteFrequency': 'उद्धरण आवृत्ति',
   'home.unitSec': 'से.',
   'home.unitMin': 'मि.',

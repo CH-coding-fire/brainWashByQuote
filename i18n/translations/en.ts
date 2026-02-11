@@ -36,6 +36,8 @@ const en = {
   'home.stopPlayback': 'Stop playback',
   'home.startPlayback': 'Start playback',
   'home.selectQuotes': 'Select quotes in Library to start',
+  'home.startPlaylistCTA': 'Start playing the playlist!',
+  'home.stopPlaybackCTA': 'Tap to stop playback',
   'home.quoteFrequency': 'Quote Frequency',
   'home.unitSec': 'Sec',
   'home.unitMin': 'Min',

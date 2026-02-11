@@ -32,6 +32,8 @@ const ko: Record<string, string> = {
   'home.stopPlayback': '재생 중지',
   'home.startPlayback': '재생 시작',
   'home.selectQuotes': '라이브러리에서 명언을 선택하여 시작하세요',
+  'home.startPlaylistCTA': '재생 목록 재생 시작!',
+  'home.stopPlaybackCTA': '탭하여 재생 중지',
   'home.quoteFrequency': '명언 빈도',
   'home.unitSec': '초',
   'home.unitMin': '분',

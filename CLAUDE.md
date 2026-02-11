@@ -70,7 +70,7 @@ The following features were added after initial implementation:
 - Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen.
 
 **Home screen layout (compact design):**
-- Status card: Compact row with total time on left, play/stop button (64px) on right
+- Status card: Prominent centered play/stop button (100px) with descriptive CTA label ("Start playing the playlist!" / "Tap to stop playback" / "Select quotes in Library to start"). Total time and "Next in Xs" countdown only appear when playing (centered above the button). Playlist count ("In Playlist: N quotes") and "View Playlist" link shown below the CTA. No separate playlist info card — total quotes count moved to library page only.
 - **Next quote countdown**: Shows "Next in Xs" indicator horizontally next to the time display (helps users know when next quote will play while saving vertical space)
 - **Note**: Removed redundant "Running/Stopped" status badge as the next quote countdown, stop button, and visible quote already indicate playback state (Feb 10, 2026)
 - Current quote shown below with full text (no line limit) when playing
@@ -79,7 +79,7 @@ The following features were added after initial implementation:
   - Quote auto-hides after configurable duration (default 30s, adjustable in settings)
 - Quote Frequency setting moved from Settings to Home (important for user visibility)
   - **Save confirmation**: When user edits the number, a teal "Done" button appears to confirm and dismiss keyboard. Once saved, a green "Saved" badge with checkmark shows. This prevents confusion about whether the value was applied.
-- **Playlist info card**: Shows "In Playlist" (selected count), "Total Quotes" (library count), and a "View Playlist" button
+- **Playlist info**: "In Playlist" count and "View Playlist" link integrated into the status card below the play button (no separate card)
 - **Playlist viewer modal**: Full-screen overlay listing all quotes in current playlist; highlights the currently playing quote with index, content (2-line preview), and source; empty state offers "Go to Library" action
 - **Quick actions row**: Two side-by-side cards — Randomness ("Adjust →" link) and Audio Test ("Play Test →" button) for quick access
 - **About section**: Description of app purpose with three feature highlights (Daily Inspiration, Study & Memorization, Personal Affirmations) 

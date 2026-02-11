@@ -36,6 +36,8 @@ const zhTW: Record<string, string> = {
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '開始播放',
   'home.selectQuotes': '在資料庫中選擇語錄以開始',
+  'home.startPlaylistCTA': '開始播放播放清單！',
+  'home.stopPlaybackCTA': '點擊停止播放',
   'home.quoteFrequency': '語錄頻率',
   'home.unitSec': '秒',
   'home.unitMin': '分',

@@ -36,6 +36,8 @@ const zhCN: Record<string, string> = {
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '开始播放',
   'home.selectQuotes': '在资料库中选择语录以开始',
+  'home.startPlaylistCTA': '开始播放播放列表！',
+  'home.stopPlaybackCTA': '点击停止播放',
   'home.quoteFrequency': '语录频率',
   'home.unitSec': '秒',
   'home.unitMin': '分',

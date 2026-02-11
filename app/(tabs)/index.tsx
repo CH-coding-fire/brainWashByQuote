@@ -287,12 +287,13 @@ export default function HomeScreen() {
         </Text>
       </View>
       
-      {/* Compact Status Card */}
+      {/* Status Card */}
       <Card style={styles.statusCard}>
-        <View style={styles.statusRow}>
-          {/* Time + Next Quote Countdown */}
-          <View style={styles.statusLeft}>
-            <View style={styles.timeContainer}>
+        {/* Prominent Play/Stop Button - Centered */}
+        <View style={styles.playButtonContainer}>
+          {/* Total time + next quote countdown - only visible when playing */}
+          {isRunning && (
+            <View style={styles.runningInfoRow}>
               <Text style={[styles.timeLabel, { color: colors.textSecondary }]}>
                 {t('home.totalTime')}
               </Text>
@@ -300,9 +301,7 @@ export default function HomeScreen() {
                 <Text style={[styles.timeValue, { color: colors.text }]}>
                   {formatDuration(displayTime)}
                 </Text>
-                
-                {/* Next quote countdown - positioned next to time */}
-                {isRunning && nextQuoteIn !== null && (
+                {nextQuoteIn !== null && (
                   <View style={[styles.nextQuoteIndicator, { backgroundColor: colors.primaryLight }, Shadows.sm]}>
                     <MaterialIcons name="schedule" size={18} color={colors.primary} />
                     <Text style={[styles.nextQuoteText, { color: colors.primary }]}>
@@ -312,16 +311,15 @@ export default function HomeScreen() {
                 )}
               </View>
             </View>
-          </View>
+          )}
           
-          {/* Play/Stop Button */}
           <TouchableOpacity
             style={[
               styles.playButton,
               {
                 backgroundColor: isRunning ? colors.error : colors.primary,
               },
-              Shadows.md,
+              Shadows.lg,
             ]}
             onPress={handleTogglePlayback}
             activeOpacity={0.8}
@@ -330,17 +328,40 @@ export default function HomeScreen() {
           >
             <MaterialIcons
               name={isRunning ? 'stop' : 'play-arrow'}
-              size={32}
+              size={36}
               color="#FFFFFF"
             />
+            <Text style={styles.playButtonText}>
+              {isRunning ? t('home.stopPlayback') : t('home.startPlayback')}
+            </Text>
           </TouchableOpacity>
+          
+          {/* CTA hint below button */}
+          {!canStart && !isRunning && (
+            <Text style={[styles.playButtonLabel, { color: colors.textSecondary }]}>
+              {t('home.selectQuotes')}
+            </Text>
+          )}
+          {canStart && !isRunning && (
+            <Text style={[styles.playButtonLabel, { color: colors.primary }]}>
+              {t('home.startPlaylistCTA')}
+            </Text>
+          )}
+          
+          {/* Playlist count + view playlist button */}
+          <View style={styles.playlistInfoInline}>
+            <Text style={[styles.playlistCountText, { color: colors.textSecondary }]}>
+              {t('home.inPlaylist')}: {t('home.nQuotes', { n: playlistQuoteCount })}
+            </Text>
+            {playlistQuoteCount > 0 && (
+              <TouchableOpacity onPress={() => setShowPlaylistModal(true)} activeOpacity={0.7}>
+                <Text style={[styles.viewPlaylistLink, { color: colors.primary }]}>
+                  {t('home.viewPlaylist')}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-        
-        {!canStart && !isRunning && (
-          <Text style={[styles.noPlaylistText, { color: colors.textSecondary }]}>
-            {t('home.selectQuotes')}
-          </Text>
-        )}
         
         {/* Current Quote - Show full quote with countdown */}
         {visibleQuote && (
@@ -456,36 +477,7 @@ export default function HomeScreen() {
         </View>
       </Card>
       
-      {/* Playlist Info */}
-      <Card style={styles.infoCard}>
-        <View style={styles.infoRow}>
-          <View style={styles.infoItem}>
-            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              {t('home.inPlaylist')}
-            </Text>
-            <Text style={[styles.infoValue, { color: colors.text }]}>
-              {t('home.nQuotes', { n: playlistQuoteCount })}
-            </Text>
-          </View>
-          <View style={styles.infoItem}>
-            <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
-              {t('home.totalQuotes')}
-            </Text>
-            <Text style={[styles.infoValue, { color: colors.text }]}>
-              {quotes.length}
-            </Text>
-          </View>
-        </View>
-        
-        <Button
-          title={t('home.viewPlaylist')}
-          onPress={() => setShowPlaylistModal(true)}
-          variant="outline"
-          fullWidth
-          disabled={playlistQuoteCount === 0}
-          style={styles.viewPlaylistButton}
-        />
-      </Card>
+      
       
       {/* Quick Actions Row */}
       <View style={styles.quickActionsRow}>
@@ -676,23 +668,18 @@ const styles = StyleSheet.create({
     fontWeight: FontWeights.bold,
   },
   statusCard: {
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.lg,
     marginBottom: Spacing.md,
   },
-  statusRow: {
-    flexDirection: 'row',
+  runningInfoRow: {
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statusLeft: {
-    flex: 1,
-  },
-  timeContainer: {
+    marginBottom: Spacing.md,
   },
   timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
+    marginTop: Spacing.xs,
   },
   timeLabel: {
     fontSize: FontSizes.xs,
@@ -755,17 +742,42 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 2,
   },
+  playButtonContainer: {
+    alignItems: 'center',
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+  },
   playButton: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: Spacing.lg,
+    paddingHorizontal: Spacing.xxl,
+    borderRadius: BorderRadius.xl,
+    gap: Spacing.sm,
   },
-  noPlaylistText: {
-    fontSize: FontSizes.xs,
-    marginTop: Spacing.sm,
+  playButtonText: {
+    color: '#FFFFFF',
+    fontSize: FontSizes.xl,
+    fontWeight: FontWeights.bold,
+  },
+  playButtonLabel: {
+    fontSize: FontSizes.sm,
+    marginTop: Spacing.md,
     textAlign: 'center',
+  },
+  playlistInfoInline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: Spacing.lg,
+    gap: Spacing.sm,
+  },
+  playlistCountText: {
+    fontSize: FontSizes.xs,
+  },
+  viewPlaylistLink: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
   },
   frequencyCard: {
     marginBottom: Spacing.md,
@@ -879,27 +891,6 @@ const styles = StyleSheet.create({
   quickActionLink: {
     fontSize: FontSizes.xs,
     fontWeight: FontWeights.medium,
-  },
-  infoCard: {
-    marginBottom: Spacing.md,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    marginBottom: Spacing.sm,
-  },
-  infoItem: {
-    flex: 1,
-  },
-  infoLabel: {
-    fontSize: FontSizes.xs,
-    marginBottom: 2,
-  },
-  infoValue: {
-    fontSize: FontSizes.lg,
-    fontWeight: FontWeights.semibold,
-  },
-  viewPlaylistButton: {
-    marginTop: Spacing.xs,
   },
   modalContainer: {
     flex: 1,

@@ -36,6 +36,8 @@ const yueHK: Record<string, string> = {
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '開始播放',
   'home.selectQuotes': '喺資料庫揀選語錄嚟開始',
+  'home.startPlaylistCTA': '開始播放語錄清單！',
+  'home.stopPlaybackCTA': '撳呢度停止播放',
   'home.quoteFrequency': '語錄頻率',
   'home.unitSec': '秒',
   'home.unitMin': '分',

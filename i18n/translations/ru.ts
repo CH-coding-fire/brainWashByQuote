@@ -36,6 +36,8 @@ const ru: Record<string, string> = {
   'home.stopPlayback': 'Остановить воспроизведение',
   'home.startPlayback': 'Начать воспроизведение',
   'home.selectQuotes': 'Выберите цитаты в Библиотеке, чтобы начать',
+  'home.startPlaylistCTA': 'Начать воспроизведение плейлиста!',
+  'home.stopPlaybackCTA': 'Нажмите, чтобы остановить воспроизведение',
   'home.quoteFrequency': 'Частота Цитат',
   'home.unitSec': 'Сек',
   'home.unitMin': 'Мин',

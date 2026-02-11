@@ -36,6 +36,8 @@ const th: Record<string, string> = {
   'home.stopPlayback': 'หยุดเล่น',
   'home.startPlayback': 'เริ่มเล่น',
   'home.selectQuotes': 'เลือกคำคมในห้องสมุดเพื่อเริ่มต้น',
+  'home.startPlaylistCTA': 'เริ่มเล่นเพลย์ลิสต์!',
+  'home.stopPlaybackCTA': 'แตะเพื่อหยุดการเล่น',
   'home.quoteFrequency': 'ความถี่คำคม',
   'home.unitSec': 'วิ',
   'home.unitMin': 'นาที',

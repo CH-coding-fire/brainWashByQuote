@@ -36,6 +36,8 @@ const it: Record<string, string> = {
   'home.stopPlayback': 'Ferma riproduzione',
   'home.startPlayback': 'Avvia riproduzione',
   'home.selectQuotes': 'Seleziona citazioni nella Libreria per iniziare',
+  'home.startPlaylistCTA': 'Inizia a riprodurre la playlist!',
+  'home.stopPlaybackCTA': 'Tocca per fermare la riproduzione',
   'home.quoteFrequency': 'Frequenza Citazioni',
   'home.unitSec': 'Sec',
   'home.unitMin': 'Min',

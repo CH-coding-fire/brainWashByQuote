@@ -36,6 +36,8 @@ const vi: Record<string, string> = {
   'home.stopPlayback': 'Dừng phát',
   'home.startPlayback': 'Bắt đầu phát',
   'home.selectQuotes': 'Chọn trích dẫn trong Thư viện để bắt đầu',
+  'home.startPlaylistCTA': 'Bắt đầu phát danh sách!',
+  'home.stopPlaybackCTA': 'Nhấn để dừng phát',
   'home.quoteFrequency': 'Tần Suất Trích Dẫn',
   'home.unitSec': 'Giây',
   'home.unitMin': 'Phút',
