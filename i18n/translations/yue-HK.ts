@@ -65,6 +65,7 @@ const yueHK: Record<string, string> = {
   'home.noQuotesInPlaylist': '播放清單入面冇語錄',
   'home.goToLibraryMsg': '去資料庫將語錄加入播放清單',
   'home.goToLibrary': '去資料庫',
+  'home.tapLibraryHint': '撳資料庫先揀語錄！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',

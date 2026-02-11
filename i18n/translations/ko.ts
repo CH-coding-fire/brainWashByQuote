@@ -61,6 +61,7 @@ const ko: Record<string, string> = {
   'home.noQuotesInPlaylist': '재생 목록에 명언이 없습니다',
   'home.goToLibraryMsg': '라이브러리에서 재생 목록에 명언을 추가하세요',
   'home.goToLibrary': '라이브러리로 이동',
+  'home.tapLibraryHint': '라이브러리를 눌러 명언을 먼저 선택하세요!',
 
   'source.nMatched': '{{match}}/{{total}} 일치',
   'source.nQuotes': '{{n}}개의 명언',

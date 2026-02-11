@@ -65,6 +65,7 @@ const zhCN: Record<string, string> = {
   'home.noQuotesInPlaylist': '播放列表中没有语录',
   'home.goToLibraryMsg': '前往资料库将语录添加到播放列表',
   'home.goToLibrary': '前往资料库',
+  'home.tapLibraryHint': '请先点击资料库选择语录！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 匹配',

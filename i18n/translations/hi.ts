@@ -65,6 +65,7 @@ const hi: Record<string, string> = {
   'home.noQuotesInPlaylist': 'प्लेलिस्ट में कोई उद्धरण नहीं',
   'home.goToLibraryMsg': 'अपनी प्लेलिस्ट में उद्धरण जोड़ने के लिए लाइब्रेरी जाएं',
   'home.goToLibrary': 'लाइब्रेरी जाएं',
+  'home.tapLibraryHint': 'पहले उद्धरण चुनने के लिए लाइब्रेरी पर टैप करें!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} मिले',

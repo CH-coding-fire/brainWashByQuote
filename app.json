@@ -18,6 +18,8 @@
       }
     },
     "android": {
+      "package": "com.brainwash.byquote",
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#4A9B9B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -29,7 +31,8 @@
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
@@ -60,6 +63,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "0bb2658a-e266-4174-9830-c044cf689502"
+      }
     }
   }
 }

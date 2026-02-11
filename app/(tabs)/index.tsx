@@ -249,9 +249,11 @@ export default function HomeScreen() {
     }
   };
   
+  const setShowLibraryTooltip = useAppStore((state) => state.setShowLibraryTooltip);
+  
   const handleTogglePlayback = () => {
     if (!canStart && !isRunning) {
-      router.push('/library');
+      setShowLibraryTooltip(true);
       return;
     }
     toggle();

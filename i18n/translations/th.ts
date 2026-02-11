@@ -65,6 +65,7 @@ const th: Record<string, string> = {
   'home.noQuotesInPlaylist': 'ไม่มีคำคมในเพลย์ลิสต์',
   'home.goToLibraryMsg': 'ไปที่ห้องสมุดเพื่อเพิ่มคำคมลงเพลย์ลิสต์',
   'home.goToLibrary': 'ไปห้องสมุด',
+  'home.tapLibraryHint': 'แตะห้องสมุดเพื่อเลือกคำคมก่อน!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} ตรงกัน',

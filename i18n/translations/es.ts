@@ -61,6 +61,7 @@ const es: Record<string, string> = {
   'home.noQuotesInPlaylist': 'No hay citas en la lista',
   'home.goToLibraryMsg': 'Ve a la Biblioteca para añadir citas a tu lista',
   'home.goToLibrary': 'Ir a Biblioteca',
+  'home.tapLibraryHint': 'Toca Biblioteca para seleccionar citas primero!',
 
   'source.nMatched': '{{match}}/{{total}} coincidencias',
   'source.nQuotes': '{{n}} citas',

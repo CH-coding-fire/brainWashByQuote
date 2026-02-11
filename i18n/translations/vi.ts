@@ -65,6 +65,7 @@ const vi: Record<string, string> = {
   'home.noQuotesInPlaylist': 'Không có trích dẫn trong danh sách',
   'home.goToLibraryMsg': 'Đến Thư viện để thêm trích dẫn vào danh sách phát',
   'home.goToLibrary': 'Đến Thư Viện',
+  'home.tapLibraryHint': 'Nhấn Thư viện để chọn trích dẫn trước!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} khớp',

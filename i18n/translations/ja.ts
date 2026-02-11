@@ -61,6 +61,7 @@ const ja: Record<string, string> = {
   'home.noQuotesInPlaylist': 'プレイリストに名言がありません',
   'home.goToLibraryMsg': 'ライブラリでプレイリストに名言を追加',
   'home.goToLibrary': 'ライブラリへ',
+  'home.tapLibraryHint': 'ライブラリをタップして名言を選んでください！',
 
   'source.nMatched': '{{match}}/{{total}} 一致',
   'source.nQuotes': '{{n}} 件の名言',

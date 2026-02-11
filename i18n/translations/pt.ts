@@ -65,6 +65,7 @@ const pt: Record<string, string> = {
   'home.noQuotesInPlaylist': 'Nenhuma citação na playlist',
   'home.goToLibraryMsg': 'Vá para a Biblioteca para adicionar citações à sua playlist',
   'home.goToLibrary': 'Ir para Biblioteca',
+  'home.tapLibraryHint': 'Toque em Biblioteca para selecionar citações!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} correspondências',

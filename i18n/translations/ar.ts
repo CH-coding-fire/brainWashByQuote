@@ -65,6 +65,7 @@ const ar: Record<string, string> = {
   'home.noQuotesInPlaylist': 'لا توجد اقتباسات في قائمة التشغيل',
   'home.goToLibraryMsg': 'اذهب إلى المكتبة لإضافة اقتباسات إلى قائمة التشغيل',
   'home.goToLibrary': 'الذهاب إلى المكتبة',
+  'home.tapLibraryHint': 'اضغط على المكتبة لاختيار اقتباسات أولاً!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} مطابقة',

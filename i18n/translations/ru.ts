@@ -65,6 +65,7 @@ const ru: Record<string, string> = {
   'home.noQuotesInPlaylist': 'Нет цитат в плейлисте',
   'home.goToLibraryMsg': 'Перейдите в Библиотеку, чтобы добавить цитаты в плейлист',
   'home.goToLibrary': 'В Библиотеку',
+  'home.tapLibraryHint': 'Нажмите Библиотека, чтобы выбрать цитаты!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} совпадений',

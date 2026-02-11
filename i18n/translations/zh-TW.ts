@@ -65,6 +65,7 @@ const zhTW: Record<string, string> = {
   'home.noQuotesInPlaylist': '播放清單中沒有語錄',
   'home.goToLibraryMsg': '前往資料庫將語錄加入播放清單',
   'home.goToLibrary': '前往資料庫',
+  'home.tapLibraryHint': '請先點選資料庫來選擇語錄！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',

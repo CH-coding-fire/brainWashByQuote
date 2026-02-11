@@ -28,6 +28,7 @@ interface AppState {
   // UI state
   isEditMode: boolean;
   showPlaylistModal: boolean;
+  showLibraryTooltip: boolean;
   colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark';
   
   // Actions
@@ -70,6 +71,7 @@ interface AppState {
   setEditMode: (enabled: boolean) => void;
   toggleEditMode: () => void;
   setShowPlaylistModal: (show: boolean) => void;
+  setShowLibraryTooltip: (show: boolean) => void;
   setColorMode: (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark') => void;
   
   // Reset
@@ -97,6 +99,7 @@ const initialState = {
   
   isEditMode: false,
   showPlaylistModal: false,
+  showLibraryTooltip: false,
   colorMode: 'mentalHealth' as const,
 };
 
@@ -287,6 +290,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setEditMode: (enabled) => set({ isEditMode: enabled }),
   toggleEditMode: () => set((state) => ({ isEditMode: !state.isEditMode })),
   setShowPlaylistModal: (show) => set({ showPlaylistModal: show }),
+  setShowLibraryTooltip: (show) => set({ showLibraryTooltip: show }),
   setColorMode: (mode) => set({ colorMode: mode }),
   
   // Reset

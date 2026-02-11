@@ -65,6 +65,7 @@ const en = {
   'home.noQuotesInPlaylist': 'No quotes in playlist',
   'home.goToLibraryMsg': 'Go to Library to add quotes to your playlist',
   'home.goToLibrary': 'Go to Library',
+  'home.tapLibraryHint': 'Tap Library to select quotes first!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} matched',
