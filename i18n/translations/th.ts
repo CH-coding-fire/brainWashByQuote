@@ -3,8 +3,8 @@
  */
 const th: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'หน้าหลัก',
-  'tabs.library': 'ห้องสมุด',
+  'tabs.play': 'เล่น',
+  'tabs.playlist': 'เพลย์ลิสต์',
   'tabs.settings': 'ตั้งค่า',
   'tabs.addQuote': 'เพิ่มคำคมใหม่',
 
@@ -26,7 +26,7 @@ const th: Record<string, string> = {
   'probability.balanced': 'สมดุลระหว่างแหล่งและคำคม',
   'probability.favorProlific': 'เอนเอียงเล็กน้อยไปที่แหล่งที่มีคำคมมาก',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'ล้างสมองด้วยคำคม',
   'home.loading': 'กำลังโหลดคำคมของคุณ...',
   'home.errorTitle': 'โหลดไม่สำเร็จ',
@@ -35,7 +35,7 @@ const th: Record<string, string> = {
   'home.nextIn': 'ถัดไปใน {{n}}วิ',
   'home.stopPlayback': 'หยุดเล่น',
   'home.startPlayback': 'เริ่มเล่น',
-  'home.selectQuotes': 'เลือกคำคมในห้องสมุดเพื่อเริ่มต้น',
+  'home.selectQuotes': 'เลือกคำคมในเพลย์ลิสต์เพื่อเริ่มต้น',
   'home.startPlaylistCTA': 'เริ่มเล่นเพลย์ลิสต์!',
   'home.stopPlaybackCTA': 'แตะเพื่อหยุดการเล่น',
   'home.quoteFrequency': 'ความถี่คำคม',
@@ -65,9 +65,9 @@ const th: Record<string, string> = {
   'home.aboutQuote': '"สิ่งที่เราได้ยินซ้ำๆ ในที่สุดเราจะเชื่อ"',
   'home.currentPlaylist': 'เพลย์ลิสต์ปัจจุบัน',
   'home.noQuotesInPlaylist': 'ไม่มีคำคมในเพลย์ลิสต์',
-  'home.goToLibraryMsg': 'ไปที่ห้องสมุดเพื่อเพิ่มคำคมลงเพลย์ลิสต์',
-  'home.goToLibrary': 'ไปห้องสมุด',
-  'home.tapLibraryHint': 'แตะห้องสมุดเพื่อเลือกคำคมก่อน!',
+  'home.goToPlaylistMsg': 'ไปที่เพลย์ลิสต์เพื่อเพิ่มคำคม',
+  'home.goToPlaylist': 'ไปเพลย์ลิสต์',
+  'home.tapPlaylistHint': 'แตะเพลย์ลิสต์เพื่อเลือกคำคมก่อน!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} ตรงกัน',
@@ -77,8 +77,8 @@ const th: Record<string, string> = {
   'source.clear': 'ล้าง',
   'source.deleteSource': 'ลบแหล่ง',
 
-  // Library Screen
-  'library.loading': 'กำลังโหลดห้องสมุด...',
+  // Playlist Screen
+  'library.loading': 'กำลังโหลดเพลย์ลิสต์...',
   'library.searchPlaceholder': 'แหล่ง แท็ก หรือคีย์เวิร์ด',
   'library.tags': 'แท็ก',
   'library.sourcesTapToSearch': 'แหล่ง (แตะเพื่อค้นหา)',
@@ -119,14 +119,14 @@ const th: Record<string, string> = {
   'settings.language': 'ภาษา',
   'settings.languageDesc': 'ภาษาที่แสดงในแอป',
   'settings.quoteDisplayDuration': 'ระยะเวลาแสดงคำคม',
-  'settings.quoteDisplayDurationDesc': 'คำคมปัจจุบันควรแสดงบนหน้าหลักนานเท่าไร?',
+  'settings.quoteDisplayDurationDesc': 'คำคมปัจจุบันควรแสดงบนหน้าเล่นนานเท่าไร?',
   'settings.seconds': 'วินาที',
   'settings.displayDurationPreview': 'คำคมจะแสดง {{n}} วินาทีหลังเล่น',
   'settings.audioOptions': 'ตัวเลือกเสียง',
   'settings.readSourceAloud': 'อ่านแหล่งออกเสียง',
   'settings.readSourceAloudDesc': 'หลังเล่นคำคม อ่านชื่อแหล่งด้วย',
   'settings.debugMode': 'โหมดดีบัก',
-  'settings.debugModeDesc': 'แสดงตัวชี้วัดทางเทคนิคเช่นตัวนับถอยหลังบนหน้าหลัก',
+  'settings.debugModeDesc': 'แสดงตัวชี้วัดทางเทคนิคเช่นตัวนับถอยหลังบนหน้าเล่น',
   'settings.randomnessDistribution': 'การกระจายแบบสุ่ม',
   'settings.adjustRandomness': 'ปรับวิธีเลือกคำคมแบบสุ่ม',
   'settings.sourceWeighted': 'ถ่วงน้ำหนักตามแหล่ง',
@@ -220,7 +220,7 @@ const th: Record<string, string> = {
   'addQuote.noQuotes': 'ไม่มีคำคม',
   'addQuote.enterAtLeastOne': 'กรุณากรอกอย่างน้อยหนึ่งคำคม',
   'addQuote.addedToPlaylist': 'เพิ่มลงเพลย์ลิสต์แล้ว',
-  'addQuote.savedToPlaylistMsg': '{{count}} บันทึกและเพิ่มลงเพลย์ลิสต์แล้ว!\n\nเตือนความจำ: ไปที่ห้องสมุดเพื่อบันทึกการเปลี่ยนแปลงเพลย์ลิสต์',
+  'addQuote.savedToPlaylistMsg': '{{count}} บันทึกและเพิ่มลงเพลย์ลิสต์แล้ว!\n\nเตือนความจำ: ไปที่เพลย์ลิสต์เพื่อบันทึกการเปลี่ยนแปลง',
   'addQuote.saveError': 'บันทึกคำคมไม่สำเร็จ: {{error}}',
   'addQuote.tagError': 'สร้างแท็กไม่สำเร็จ: {{error}}',
   'addQuote.clipboardEmpty': 'คลิปบอร์ดว่างเปล่า',

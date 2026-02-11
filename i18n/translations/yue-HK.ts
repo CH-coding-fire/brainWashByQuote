@@ -3,8 +3,8 @@
  */
 const yueHK: Record<string, string> = {
   // Tab labels
-  'tabs.home': '主頁',
-  'tabs.library': '資料庫',
+  'tabs.play': '播放',
+  'tabs.playlist': '播放清單',
   'tabs.settings': '設定',
   'tabs.addQuote': '新增語錄',
 
@@ -26,7 +26,7 @@ const yueHK: Record<string, string> = {
   'probability.balanced': '來源同語錄之間取得平衡。',
   'probability.favorProlific': '略為偏向語錄多嘅來源。',
 
-  // Home Screen
+  // Play Screen
   'home.title': '語錄洗腦',
   'home.loading': '載入緊你嘅語錄...',
   'home.errorTitle': '載入失敗',
@@ -35,7 +35,7 @@ const yueHK: Record<string, string> = {
   'home.nextIn': '下一條 {{n}}秒',
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '開始播放',
-  'home.selectQuotes': '喺資料庫揀選語錄嚟開始',
+  'home.selectQuotes': '喺播放清單揀選語錄嚟開始',
   'home.startPlaylistCTA': '開始播放語錄清單！',
   'home.stopPlaybackCTA': '撳呢度停止播放',
   'home.quoteFrequency': '語錄頻率',
@@ -65,9 +65,9 @@ const yueHK: Record<string, string> = {
   'home.aboutQuote': '「我哋反覆聽到嘅，最終會成為我哋相信嘅」',
   'home.currentPlaylist': '目前播放清單',
   'home.noQuotesInPlaylist': '播放清單入面冇語錄',
-  'home.goToLibraryMsg': '去資料庫將語錄加入播放清單',
-  'home.goToLibrary': '去資料庫',
-  'home.tapLibraryHint': '撳資料庫先揀語錄！',
+  'home.goToPlaylistMsg': '去播放清單將語錄加入',
+  'home.goToPlaylist': '去播放清單',
+  'home.tapPlaylistHint': '撳播放清單先揀語錄！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',
@@ -77,8 +77,8 @@ const yueHK: Record<string, string> = {
   'source.clear': '清除',
   'source.deleteSource': '刪除來源',
 
-  // Library Screen
-  'library.loading': '載入緊資料庫...',
+  // Playlist Screen
+  'library.loading': '載入緊播放清單...',
   'library.searchPlaceholder': '來源、標籤或關鍵字',
   'library.tags': '標籤',
   'library.sourcesTapToSearch': '來源（撳嚟搜尋）',
@@ -119,14 +119,14 @@ const yueHK: Record<string, string> = {
   'settings.language': '語言',
   'settings.languageDesc': '應用程式顯示語言',
   'settings.quoteDisplayDuration': '語錄顯示時長',
-  'settings.quoteDisplayDurationDesc': '目前語錄喺主頁顯示幾耐？',
+  'settings.quoteDisplayDurationDesc': '目前語錄喺播放頁面顯示幾耐？',
   'settings.seconds': '秒',
   'settings.displayDurationPreview': '語錄播放後會顯示 {{n}} 秒',
   'settings.audioOptions': '音訊選項',
   'settings.readSourceAloud': '朗讀來源',
   'settings.readSourceAloudDesc': '播放語錄之後，同時朗讀來源名稱',
   'settings.debugMode': '偵錯模式',
-  'settings.debugModeDesc': '喺主頁顯示倒數計時等技術指標',
+  'settings.debugModeDesc': '喺播放頁面顯示倒數計時等技術指標',
   'settings.randomnessDistribution': '隨機分佈',
   'settings.adjustRandomness': '調整語錄嘅隨機選擇方式',
   'settings.sourceWeighted': '按來源加權',
@@ -220,7 +220,7 @@ const yueHK: Record<string, string> = {
   'addQuote.noQuotes': '冇語錄',
   'addQuote.enterAtLeastOne': '請至少輸入一條語錄',
   'addQuote.addedToPlaylist': '已加入播放清單',
-  'addQuote.savedToPlaylistMsg': '{{count}} 已儲存並加入播放清單！\n\n提醒：去資料庫儲存播放清單變更。',
+  'addQuote.savedToPlaylistMsg': '{{count}} 已儲存並加入播放清單！\n\n提醒：去播放清單儲存變更。',
   'addQuote.saveError': '儲存語錄失敗：{{error}}',
   'addQuote.tagError': '建立標籤失敗：{{error}}',
   'addQuote.clipboardEmpty': '剪貼簿係空嘅',

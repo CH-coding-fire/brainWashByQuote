@@ -3,8 +3,8 @@
  */
 const zhTW: Record<string, string> = {
   // Tab labels
-  'tabs.home': '首頁',
-  'tabs.library': '資料庫',
+  'tabs.play': '播放',
+  'tabs.playlist': '播放清單',
   'tabs.settings': '設定',
   'tabs.addQuote': '新增語錄',
 
@@ -26,7 +26,7 @@ const zhTW: Record<string, string> = {
   'probability.balanced': '在來源和語錄之間保持平衡。',
   'probability.favorProlific': '稍微偏向語錄較多的來源。',
 
-  // Home Screen
+  // Play Screen
   'home.title': '語錄洗腦',
   'home.loading': '正在載入您的語錄...',
   'home.errorTitle': '載入失敗',
@@ -35,7 +35,7 @@ const zhTW: Record<string, string> = {
   'home.nextIn': '下一條 {{n}}秒',
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '開始播放',
-  'home.selectQuotes': '在資料庫中選擇語錄以開始',
+  'home.selectQuotes': '在播放清單中選擇語錄以開始',
   'home.startPlaylistCTA': '開始播放播放清單！',
   'home.stopPlaybackCTA': '點擊停止播放',
   'home.quoteFrequency': '語錄頻率',
@@ -65,9 +65,9 @@ const zhTW: Record<string, string> = {
   'home.aboutQuote': '「我們反覆聽到的，終將成為我們相信的」',
   'home.currentPlaylist': '目前播放清單',
   'home.noQuotesInPlaylist': '播放清單中沒有語錄',
-  'home.goToLibraryMsg': '前往資料庫將語錄加入播放清單',
-  'home.goToLibrary': '前往資料庫',
-  'home.tapLibraryHint': '請先點選資料庫來選擇語錄！',
+  'home.goToPlaylistMsg': '前往播放清單將語錄加入',
+  'home.goToPlaylist': '前往播放清單',
+  'home.tapPlaylistHint': '請先點選播放清單來選擇語錄！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',
@@ -77,8 +77,8 @@ const zhTW: Record<string, string> = {
   'source.clear': '清除',
   'source.deleteSource': '刪除來源',
 
-  // Library Screen
-  'library.loading': '正在載入資料庫...',
+  // Playlist Screen
+  'library.loading': '正在載入播放清單...',
   'library.searchPlaceholder': '來源、標籤或關鍵字',
   'library.tags': '標籤',
   'library.sourcesTapToSearch': '來源（點擊搜尋）',
@@ -119,14 +119,14 @@ const zhTW: Record<string, string> = {
   'settings.language': '語言',
   'settings.languageDesc': '應用程式顯示語言',
   'settings.quoteDisplayDuration': '語錄顯示時長',
-  'settings.quoteDisplayDurationDesc': '當前語錄在首頁顯示多長時間？',
+  'settings.quoteDisplayDurationDesc': '當前語錄在播放頁面顯示多長時間？',
   'settings.seconds': '秒',
   'settings.displayDurationPreview': '語錄播放後將顯示 {{n}} 秒',
   'settings.audioOptions': '音訊選項',
   'settings.readSourceAloud': '朗讀來源',
   'settings.readSourceAloudDesc': '播放語錄後，同時朗讀來源名稱',
   'settings.debugMode': '偵錯模式',
-  'settings.debugModeDesc': '在首頁顯示倒數計時等技術指標',
+  'settings.debugModeDesc': '在播放頁面顯示倒數計時等技術指標',
   'settings.randomnessDistribution': '隨機分佈',
   'settings.adjustRandomness': '調整語錄的隨機選擇方式',
   'settings.sourceWeighted': '按來源加權',
@@ -220,7 +220,7 @@ const zhTW: Record<string, string> = {
   'addQuote.noQuotes': '無語錄',
   'addQuote.enterAtLeastOne': '請至少輸入一條語錄',
   'addQuote.addedToPlaylist': '已加入播放清單',
-  'addQuote.savedToPlaylistMsg': '{{count}} 已儲存並加入播放清單！\n\n提醒：前往資料庫儲存播放清單變更。',
+  'addQuote.savedToPlaylistMsg': '{{count}} 已儲存並加入播放清單！\n\n提醒：前往播放清單儲存變更。',
   'addQuote.saveError': '儲存語錄失敗：{{error}}',
   'addQuote.tagError': '建立標籤失敗：{{error}}',
   'addQuote.clipboardEmpty': '剪貼簿為空',

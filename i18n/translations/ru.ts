@@ -3,8 +3,8 @@
  */
 const ru: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'Главная',
-  'tabs.library': 'Библиотека',
+  'tabs.play': 'Плей',
+  'tabs.playlist': 'Плейлист',
   'tabs.settings': 'Настройки',
   'tabs.addQuote': 'Добавить новую цитату',
 
@@ -26,7 +26,7 @@ const ru: Record<string, string> = {
   'probability.balanced': 'Баланс между источниками и цитатами.',
   'probability.favorProlific': 'Небольшое предпочтение плодовитым источникам.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Промывка Мозгов Цитатами',
   'home.loading': 'Загрузка ваших цитат...',
   'home.errorTitle': 'Ошибка загрузки',
@@ -35,7 +35,7 @@ const ru: Record<string, string> = {
   'home.nextIn': 'Следующая через {{n}}с',
   'home.stopPlayback': 'Остановить воспроизведение',
   'home.startPlayback': 'Начать воспроизведение',
-  'home.selectQuotes': 'Выберите цитаты в Библиотеке, чтобы начать',
+  'home.selectQuotes': 'Выберите цитаты в Плейлисте, чтобы начать',
   'home.startPlaylistCTA': 'Начать воспроизведение плейлиста!',
   'home.stopPlaybackCTA': 'Нажмите, чтобы остановить воспроизведение',
   'home.quoteFrequency': 'Частота Цитат',
@@ -65,9 +65,9 @@ const ru: Record<string, string> = {
   'home.aboutQuote': '«То, что мы слышим неоднократно, в конечном итоге мы начинаем в это верить»',
   'home.currentPlaylist': 'Текущий Плейлист',
   'home.noQuotesInPlaylist': 'Нет цитат в плейлисте',
-  'home.goToLibraryMsg': 'Перейдите в Библиотеку, чтобы добавить цитаты в плейлист',
-  'home.goToLibrary': 'В Библиотеку',
-  'home.tapLibraryHint': 'Нажмите Библиотека, чтобы выбрать цитаты!',
+  'home.goToPlaylistMsg': 'Перейдите в Плейлист, чтобы добавить цитаты',
+  'home.goToPlaylist': 'В Плейлист',
+  'home.tapPlaylistHint': 'Нажмите Плейлист, чтобы выбрать цитаты!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} совпадений',
@@ -77,8 +77,8 @@ const ru: Record<string, string> = {
   'source.clear': 'Очистить',
   'source.deleteSource': 'Удалить Источник',
 
-  // Library Screen
-  'library.loading': 'Загрузка библиотеки...',
+  // Playlist Screen
+  'library.loading': 'Загрузка плейлиста...',
   'library.searchPlaceholder': 'Источник, теги или ключевые слова',
   'library.tags': 'Теги',
   'library.sourcesTapToSearch': 'Источники (нажмите для поиска)',
@@ -119,14 +119,14 @@ const ru: Record<string, string> = {
   'settings.language': 'Язык',
   'settings.languageDesc': 'Язык интерфейса приложения',
   'settings.quoteDisplayDuration': 'Длительность Отображения Цитаты',
-  'settings.quoteDisplayDurationDesc': 'Как долго текущая цитата должна оставаться видимой на главном экране?',
+  'settings.quoteDisplayDurationDesc': 'Как долго текущая цитата должна оставаться видимой на экране воспроизведения?',
   'settings.seconds': 'секунд',
   'settings.displayDurationPreview': 'Цитата будет видна {{n}} секунд после воспроизведения',
   'settings.audioOptions': 'Опции Аудио',
   'settings.readSourceAloud': 'Читать Источник Вслух',
   'settings.readSourceAloudDesc': 'После воспроизведения цитаты также озвучить имя источника',
   'settings.debugMode': 'Режим Отладки',
-  'settings.debugModeDesc': 'Показывать технические индикаторы, такие как таймер обратного отсчёта на главном экране',
+  'settings.debugModeDesc': 'Показывать технические индикаторы, такие как таймер обратного отсчёта на экране воспроизведения',
   'settings.randomnessDistribution': 'Распределение Случайности',
   'settings.adjustRandomness': 'Настройте, как цитаты выбираются случайно',
   'settings.sourceWeighted': 'По источнику',
@@ -220,7 +220,7 @@ const ru: Record<string, string> = {
   'addQuote.noQuotes': 'Нет Цитат',
   'addQuote.enterAtLeastOne': 'Пожалуйста, введите хотя бы одну цитату',
   'addQuote.addedToPlaylist': 'Добавлено в Плейлист',
-  'addQuote.savedToPlaylistMsg': '{{count}} сохранено и добавлено в плейлист!\n\nНапоминание: Перейдите в Библиотеку, чтобы сохранить изменения плейлиста.',
+  'addQuote.savedToPlaylistMsg': '{{count}} сохранено и добавлено в плейлист!\n\nНапоминание: Перейдите в Плейлист, чтобы сохранить изменения.',
   'addQuote.saveError': 'Не удалось сохранить цитату: {{error}}',
   'addQuote.tagError': 'Не удалось создать тег: {{error}}',
   'addQuote.clipboardEmpty': 'Буфер Обмена Пуст',

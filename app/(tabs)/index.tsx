@@ -609,8 +609,8 @@ export default function HomeScreen() {
             <EmptyState
               icon="queue-music"
               title={t('home.noQuotesInPlaylist')}
-              message={t('home.goToLibraryMsg')}
-              actionLabel={t('home.goToLibrary')}
+              message={t('home.goToPlaylistMsg')}
+              actionLabel={t('home.goToPlaylist')}
               onAction={() => {
                 setShowPlaylistModal(false);
                 router.push('/library');

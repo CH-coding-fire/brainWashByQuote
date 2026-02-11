@@ -3,8 +3,8 @@
  */
 const ar: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'الرئيسية',
-  'tabs.library': 'المكتبة',
+  'tabs.play': 'تشغيل',
+  'tabs.playlist': 'قائمة التشغيل',
   'tabs.settings': 'الإعدادات',
   'tabs.addQuote': 'إضافة اقتباس جديد',
 
@@ -26,7 +26,7 @@ const ar: Record<string, string> = {
   'probability.balanced': 'متوازن بين المصادر والاقتباسات.',
   'probability.favorProlific': 'تفضيل طفيف للمصادر الغزيرة.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'غسيل الدماغ بالاقتباسات',
   'home.loading': 'جارٍ تحميل اقتباساتك...',
   'home.errorTitle': 'فشل التحميل',
@@ -35,7 +35,7 @@ const ar: Record<string, string> = {
   'home.nextIn': 'التالي خلال {{n}}ث',
   'home.stopPlayback': 'إيقاف التشغيل',
   'home.startPlayback': 'بدء التشغيل',
-  'home.selectQuotes': 'اختر اقتباسات في المكتبة للبدء',
+  'home.selectQuotes': 'اختر اقتباسات في قائمة التشغيل للبدء',
   'home.startPlaylistCTA': 'ابدأ تشغيل قائمة التشغيل!',
   'home.stopPlaybackCTA': 'انقر لإيقاف التشغيل',
   'home.quoteFrequency': 'تردد الاقتباسات',
@@ -65,9 +65,9 @@ const ar: Record<string, string> = {
   'home.aboutQuote': '"ما نسمعه بشكل متكرر، نؤمن به في النهاية"',
   'home.currentPlaylist': 'قائمة التشغيل الحالية',
   'home.noQuotesInPlaylist': 'لا توجد اقتباسات في قائمة التشغيل',
-  'home.goToLibraryMsg': 'اذهب إلى المكتبة لإضافة اقتباسات إلى قائمة التشغيل',
-  'home.goToLibrary': 'الذهاب إلى المكتبة',
-  'home.tapLibraryHint': 'اضغط على المكتبة لاختيار اقتباسات أولاً!',
+  'home.goToPlaylistMsg': 'اذهب إلى قائمة التشغيل لإضافة اقتباسات',
+  'home.goToPlaylist': 'الذهاب إلى قائمة التشغيل',
+  'home.tapPlaylistHint': 'اضغط على قائمة التشغيل لاختيار اقتباسات أولاً!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} مطابقة',
@@ -77,8 +77,8 @@ const ar: Record<string, string> = {
   'source.clear': 'مسح',
   'source.deleteSource': 'حذف المصدر',
 
-  // Library Screen
-  'library.loading': 'جارٍ تحميل المكتبة...',
+  // Playlist Screen
+  'library.loading': 'جارٍ تحميل قائمة التشغيل...',
   'library.searchPlaceholder': 'مصدر أو وسوم أو كلمات مفتاحية',
   'library.tags': 'الوسوم',
   'library.sourcesTapToSearch': 'المصادر (انقر للبحث)',
@@ -119,14 +119,14 @@ const ar: Record<string, string> = {
   'settings.language': 'اللغة',
   'settings.languageDesc': 'لغة عرض التطبيق',
   'settings.quoteDisplayDuration': 'مدة عرض الاقتباس',
-  'settings.quoteDisplayDurationDesc': 'كم من الوقت يجب أن يبقى الاقتباس الحالي مرئياً على الشاشة الرئيسية؟',
+  'settings.quoteDisplayDurationDesc': 'كم من الوقت يجب أن يبقى الاقتباس الحالي مرئياً على شاشة التشغيل؟',
   'settings.seconds': 'ثواني',
   'settings.displayDurationPreview': 'سيكون الاقتباس مرئياً لمدة {{n}} ثانية بعد التشغيل',
   'settings.audioOptions': 'خيارات الصوت',
   'settings.readSourceAloud': 'قراءة المصدر بصوت عالٍ',
   'settings.readSourceAloudDesc': 'بعد تشغيل اقتباس، قراءة اسم المصدر أيضاً',
   'settings.debugMode': 'وضع التصحيح',
-  'settings.debugModeDesc': 'عرض المؤشرات التقنية مثل مؤقت العد التنازلي على الشاشة الرئيسية',
+  'settings.debugModeDesc': 'عرض المؤشرات التقنية مثل مؤقت العد التنازلي على شاشة التشغيل',
   'settings.randomnessDistribution': 'توزيع العشوائية',
   'settings.adjustRandomness': 'ضبط كيفية اختيار الاقتباسات عشوائياً',
   'settings.sourceWeighted': 'مرجح بالمصدر',
@@ -220,7 +220,7 @@ const ar: Record<string, string> = {
   'addQuote.noQuotes': 'لا توجد اقتباسات',
   'addQuote.enterAtLeastOne': 'يرجى إدخال اقتباس واحد على الأقل',
   'addQuote.addedToPlaylist': 'تمت الإضافة إلى قائمة التشغيل',
-  'addQuote.savedToPlaylistMsg': '{{count}} تم الحفظ والإضافة إلى قائمة التشغيل!\n\nتذكير: اذهب إلى المكتبة لحفظ تغييرات قائمة التشغيل.',
+  'addQuote.savedToPlaylistMsg': '{{count}} تم الحفظ والإضافة إلى قائمة التشغيل!\n\nتذكير: اذهب إلى قائمة التشغيل لحفظ التغييرات.',
   'addQuote.saveError': 'فشل حفظ الاقتباس: {{error}}',
   'addQuote.tagError': 'فشل إنشاء الوسم: {{error}}',
   'addQuote.clipboardEmpty': 'الحافظة فارغة',

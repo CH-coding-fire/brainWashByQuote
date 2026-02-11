@@ -3,8 +3,8 @@
  */
 const hi: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'होम',
-  'tabs.library': 'लाइब्रेरी',
+  'tabs.play': 'प्ले',
+  'tabs.playlist': 'प्लेलिस्ट',
   'tabs.settings': 'सेटिंग्स',
   'tabs.addQuote': 'नया उद्धरण जोड़ें',
 
@@ -26,7 +26,7 @@ const hi: Record<string, string> = {
   'probability.balanced': 'स्रोतों और उद्धरणों के बीच संतुलित।',
   'probability.favorProlific': 'अधिक उद्धरण वाले स्रोतों को थोड़ा अधिक प्राथमिकता।',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'उद्धरणों से ब्रेनवॉश',
   'home.loading': 'आपके उद्धरण लोड हो रहे हैं...',
   'home.errorTitle': 'लोड करने में विफल',
@@ -35,7 +35,7 @@ const hi: Record<string, string> = {
   'home.nextIn': 'अगला {{n}}से. में',
   'home.stopPlayback': 'प्लेबैक रोकें',
   'home.startPlayback': 'प्लेबैक शुरू करें',
-  'home.selectQuotes': 'शुरू करने के लिए लाइब्रेरी में उद्धरण चुनें',
+  'home.selectQuotes': 'शुरू करने के लिए प्लेलिस्ट में उद्धरण चुनें',
   'home.startPlaylistCTA': 'प्लेलिस्ट चलाना शुरू करें!',
   'home.stopPlaybackCTA': 'प्लेबैक रोकने के लिए टैप करें',
   'home.quoteFrequency': 'उद्धरण आवृत्ति',
@@ -65,9 +65,9 @@ const hi: Record<string, string> = {
   'home.aboutQuote': '"जो हम बार-बार सुनते हैं, अंततः हम उस पर विश्वास करने लगते हैं"',
   'home.currentPlaylist': 'वर्तमान प्लेलिस्ट',
   'home.noQuotesInPlaylist': 'प्लेलिस्ट में कोई उद्धरण नहीं',
-  'home.goToLibraryMsg': 'अपनी प्लेलिस्ट में उद्धरण जोड़ने के लिए लाइब्रेरी जाएं',
-  'home.goToLibrary': 'लाइब्रेरी जाएं',
-  'home.tapLibraryHint': 'पहले उद्धरण चुनने के लिए लाइब्रेरी पर टैप करें!',
+  'home.goToPlaylistMsg': 'उद्धरण जोड़ने के लिए प्लेलिस्ट जाएं',
+  'home.goToPlaylist': 'प्लेलिस्ट जाएं',
+  'home.tapPlaylistHint': 'पहले उद्धरण चुनने के लिए प्लेलिस्ट पर टैप करें!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} मिले',
@@ -77,8 +77,8 @@ const hi: Record<string, string> = {
   'source.clear': 'साफ़ करें',
   'source.deleteSource': 'स्रोत हटाएं',
 
-  // Library Screen
-  'library.loading': 'लाइब्रेरी लोड हो रही है...',
+  // Playlist Screen
+  'library.loading': 'प्लेलिस्ट लोड हो रही है...',
   'library.searchPlaceholder': 'स्रोत, टैग या कीवर्ड',
   'library.tags': 'टैग',
   'library.sourcesTapToSearch': 'स्रोत (खोजने के लिए टैप करें)',
@@ -119,14 +119,14 @@ const hi: Record<string, string> = {
   'settings.language': 'भाषा',
   'settings.languageDesc': 'ऐप प्रदर्शन भाषा',
   'settings.quoteDisplayDuration': 'उद्धरण प्रदर्शन अवधि',
-  'settings.quoteDisplayDurationDesc': 'वर्तमान उद्धरण होम स्क्रीन पर कितनी देर दिखाई दे?',
+  'settings.quoteDisplayDurationDesc': 'वर्तमान उद्धरण प्ले स्क्रीन पर कितनी देर दिखाई दे?',
   'settings.seconds': 'सेकंड',
   'settings.displayDurationPreview': 'उद्धरण चलने के बाद {{n}} सेकंड तक दिखाई देगा',
   'settings.audioOptions': 'ऑडियो विकल्प',
   'settings.readSourceAloud': 'स्रोत ज़ोर से पढ़ें',
   'settings.readSourceAloudDesc': 'उद्धरण चलाने के बाद, स्रोत का नाम भी पढ़ें',
   'settings.debugMode': 'डीबग मोड',
-  'settings.debugModeDesc': 'होम स्क्रीन पर काउंटडाउन टाइमर जैसे तकनीकी संकेतक दिखाएं',
+  'settings.debugModeDesc': 'प्ले स्क्रीन पर काउंटडाउन टाइमर जैसे तकनीकी संकेतक दिखाएं',
   'settings.randomnessDistribution': 'यादृच्छिकता वितरण',
   'settings.adjustRandomness': 'उद्धरण कैसे यादृच्छिक रूप से चुने जाते हैं, समायोजित करें',
   'settings.sourceWeighted': 'स्रोत-भारित',
@@ -220,7 +220,7 @@ const hi: Record<string, string> = {
   'addQuote.noQuotes': 'कोई उद्धरण नहीं',
   'addQuote.enterAtLeastOne': 'कृपया कम से कम एक उद्धरण दर्ज करें',
   'addQuote.addedToPlaylist': 'प्लेलिस्ट में जोड़ा गया',
-  'addQuote.savedToPlaylistMsg': '{{count}} सहेजा और प्लेलिस्ट में जोड़ा गया!\n\nरिमाइंडर: प्लेलिस्ट परिवर्तन सहेजने के लिए लाइब्रेरी जाएं।',
+  'addQuote.savedToPlaylistMsg': '{{count}} सहेजा और प्लेलिस्ट में जोड़ा गया!\n\nरिमाइंडर: प्लेलिस्ट में परिवर्तन सहेजें।',
   'addQuote.saveError': 'उद्धरण सहेजने में विफल: {{error}}',
   'addQuote.tagError': 'टैग बनाने में विफल: {{error}}',
   'addQuote.clipboardEmpty': 'क्लिपबोर्ड खाली है',

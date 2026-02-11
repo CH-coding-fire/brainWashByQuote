@@ -3,8 +3,8 @@
  */
 const en = {
   // Tab labels
-  'tabs.home': 'Home',
-  'tabs.library': 'Library',
+  'tabs.play': 'Play',
+  'tabs.playlist': 'Playlist',
   'tabs.settings': 'Settings',
   'tabs.addQuote': 'Add new quote',
 
@@ -26,7 +26,7 @@ const en = {
   'probability.balanced': 'Balanced between sources and quotes.',
   'probability.favorProlific': 'Favoring prolific sources slightly.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Brainwashed By Quote',
   'home.loading': 'Loading your quotes...',
   'home.errorTitle': 'Failed to load',
@@ -35,7 +35,7 @@ const en = {
   'home.nextIn': 'Next in {{n}}s',
   'home.stopPlayback': 'Stop playback',
   'home.startPlayback': 'Start playback',
-  'home.selectQuotes': 'Select quotes in Library to start',
+  'home.selectQuotes': 'Select quotes in Playlist to start',
   'home.startPlaylistCTA': 'Start playing the playlist!',
   'home.stopPlaybackCTA': 'Tap to stop playback',
   'home.quoteFrequency': 'Quote Frequency',
@@ -65,9 +65,9 @@ const en = {
   'home.aboutQuote': '"What we repeatedly hear, we eventually believe"',
   'home.currentPlaylist': 'Current Playlist',
   'home.noQuotesInPlaylist': 'No quotes in playlist',
-  'home.goToLibraryMsg': 'Go to Library to add quotes to your playlist',
-  'home.goToLibrary': 'Go to Library',
-  'home.tapLibraryHint': 'Tap Library to select quotes first!',
+  'home.goToPlaylistMsg': 'Go to Playlist to add quotes',
+  'home.goToPlaylist': 'Go to Playlist',
+  'home.tapPlaylistHint': 'Tap Playlist to select quotes first!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} matched',
@@ -77,8 +77,8 @@ const en = {
   'source.clear': 'Clear',
   'source.deleteSource': 'Delete Source',
 
-  // Library Screen
-  'library.loading': 'Loading library...',
+  // Playlist Screen
+  'library.loading': 'Loading playlist...',
   'library.searchPlaceholder': 'Source, tags or keywords',
   'library.tags': 'Tags',
   'library.sourcesTapToSearch': 'Sources (tap to search)',
@@ -119,14 +119,14 @@ const en = {
   'settings.language': 'Language',
   'settings.languageDesc': 'App display language',
   'settings.quoteDisplayDuration': 'Quote Display Duration',
-  'settings.quoteDisplayDurationDesc': 'How long should the current quote remain visible on the home screen?',
+  'settings.quoteDisplayDurationDesc': 'How long should the current quote remain visible on the play screen?',
   'settings.seconds': 'seconds',
   'settings.displayDurationPreview': 'Quote will be visible for {{n}} seconds after playing',
   'settings.audioOptions': 'Audio Options',
   'settings.readSourceAloud': 'Read Source Aloud',
   'settings.readSourceAloudDesc': 'After playing a quote, also read the source name',
   'settings.debugMode': 'Debug Mode',
-  'settings.debugModeDesc': 'Show technical indicators like countdown timer on home screen',
+  'settings.debugModeDesc': 'Show technical indicators like countdown timer on play screen',
   'settings.randomnessDistribution': 'Randomness Distribution',
   'settings.adjustRandomness': 'Adjust how quotes are randomly selected',
   'settings.sourceWeighted': 'Source-weighted',
@@ -221,7 +221,7 @@ const en = {
   'addQuote.noQuotes': 'No Quotes',
   'addQuote.enterAtLeastOne': 'Please enter at least one quote',
   'addQuote.addedToPlaylist': 'Added to Playlist',
-  'addQuote.savedToPlaylistMsg': '{{count}} saved and added to playlist!\n\nReminder: Go to Library to save your playlist changes.',
+  'addQuote.savedToPlaylistMsg': '{{count}} saved and added to playlist!\n\nReminder: Go to Playlist to save your playlist changes.',
   'addQuote.saveError': 'Failed to save quote: {{error}}',
   'addQuote.tagError': 'Failed to create tag: {{error}}',
   'addQuote.clipboardEmpty': 'Clipboard Empty',

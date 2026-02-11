@@ -1,6 +1,6 @@
 /**
  * Tab Navigation Layout
- * Includes Home, Library, Settings tabs with FAB for adding quotes
+ * Includes Play, Playlist, Settings tabs with FAB for adding quotes
  * Properly handles safe areas for system UI
  */
 
@@ -19,7 +19,7 @@ export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   
-  // Library tooltip state
+  // Playlist tooltip state
   const showLibraryTooltip = useAppStore((state) => state.showLibraryTooltip);
   const setShowLibraryTooltip = useAppStore((state) => state.setShowLibraryTooltip);
   const tooltipOpacity = useRef(new Animated.Value(0)).current;
@@ -116,20 +116,20 @@ export default function TabLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: t('tabs.home'),
+            title: t('tabs.play'),
             headerShown: false,
             tabBarIcon: ({ color }) => (
-              <MaterialIcons name="home" size={24} color={color} />
+              <MaterialIcons name="play-circle-filled" size={24} color={color} />
             ),
           }}
         />
         <Tabs.Screen
           name="library"
           options={{
-            title: t('tabs.library'),
+            title: t('tabs.playlist'),
             headerShown: false,
             tabBarIcon: ({ color }) => (
-              <MaterialIcons name="library-books" size={24} color={color} />
+              <MaterialIcons name="playlist-play" size={24} color={color} />
             ),
           }}
           listeners={{
@@ -152,7 +152,7 @@ export default function TabLayout() {
         />
       </Tabs>
       
-      {/* Library tooltip speech bubble - positioned above the Library tab (center tab) */}
+      {/* Playlist tooltip speech bubble - positioned above the Playlist tab (center tab) */}
       {showLibraryTooltip && (
         <Animated.View
           style={[
@@ -167,7 +167,7 @@ export default function TabLayout() {
           <View style={[styles.tooltipBubble, { backgroundColor: colors.primary }, Shadows.md]}>
             <MaterialIcons name="touch-app" size={18} color="#FFFFFF" style={{ marginRight: Spacing.xs }} />
             <Text style={styles.tooltipText}>
-              {t('home.tapLibraryHint')}
+              {t('home.tapPlaylistHint')}
             </Text>
           </View>
           {/* Downward-pointing triangle / caret */}

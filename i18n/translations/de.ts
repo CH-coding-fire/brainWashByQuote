@@ -3,8 +3,8 @@
  */
 const de: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'Startseite',
-  'tabs.library': 'Bibliothek',
+  'tabs.play': 'Abspielen',
+  'tabs.playlist': 'Playlist',
   'tabs.settings': 'Einstellungen',
   'tabs.addQuote': 'Neues Zitat hinzufügen',
 
@@ -26,7 +26,7 @@ const de: Record<string, string> = {
   'probability.balanced': 'Ausgewogen zwischen Quellen und Zitaten.',
   'probability.favorProlific': 'Quellen mit vielen Zitaten werden leicht bevorzugt.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Gehirnwäsche durch Zitate',
   'home.loading': 'Deine Zitate werden geladen...',
   'home.errorTitle': 'Laden fehlgeschlagen',
@@ -35,7 +35,7 @@ const de: Record<string, string> = {
   'home.nextIn': 'Nächstes in {{n}}s',
   'home.stopPlayback': 'Wiedergabe stoppen',
   'home.startPlayback': 'Wiedergabe starten',
-  'home.selectQuotes': 'Wähle Zitate in der Bibliothek aus, um zu starten',
+  'home.selectQuotes': 'Wähle Zitate in der Playlist aus, um zu starten',
   'home.startPlaylistCTA': 'Playlist abspielen starten!',
   'home.stopPlaybackCTA': 'Tippen, um die Wiedergabe zu stoppen',
   'home.quoteFrequency': 'Zitat-Häufigkeit',
@@ -65,9 +65,9 @@ const de: Record<string, string> = {
   'home.aboutQuote': '„Was wir wiederholt hören, glauben wir irgendwann"',
   'home.currentPlaylist': 'Aktuelle Playlist',
   'home.noQuotesInPlaylist': 'Keine Zitate in der Playlist',
-  'home.goToLibraryMsg': 'Gehe zur Bibliothek, um Zitate zu deiner Playlist hinzuzufügen',
-  'home.goToLibrary': 'Zur Bibliothek',
-  'home.tapLibraryHint': 'Tippe auf Bibliothek, um Zitate auszuwählen!',
+  'home.goToPlaylistMsg': 'Gehe zur Playlist, um Zitate hinzuzufügen',
+  'home.goToPlaylist': 'Zur Playlist',
+  'home.tapPlaylistHint': 'Tippe auf Playlist, um Zitate auszuwählen!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} Treffer',
@@ -77,8 +77,8 @@ const de: Record<string, string> = {
   'source.clear': 'Löschen',
   'source.deleteSource': 'Quelle löschen',
 
-  // Library Screen
-  'library.loading': 'Bibliothek wird geladen...',
+  // Playlist Screen
+  'library.loading': 'Playlist wird geladen...',
   'library.searchPlaceholder': 'Quelle, Tags oder Schlüsselwörter',
   'library.tags': 'Tags',
   'library.sourcesTapToSearch': 'Quellen (tippen zum Suchen)',
@@ -119,14 +119,14 @@ const de: Record<string, string> = {
   'settings.language': 'Sprache',
   'settings.languageDesc': 'App-Anzeigesprache',
   'settings.quoteDisplayDuration': 'Zitat-Anzeigedauer',
-  'settings.quoteDisplayDurationDesc': 'Wie lange soll das aktuelle Zitat auf dem Startbildschirm sichtbar bleiben?',
+  'settings.quoteDisplayDurationDesc': 'Wie lange soll das aktuelle Zitat auf dem Wiedergabe-Bildschirm sichtbar bleiben?',
   'settings.seconds': 'Sekunden',
   'settings.displayDurationPreview': 'Zitat wird {{n}} Sekunden nach dem Abspielen sichtbar sein',
   'settings.audioOptions': 'Audio-Optionen',
   'settings.readSourceAloud': 'Quelle vorlesen',
   'settings.readSourceAloudDesc': 'Nach dem Abspielen eines Zitats auch den Quellennamen vorlesen',
   'settings.debugMode': 'Debug-Modus',
-  'settings.debugModeDesc': 'Technische Indikatoren wie den Countdown-Timer auf dem Startbildschirm anzeigen',
+  'settings.debugModeDesc': 'Technische Indikatoren wie den Countdown-Timer auf dem Wiedergabe-Bildschirm anzeigen',
   'settings.randomnessDistribution': 'Zufallsverteilung',
   'settings.adjustRandomness': 'Einstellen, wie Zitate zufällig ausgewählt werden',
   'settings.sourceWeighted': 'Quellengewichtet',
@@ -220,7 +220,7 @@ const de: Record<string, string> = {
   'addQuote.noQuotes': 'Keine Zitate',
   'addQuote.enterAtLeastOne': 'Bitte gib mindestens ein Zitat ein',
   'addQuote.addedToPlaylist': 'Zur Playlist hinzugefügt',
-  'addQuote.savedToPlaylistMsg': '{{count}} gespeichert und zur Playlist hinzugefügt!\n\nErinnerung: Gehe zur Bibliothek, um deine Playlist-Änderungen zu speichern.',
+  'addQuote.savedToPlaylistMsg': '{{count}} gespeichert und zur Playlist hinzugefügt!\n\nErinnerung: Gehe zur Playlist, um deine Änderungen zu speichern.',
   'addQuote.saveError': 'Zitat speichern fehlgeschlagen: {{error}}',
   'addQuote.tagError': 'Tag erstellen fehlgeschlagen: {{error}}',
   'addQuote.clipboardEmpty': 'Zwischenablage leer',

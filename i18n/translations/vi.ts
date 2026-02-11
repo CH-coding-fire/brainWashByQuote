@@ -3,8 +3,8 @@
  */
 const vi: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'Trang chủ',
-  'tabs.library': 'Thư viện',
+  'tabs.play': 'Phát',
+  'tabs.playlist': 'Danh sách phát',
   'tabs.settings': 'Cài đặt',
   'tabs.addQuote': 'Thêm trích dẫn mới',
 
@@ -26,7 +26,7 @@ const vi: Record<string, string> = {
   'probability.balanced': 'Cân bằng giữa nguồn và trích dẫn.',
   'probability.favorProlific': 'Ưu tiên nhẹ các nguồn có nhiều trích dẫn.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Tẩy Não Bằng Trích Dẫn',
   'home.loading': 'Đang tải trích dẫn của bạn...',
   'home.errorTitle': 'Tải thất bại',
@@ -35,7 +35,7 @@ const vi: Record<string, string> = {
   'home.nextIn': 'Tiếp theo trong {{n}}s',
   'home.stopPlayback': 'Dừng phát',
   'home.startPlayback': 'Bắt đầu phát',
-  'home.selectQuotes': 'Chọn trích dẫn trong Thư viện để bắt đầu',
+  'home.selectQuotes': 'Chọn trích dẫn trong Danh sách phát để bắt đầu',
   'home.startPlaylistCTA': 'Bắt đầu phát danh sách!',
   'home.stopPlaybackCTA': 'Nhấn để dừng phát',
   'home.quoteFrequency': 'Tần Suất Trích Dẫn',
@@ -65,9 +65,9 @@ const vi: Record<string, string> = {
   'home.aboutQuote': '"Những gì chúng ta nghe đi nghe lại, cuối cùng chúng ta sẽ tin"',
   'home.currentPlaylist': 'Danh Sách Hiện Tại',
   'home.noQuotesInPlaylist': 'Không có trích dẫn trong danh sách',
-  'home.goToLibraryMsg': 'Đến Thư viện để thêm trích dẫn vào danh sách phát',
-  'home.goToLibrary': 'Đến Thư Viện',
-  'home.tapLibraryHint': 'Nhấn Thư viện để chọn trích dẫn trước!',
+  'home.goToPlaylistMsg': 'Đến Danh sách phát để thêm trích dẫn',
+  'home.goToPlaylist': 'Đến Danh sách phát',
+  'home.tapPlaylistHint': 'Nhấn Danh sách phát để chọn trích dẫn trước!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} khớp',
@@ -77,8 +77,8 @@ const vi: Record<string, string> = {
   'source.clear': 'Xóa',
   'source.deleteSource': 'Xóa Nguồn',
 
-  // Library Screen
-  'library.loading': 'Đang tải thư viện...',
+  // Playlist Screen
+  'library.loading': 'Đang tải danh sách phát...',
   'library.searchPlaceholder': 'Nguồn, thẻ hoặc từ khóa',
   'library.tags': 'Thẻ',
   'library.sourcesTapToSearch': 'Nguồn (chạm để tìm)',
@@ -119,14 +119,14 @@ const vi: Record<string, string> = {
   'settings.language': 'Ngôn ngữ',
   'settings.languageDesc': 'Ngôn ngữ hiển thị ứng dụng',
   'settings.quoteDisplayDuration': 'Thời Lượng Hiển Thị Trích Dẫn',
-  'settings.quoteDisplayDurationDesc': 'Trích dẫn hiện tại nên hiển thị trên trang chủ bao lâu?',
+  'settings.quoteDisplayDurationDesc': 'Trích dẫn hiện tại nên hiển thị trên màn hình phát bao lâu?',
   'settings.seconds': 'giây',
   'settings.displayDurationPreview': 'Trích dẫn sẽ hiển thị {{n}} giây sau khi phát',
   'settings.audioOptions': 'Tùy Chọn Âm Thanh',
   'settings.readSourceAloud': 'Đọc Nguồn To',
   'settings.readSourceAloudDesc': 'Sau khi phát trích dẫn, đọc luôn tên nguồn',
   'settings.debugMode': 'Chế Độ Gỡ Lỗi',
-  'settings.debugModeDesc': 'Hiển thị chỉ số kỹ thuật như đồng hồ đếm ngược trên trang chủ',
+  'settings.debugModeDesc': 'Hiển thị chỉ số kỹ thuật như đồng hồ đếm ngược trên màn hình phát',
   'settings.randomnessDistribution': 'Phân Phối Ngẫu Nhiên',
   'settings.adjustRandomness': 'Điều chỉnh cách chọn trích dẫn ngẫu nhiên',
   'settings.sourceWeighted': 'Theo nguồn',
@@ -220,7 +220,7 @@ const vi: Record<string, string> = {
   'addQuote.noQuotes': 'Không Có Trích Dẫn',
   'addQuote.enterAtLeastOne': 'Vui lòng nhập ít nhất một trích dẫn',
   'addQuote.addedToPlaylist': 'Đã Thêm vào Danh Sách',
-  'addQuote.savedToPlaylistMsg': '{{count}} đã lưu và thêm vào danh sách!\n\nNhắc nhở: Đến Thư viện để lưu thay đổi danh sách phát.',
+  'addQuote.savedToPlaylistMsg': '{{count}} đã lưu và thêm vào danh sách!\n\nNhắc nhở: Đến Danh sách phát để lưu thay đổi.',
   'addQuote.saveError': 'Lưu trích dẫn thất bại: {{error}}',
   'addQuote.tagError': 'Tạo thẻ thất bại: {{error}}',
   'addQuote.clipboardEmpty': 'Bảng Tạm Trống',

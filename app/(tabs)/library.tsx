@@ -1,5 +1,5 @@
 /**
- * Library Screen (Screen B)
+ * Playlist Screen (Screen B)
  * Search, filter, and manage quotes with playlist functionality
  */
 

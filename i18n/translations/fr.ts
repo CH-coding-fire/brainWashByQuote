@@ -3,8 +3,8 @@
  */
 const fr: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'Accueil',
-  'tabs.library': 'Bibliothèque',
+  'tabs.play': 'Lecture',
+  'tabs.playlist': 'Playlist',
   'tabs.settings': 'Paramètres',
   'tabs.addQuote': 'Ajouter une citation',
 
@@ -26,7 +26,7 @@ const fr: Record<string, string> = {
   'probability.balanced': 'Équilibré entre sources et citations.',
   'probability.favorProlific': 'Légère préférence pour les sources prolifiques.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Lavage de Cerveau par Citations',
   'home.loading': 'Chargement de vos citations...',
   'home.errorTitle': 'Échec du chargement',
@@ -35,7 +35,7 @@ const fr: Record<string, string> = {
   'home.nextIn': 'Suivante dans {{n}}s',
   'home.stopPlayback': 'Arrêter la lecture',
   'home.startPlayback': 'Démarrer la lecture',
-  'home.selectQuotes': 'Sélectionnez des citations dans la Bibliothèque pour commencer',
+  'home.selectQuotes': 'Sélectionnez des citations dans la Playlist pour commencer',
   'home.startPlaylistCTA': 'Lancer la lecture de la playlist !',
   'home.stopPlaybackCTA': 'Appuyez pour arrêter la lecture',
   'home.quoteFrequency': 'Fréquence des Citations',
@@ -65,9 +65,9 @@ const fr: Record<string, string> = {
   'home.aboutQuote': '« Ce que nous entendons répétitivement, nous finissons par le croire »',
   'home.currentPlaylist': 'Playlist Actuelle',
   'home.noQuotesInPlaylist': 'Aucune citation dans la playlist',
-  'home.goToLibraryMsg': 'Allez dans la Bibliothèque pour ajouter des citations à votre playlist',
-  'home.goToLibrary': 'Aller à la Bibliothèque',
-  'home.tapLibraryHint': 'Appuyez sur Bibliothèque pour choisir des citations !',
+  'home.goToPlaylistMsg': 'Allez dans la Playlist pour ajouter des citations',
+  'home.goToPlaylist': 'Aller à la Playlist',
+  'home.tapPlaylistHint': 'Appuyez sur Playlist pour choisir des citations !',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} correspondances',
@@ -77,8 +77,8 @@ const fr: Record<string, string> = {
   'source.clear': 'Effacer',
   'source.deleteSource': 'Supprimer la Source',
 
-  // Library Screen
-  'library.loading': 'Chargement de la bibliothèque...',
+  // Playlist Screen
+  'library.loading': 'Chargement de la playlist...',
   'library.searchPlaceholder': 'Source, tags ou mots-clés',
   'library.tags': 'Tags',
   'library.sourcesTapToSearch': 'Sources (appuyez pour chercher)',
@@ -119,14 +119,14 @@ const fr: Record<string, string> = {
   'settings.language': 'Langue',
   'settings.languageDesc': 'Langue d\'affichage de l\'application',
   'settings.quoteDisplayDuration': 'Durée d\'Affichage des Citations',
-  'settings.quoteDisplayDurationDesc': 'Combien de temps la citation actuelle doit-elle rester visible sur l\'écran d\'accueil ?',
+  'settings.quoteDisplayDurationDesc': 'Combien de temps la citation actuelle doit-elle rester visible sur l\'écran de lecture ?',
   'settings.seconds': 'secondes',
   'settings.displayDurationPreview': 'La citation sera visible pendant {{n}} secondes après la lecture',
   'settings.audioOptions': 'Options Audio',
   'settings.readSourceAloud': 'Lire la Source à Voix Haute',
   'settings.readSourceAloudDesc': 'Après la lecture d\'une citation, lire également le nom de la source',
   'settings.debugMode': 'Mode Débogage',
-  'settings.debugModeDesc': 'Afficher les indicateurs techniques comme le compte à rebours sur l\'écran d\'accueil',
+  'settings.debugModeDesc': 'Afficher les indicateurs techniques comme le compte à rebours sur l\'écran de lecture',
   'settings.randomnessDistribution': 'Distribution Aléatoire',
   'settings.adjustRandomness': 'Ajuster la sélection aléatoire des citations',
   'settings.sourceWeighted': 'Pondéré par source',
@@ -220,7 +220,7 @@ const fr: Record<string, string> = {
   'addQuote.noQuotes': 'Pas de Citations',
   'addQuote.enterAtLeastOne': 'Veuillez entrer au moins une citation',
   'addQuote.addedToPlaylist': 'Ajouté à la Playlist',
-  'addQuote.savedToPlaylistMsg': '{{count}} enregistré et ajouté à la playlist !\n\nRappel : Allez dans la Bibliothèque pour sauvegarder les changements de la playlist.',
+  'addQuote.savedToPlaylistMsg': '{{count}} enregistré et ajouté à la playlist !\n\nRappel : Allez dans la Playlist pour sauvegarder les changements.',
   'addQuote.saveError': 'Échec de l\'enregistrement de la citation : {{error}}',
   'addQuote.tagError': 'Échec de la création du tag : {{error}}',
   'addQuote.clipboardEmpty': 'Presse-papiers Vide',

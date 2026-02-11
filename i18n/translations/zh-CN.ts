@@ -3,8 +3,8 @@
  */
 const zhCN: Record<string, string> = {
   // Tab labels
-  'tabs.home': '首页',
-  'tabs.library': '资料库',
+  'tabs.play': '播放',
+  'tabs.playlist': '播放列表',
   'tabs.settings': '设置',
   'tabs.addQuote': '添加新语录',
 
@@ -26,7 +26,7 @@ const zhCN: Record<string, string> = {
   'probability.balanced': '在来源和语录之间保持平衡。',
   'probability.favorProlific': '稍微偏向语录较多的来源。',
 
-  // Home Screen
+  // Play Screen
   'home.title': '语录洗脑',
   'home.loading': '正在加载您的语录...',
   'home.errorTitle': '加载失败',
@@ -35,7 +35,7 @@ const zhCN: Record<string, string> = {
   'home.nextIn': '下一条 {{n}}秒',
   'home.stopPlayback': '停止播放',
   'home.startPlayback': '开始播放',
-  'home.selectQuotes': '在资料库中选择语录以开始',
+  'home.selectQuotes': '在播放列表中选择语录以开始',
   'home.startPlaylistCTA': '开始播放播放列表！',
   'home.stopPlaybackCTA': '点击停止播放',
   'home.quoteFrequency': '语录频率',
@@ -65,9 +65,9 @@ const zhCN: Record<string, string> = {
   'home.aboutQuote': '"我们反复听到的，终将成为我们相信的"',
   'home.currentPlaylist': '当前播放列表',
   'home.noQuotesInPlaylist': '播放列表中没有语录',
-  'home.goToLibraryMsg': '前往资料库将语录添加到播放列表',
-  'home.goToLibrary': '前往资料库',
-  'home.tapLibraryHint': '请先点击资料库选择语录！',
+  'home.goToPlaylistMsg': '前往播放列表将语录添加',
+  'home.goToPlaylist': '前往播放列表',
+  'home.tapPlaylistHint': '请先点击播放列表选择语录！',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 匹配',
@@ -77,8 +77,8 @@ const zhCN: Record<string, string> = {
   'source.clear': '清除',
   'source.deleteSource': '删除来源',
 
-  // Library Screen
-  'library.loading': '正在加载资料库...',
+  // Playlist Screen
+  'library.loading': '正在加载播放列表...',
   'library.searchPlaceholder': '来源、标签或关键词',
   'library.tags': '标签',
   'library.sourcesTapToSearch': '来源（点击搜索）',
@@ -119,14 +119,14 @@ const zhCN: Record<string, string> = {
   'settings.language': '语言',
   'settings.languageDesc': '应用显示语言',
   'settings.quoteDisplayDuration': '语录显示时长',
-  'settings.quoteDisplayDurationDesc': '当前语录在首页显示多长时间？',
+  'settings.quoteDisplayDurationDesc': '当前语录在播放页面显示多长时间？',
   'settings.seconds': '秒',
   'settings.displayDurationPreview': '语录播放后将显示 {{n}} 秒',
   'settings.audioOptions': '音频选项',
   'settings.readSourceAloud': '朗读来源',
   'settings.readSourceAloudDesc': '播放语录后，同时朗读来源名称',
   'settings.debugMode': '调试模式',
-  'settings.debugModeDesc': '在首页显示倒计时等技术指标',
+  'settings.debugModeDesc': '在播放页面显示倒计时等技术指标',
   'settings.randomnessDistribution': '随机分布',
   'settings.adjustRandomness': '调整语录的随机选择方式',
   'settings.sourceWeighted': '按来源加权',
@@ -220,7 +220,7 @@ const zhCN: Record<string, string> = {
   'addQuote.noQuotes': '无语录',
   'addQuote.enterAtLeastOne': '请至少输入一条语录',
   'addQuote.addedToPlaylist': '已添加到播放列表',
-  'addQuote.savedToPlaylistMsg': '{{count}} 已保存并添加到播放列表！\n\n提醒：前往资料库保存播放列表更改。',
+  'addQuote.savedToPlaylistMsg': '{{count}} 已保存并添加到播放列表！\n\n提醒：前往播放列表保存更改。',
   'addQuote.saveError': '保存语录失败：{{error}}',
   'addQuote.tagError': '创建标签失败：{{error}}',
   'addQuote.clipboardEmpty': '剪贴板为空',

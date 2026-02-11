@@ -3,8 +3,8 @@
  */
 const pt: Record<string, string> = {
   // Tab labels
-  'tabs.home': 'Início',
-  'tabs.library': 'Biblioteca',
+  'tabs.play': 'Reproduzir',
+  'tabs.playlist': 'Playlist',
   'tabs.settings': 'Configurações',
   'tabs.addQuote': 'Adicionar nova citação',
 
@@ -26,7 +26,7 @@ const pt: Record<string, string> = {
   'probability.balanced': 'Equilibrado entre fontes e citações.',
   'probability.favorProlific': 'Favorecendo levemente fontes prolíficas.',
 
-  // Home Screen
+  // Play Screen
   'home.title': 'Lavagem Cerebral por Citações',
   'home.loading': 'Carregando suas citações...',
   'home.errorTitle': 'Falha ao carregar',
@@ -35,7 +35,7 @@ const pt: Record<string, string> = {
   'home.nextIn': 'Próxima em {{n}}s',
   'home.stopPlayback': 'Parar reprodução',
   'home.startPlayback': 'Iniciar reprodução',
-  'home.selectQuotes': 'Selecione citações na Biblioteca para começar',
+  'home.selectQuotes': 'Selecione citações na Playlist para começar',
   'home.startPlaylistCTA': 'Comece a reproduzir a playlist!',
   'home.stopPlaybackCTA': 'Toque para parar a reprodução',
   'home.quoteFrequency': 'Frequência de Citações',
@@ -65,9 +65,9 @@ const pt: Record<string, string> = {
   'home.aboutQuote': '"O que ouvimos repetidamente, eventualmente acreditamos"',
   'home.currentPlaylist': 'Playlist Atual',
   'home.noQuotesInPlaylist': 'Nenhuma citação na playlist',
-  'home.goToLibraryMsg': 'Vá para a Biblioteca para adicionar citações à sua playlist',
-  'home.goToLibrary': 'Ir para Biblioteca',
-  'home.tapLibraryHint': 'Toque em Biblioteca para selecionar citações!',
+  'home.goToPlaylistMsg': 'Vá para a Playlist para adicionar citações',
+  'home.goToPlaylist': 'Ir para Playlist',
+  'home.tapPlaylistHint': 'Toque em Playlist para selecionar citações!',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} correspondências',
@@ -77,8 +77,8 @@ const pt: Record<string, string> = {
   'source.clear': 'Limpar',
   'source.deleteSource': 'Excluir Fonte',
 
-  // Library Screen
-  'library.loading': 'Carregando biblioteca...',
+  // Playlist Screen
+  'library.loading': 'Carregando playlist...',
   'library.searchPlaceholder': 'Fonte, tags ou palavras-chave',
   'library.tags': 'Tags',
   'library.sourcesTapToSearch': 'Fontes (toque para pesquisar)',
@@ -119,14 +119,14 @@ const pt: Record<string, string> = {
   'settings.language': 'Idioma',
   'settings.languageDesc': 'Idioma de exibição do app',
   'settings.quoteDisplayDuration': 'Duração de Exibição da Citação',
-  'settings.quoteDisplayDurationDesc': 'Por quanto tempo a citação atual deve permanecer visível na tela inicial?',
+  'settings.quoteDisplayDurationDesc': 'Por quanto tempo a citação atual deve permanecer visível na tela de reprodução?',
   'settings.seconds': 'segundos',
   'settings.displayDurationPreview': 'A citação ficará visível por {{n}} segundos após a reprodução',
   'settings.audioOptions': 'Opções de Áudio',
   'settings.readSourceAloud': 'Ler Fonte em Voz Alta',
   'settings.readSourceAloudDesc': 'Após reproduzir uma citação, também ler o nome da fonte',
   'settings.debugMode': 'Modo de Depuração',
-  'settings.debugModeDesc': 'Mostrar indicadores técnicos como o temporizador na tela inicial',
+  'settings.debugModeDesc': 'Mostrar indicadores técnicos como o temporizador na tela de reprodução',
   'settings.randomnessDistribution': 'Distribuição Aleatória',
   'settings.adjustRandomness': 'Ajustar como as citações são selecionadas aleatoriamente',
   'settings.sourceWeighted': 'Ponderado por fonte',
@@ -220,7 +220,7 @@ const pt: Record<string, string> = {
   'addQuote.noQuotes': 'Sem Citações',
   'addQuote.enterAtLeastOne': 'Por favor, digite pelo menos uma citação',
   'addQuote.addedToPlaylist': 'Adicionado à Playlist',
-  'addQuote.savedToPlaylistMsg': '{{count}} salvo e adicionado à playlist!\n\nLembrete: Vá para a Biblioteca para salvar as alterações da playlist.',
+  'addQuote.savedToPlaylistMsg': '{{count}} salvo e adicionado à playlist!\n\nLembrete: Vá para a Playlist para salvar as alterações.',
   'addQuote.saveError': 'Falha ao salvar citação: {{error}}',
   'addQuote.tagError': 'Falha ao criar tag: {{error}}',
   'addQuote.clipboardEmpty': 'Área de Transferência Vazia',
