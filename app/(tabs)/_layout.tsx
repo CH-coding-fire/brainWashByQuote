@@ -1,12 +1,12 @@
 /**
  * Tab Navigation Layout
- * Includes Play, Playlist, Settings tabs with FAB for adding quotes
+ * Includes Play, Add Quote, Playlist, Settings tabs
  * Properly handles safe areas for system UI
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View, TouchableOpacity, Platform, Text } from 'react-native';
-import { Tabs, router } from 'expo-router';
+import { Animated, Dimensions, StyleSheet, View, Platform, Text } from 'react-native';
+import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BorderRadius, FontSizes, FontWeights, Spacing, Shadows } from '@/constants/theme';
@@ -79,8 +79,14 @@ export default function TabLayout() {
   
   // Tab bar base height (without safe area)
   const TAB_BAR_BASE_HEIGHT = 60;
-  // Total height including safe area for FAB positioning
+  // Total height including safe area
   const totalTabBarHeight = TAB_BAR_BASE_HEIGHT + bottomInset;
+  
+  // Calculate tooltip position for Library tab (3rd of 4 tabs)
+  const screenWidth = Dimensions.get('window').width;
+  const TOOLTIP_MAX_WIDTH = 260;
+  const libraryTabCenterX = screenWidth * 2.5 / 4;
+  const tooltipLeft = Math.max(Spacing.md, Math.min(screenWidth - TOOLTIP_MAX_WIDTH - Spacing.md, libraryTabCenterX - TOOLTIP_MAX_WIDTH / 2));
   
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -124,6 +130,17 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
+          name="add-quote"
+          options={{
+            title: t('addQuote.title'),
+            headerShown: false,
+            unmountOnBlur: true,
+            tabBarIcon: ({ color }) => (
+              <MaterialIcons name="add-circle-outline" size={24} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="library"
           options={{
             title: t('tabs.playlist'),
@@ -160,6 +177,7 @@ export default function TabLayout() {
             {
               bottom: totalTabBarHeight + Spacing.sm,
               opacity: tooltipOpacity,
+              left: tooltipLeft,
             },
           ]}
           pointerEvents="none"
@@ -175,23 +193,6 @@ export default function TabLayout() {
         </Animated.View>
       )}
       
-      {/* Floating Action Button - positioned above tab bar */}
-      <TouchableOpacity
-        style={[
-          styles.fab,
-          { 
-            backgroundColor: colors.primary,
-            bottom: totalTabBarHeight + Spacing.md,
-          },
-          Shadows.lg,
-        ]}
-        onPress={() => router.push('/add-quote')}
-        activeOpacity={0.8}
-        accessibilityLabel={t('tabs.addQuote')}
-        accessibilityRole="button"
-      >
-        <MaterialIcons name="add" size={28} color="#FFFFFF" />
-      </TouchableOpacity>
     </View>
   );
 }
@@ -200,19 +201,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  fab: {
-    position: 'absolute',
-    right: Spacing.lg,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 100,
-  },
   tooltipContainer: {
     position: 'absolute',
-    alignSelf: 'center',
     alignItems: 'center',
     zIndex: 200,
   },

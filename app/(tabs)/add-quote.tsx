@@ -275,11 +275,11 @@ export default function AddQuoteScreen() {
         Alert.alert(
           t('addQuote.addedToPlaylist'),
           t('addQuote.savedToPlaylistMsg', { count: countText }),
-          [{ text: 'OK', onPress: () => router.back() }]
+          [{ text: 'OK', onPress: () => router.navigate('/(tabs)/library') }]
         );
       } else {
         console.log(`${quotesToSave.length} quote(s) saved successfully`);
-        router.back();
+        router.navigate('/(tabs)/library');
       }
     } catch (error: any) {
       console.error('Save quote error:', error);
@@ -365,17 +365,10 @@ export default function AddQuoteScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Header */}
-        <View style={[styles.header, { borderBottomColor: colors.border }]}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <MaterialIcons name="close" size={24} color={colors.text} />
-          </TouchableOpacity>
+        <View style={styles.header}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('addQuote.title')}
           </Text>
-          <View style={{ width: 24 }} />
         </View>
         
         <ScrollView
@@ -998,11 +991,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
   },
   header: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
   },
   headerTitle: {
     fontSize: FontSizes.lg,
