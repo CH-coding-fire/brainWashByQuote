@@ -76,12 +76,14 @@ export default function AddQuoteScreen() {
   const [uploadedFileUri, setUploadedFileUri] = useState<string | null>(null);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [addToPlaylist, setAddToPlaylist] = useState(false);
+  const [showQuoteInput, setShowQuoteInput] = useState(true);
   
   const {
     control,
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<QuoteFormData>({
     resolver: zodResolver(quoteSchema),
@@ -101,16 +103,21 @@ export default function AddQuoteScreen() {
   }, [content]);
   
   // Total quotes = locked quotes + quotes in current content (split by /)
-  const isMultiQuoteMode = lockedQuotes.length > 0 || currentContentQuotes.length > 1;
   const totalQuoteCount = lockedQuotes.length + Math.max(currentContentQuotes.length, content?.trim() ? 1 : 0);
+  const isMultiQuoteMode = totalQuoteCount > 1;
   
-  // Lock current quote(s) and clear input for new one
+  // Progressive form enablement states
+  const isSourceFilled = !!sourceValue?.trim();
+  const hasQuoteContent = !!content?.trim() || lockedQuotes.length > 0;
+  
+  // Lock current quote(s) and hide input until user clicks "Add another"
   const handleLockQuote = () => {
     if (!content?.trim()) return;
     // Split by "//" and add all to locked quotes
     const quotesToLock = content.split('//').map(q => q.trim()).filter(q => q.length > 0);
     setLockedQuotes([...lockedQuotes, ...quotesToLock]);
     setValue('content', '');
+    setShowQuoteInput(false);
   };
   
   // Delete a locked quote
@@ -118,6 +125,16 @@ export default function AddQuoteScreen() {
     const newLocked = [...lockedQuotes];
     newLocked.splice(index, 1);
     setLockedQuotes(newLocked);
+  };
+  
+  // Edit a locked quote: move it back to the input for editing
+  const handleEditLockedQuote = (index: number) => {
+    const quoteToEdit = lockedQuotes[index];
+    const newLocked = [...lockedQuotes];
+    newLocked.splice(index, 1);
+    setLockedQuotes(newLocked);
+    setValue('content', quoteToEdit);
+    setShowQuoteInput(true);
   };
   
   // Force TTS mode when in multi-quote mode
@@ -241,6 +258,25 @@ export default function AddQuoteScreen() {
     }
   };
   
+  // Reset all form state back to initial
+  const resetForm = () => {
+    reset({ source: '', content: '' });
+    setAudioType('tts');
+    setSelectedLanguage('en-US');
+    setSelectedTags([]);
+    setNewTagText('');
+    setShowTagInput(false);
+    setIsTesting(false);
+    setShowSourceSuggestions(false);
+    setShowAllSources(false);
+    setLockedQuotes([]);
+    setUploadedFileUri(null);
+    setUploadedFileName(null);
+    setAddToPlaylist(false);
+    setShowQuoteInput(true);
+    recorder.reset();
+  };
+
   const saveQuotes = async (data: QuoteFormData, quotesToSave: string[]) => {
     const hasMultiple = quotesToSave.length > 1;
     
@@ -265,6 +301,9 @@ export default function AddQuoteScreen() {
         });
         savedQuoteIds.push(savedQuote.id);
       }
+      
+      // Reset form state after successful save
+      resetForm();
       
       // Add to playlist if checkbox is checked
       if (addToPlaylist) {
@@ -395,11 +434,6 @@ export default function AddQuoteScreen() {
                       }}
                       onBlur={() => {
                         onBlur();
-                        // Delay hiding suggestions to allow tap to register
-                        setTimeout(() => {
-                          setShowSourceSuggestions(false);
-                          setShowAllSources(false);
-                        }, 200);
                       }}
                       onFocus={() => {
                         if (value?.length > 0) {
@@ -437,29 +471,33 @@ export default function AddQuoteScreen() {
                 <Text style={[styles.suggestionsLabel, { color: colors.textSecondary }]}>
                   {showAllSources ? t('addQuote.selectSource') : t('addQuote.existingSources')}
                 </Text>
-                <ScrollView style={styles.suggestionsList} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-                  {sourceSuggestions.slice(0, showAllSources ? 10 : 5).map(source => (
-                    <TouchableOpacity
-                      key={source}
-                      style={[styles.suggestionItem, { borderBottomColor: colors.border }]}
-                      onPress={() => {
-                        setValue('source', source);
-                        setShowSourceSuggestions(false);
-                        setShowAllSources(false);
-                      }}
-                    >
-                      <MaterialIcons name="person" size={16} color={colors.primary} />
-                      <Text style={[styles.suggestionText, { color: colors.text }]} numberOfLines={1}>
-                        {source}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
+                {sourceSuggestions.slice(0, showAllSources ? 20 : 10).map(source => (
+                  <TouchableOpacity
+                    key={source}
+                    style={[styles.suggestionItem, { borderBottomColor: colors.border }]}
+                    onPress={() => {
+                      setValue('source', source);
+                      setShowSourceSuggestions(false);
+                      setShowAllSources(false);
+                    }}
+                  >
+                    <MaterialIcons name="person" size={16} color={colors.primary} />
+                    <Text style={[styles.suggestionText, { color: colors.text }]} numberOfLines={1}>
+                      {source}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             )}
+            
+            {/* Source helper text */}
+            <Text style={[styles.sourceHelperText, { color: colors.textSecondary }]}>
+              {t('addQuote.sourceHelperText')}
+            </Text>
           </View>
           
-          {/* Quote Content */}
+          {/* Quote Content - disabled until source is filled */}
+          <View style={!isSourceFilled ? styles.disabledSection : undefined} pointerEvents={isSourceFilled ? 'auto' : 'none'}>
           <View style={styles.quoteInputContainer}>
             <View style={styles.quoteInputHeader}>
               <Text style={[styles.quoteInputLabel, { color: colors.text }]}>
@@ -533,43 +571,98 @@ export default function AddQuoteScreen() {
                     <Text style={[styles.lockedQuoteText, { color: colors.text }]} numberOfLines={2}>
                       {quote}
                     </Text>
-                    <TouchableOpacity
-                      onPress={() => handleDeleteLockedQuote(index)}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    >
-                      <MaterialIcons name="close" size={18} color={colors.textSecondary} />
-                    </TouchableOpacity>
+                    <View style={styles.lockedQuoteActions}>
+                      <TouchableOpacity
+                        onPress={() => handleEditLockedQuote(index)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <MaterialIcons name="edit" size={18} color={colors.primary} />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => handleDeleteLockedQuote(index)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        disabled={lockedQuotes.length <= 1}
+                        style={lockedQuotes.length <= 1 ? { opacity: 0.3 } : undefined}
+                      >
+                        <MaterialIcons name="close" size={18} color={lockedQuotes.length <= 1 ? colors.textTertiary : colors.textSecondary} />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 ))}
               </View>
             )}
             
-            {/* Active Quote Input */}
-            <Controller
-              control={control}
-              name="content"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  placeholder={lockedQuotes.length > 0 ? t('addQuote.quotePlaceholderMulti') : t('addQuote.quotePlaceholderSingle')}
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.content?.message}
-                  multiline
-                  numberOfLines={lockedQuotes.length > 0 ? 3 : 4}
+            {/* Active Quote Input - hidden after locking until user clicks "Add another" */}
+            {showQuoteInput && (
+              <>
+                {/* Dismiss button for the additional quote input */}
+                {lockedQuotes.length > 0 && (
+                  <View style={styles.quoteInputDismissRow}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setValue('content', '');
+                        setShowQuoteInput(false);
+                      }}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      style={styles.quoteInputDismissButton}
+                    >
+                      <MaterialIcons name="close" size={18} color={colors.textSecondary} />
+                    </TouchableOpacity>
+                  </View>
+                )}
+                <Controller
+                  control={control}
+                  name="content"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <Input
+                      placeholder={lockedQuotes.length > 0 ? t('addQuote.quotePlaceholderMulti') : t('addQuote.quotePlaceholderSingle')}
+                      value={value}
+                      onChangeText={onChange}
+                      onBlur={onBlur}
+                      error={errors.content?.message}
+                      multiline
+                      numberOfLines={lockedQuotes.length > 0 ? 3 : 4}
+                    />
+                  )}
                 />
-              )}
-            />
+                
+                {/* Lock Quote Button */}
+                {content?.trim() && (
+                  <TouchableOpacity
+                    style={[styles.lockQuoteButton, { backgroundColor: colors.primaryLight }]}
+                    onPress={handleLockQuote}
+                  >
+                    <MaterialIcons name="lock" size={18} color={colors.primary} />
+                    <Text style={[styles.lockQuoteButtonText, { color: colors.primary }]}>
+                      {t('addQuote.lockQuote')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
             
-            {/* Lock & Add More Button */}
-            {content?.trim() && (
+            {/* Add Another Quote Button - appears after locking when input is hidden */}
+            {lockedQuotes.length > 0 && !showQuoteInput && (
               <TouchableOpacity
-                style={[styles.lockQuoteButton, { backgroundColor: colors.primaryLight }]}
-                onPress={handleLockQuote}
+                style={[
+                  styles.lockQuoteButton,
+                  { backgroundColor: audioType === 'recording' ? colors.border : colors.primaryLight },
+                ]}
+                onPress={() => {
+                  setShowQuoteInput(true);
+                }}
+                disabled={audioType === 'recording'}
               >
-                <MaterialIcons name="add-circle-outline" size={18} color={colors.primary} />
-                <Text style={[styles.lockQuoteButtonText, { color: colors.primary }]}>
-                  {t('addQuote.lockAndAdd')}
+                <MaterialIcons 
+                  name="add-circle-outline" 
+                  size={18} 
+                  color={audioType === 'recording' ? colors.textSecondary : colors.primary} 
+                />
+                <Text style={[
+                  styles.lockQuoteButtonText, 
+                  { color: audioType === 'recording' ? colors.textSecondary : colors.primary },
+                ]}>
+                  {audioType === 'recording' ? t('addQuote.recordSingleOnly') : t('addQuote.addAnother')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -581,7 +674,10 @@ export default function AddQuoteScreen() {
               </Text>
             )}
           </View>
+          </View>
           
+          {/* Audio, Tags, Playlist, Save - disabled until quote content exists */}
+          <View style={!hasQuoteContent ? styles.disabledSection : undefined} pointerEvents={hasQuoteContent ? 'auto' : 'none'}>
           {/* Audio Type Selection */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -934,6 +1030,7 @@ export default function AddQuoteScreen() {
           />
           
           <View style={styles.bottomSpacer} />
+          </View>
         </ScrollView>
         
         {/* Language Selection Modal */}
@@ -1063,6 +1160,19 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     marginRight: Spacing.sm,
   },
+  lockedQuoteActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  quoteInputDismissRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: Spacing.xs,
+  },
+  quoteInputDismissButton: {
+    padding: Spacing.xs,
+  },
   lockQuoteButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1087,9 +1197,16 @@ const styles = StyleSheet.create({
     marginTop: Spacing.sm,
     fontStyle: 'italic',
   },
+  disabledSection: {
+    opacity: 0.2,
+  },
+  sourceHelperText: {
+    fontSize: FontSizes.xs,
+    fontStyle: 'italic',
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.sm,
+  },
   sourceInputContainer: {
-    position: 'relative',
-    zIndex: 10,
   },
   sourceInputRow: {
     flexDirection: 'row',
@@ -1109,15 +1226,10 @@ const styles = StyleSheet.create({
     marginTop: 24, // Align with input field (accounting for label)
   },
   suggestionsDropdown: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
     borderWidth: 1,
     borderRadius: BorderRadius.md,
     marginTop: -Spacing.sm,
-    maxHeight: 180,
-    zIndex: 100,
+    marginBottom: Spacing.sm,
   },
   suggestionsLabel: {
     fontSize: FontSizes.xs,
@@ -1126,9 +1238,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.xs,
     textTransform: 'uppercase',
-  },
-  suggestionsList: {
-    maxHeight: 150,
   },
   suggestionItem: {
     flexDirection: 'row',

@@ -341,14 +341,14 @@ export default function SettingsScreen() {
         </Text>
         
         <Slider
-          value={localProbability}
-          onValueChange={handleProbabilityChange}
-          onSlidingComplete={handleProbabilityComplete}
+          value={1 - localProbability}
+          onValueChange={(v) => handleProbabilityChange(1 - v)}
+          onSlidingComplete={(v) => handleProbabilityComplete(1 - v)}
           minimumValue={0}
           maximumValue={1}
           step={0.1}
-          leftLabel={t('settings.sourceWeighted')}
-          rightLabel={t('settings.quoteWeighted')}
+          leftLabel={t('settings.quoteWeighted')}
+          rightLabel={t('settings.sourceWeighted')}
         />
         
         <View style={[styles.probabilityInfo, { backgroundColor: colors.primaryLight }]}>

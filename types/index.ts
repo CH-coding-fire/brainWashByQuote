@@ -124,7 +124,7 @@ import { DEFAULT_QUOTES, DEFAULT_TAGS } from './defaultQuotes';
 export const DEFAULT_SETTINGS: Settings = {
   frequencyValue: 10,
   frequencyUnit: 'seconds',
-  probabilityBalance: 0, // Default to source-weighted (Extreme A)
+  probabilityBalance: 1, // Default to quote-weighted
   colorMode: 'mentalHealth',
   quoteDisplayDuration: 30, // Show quote for 30 seconds by default
   readSourceAfterQuote: false, // Don't read source by default
