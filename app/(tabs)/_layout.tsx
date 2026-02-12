@@ -4,15 +4,15 @@
  * Properly handles safe areas for system UI
  */
 
-import React, { useEffect, useRef } from 'react';
-import { Animated, Dimensions, StyleSheet, View, Platform, Text } from 'react-native';
-import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { BorderRadius, FontSizes, FontWeights, Spacing, Shadows } from '@/constants/theme';
+import { BorderRadius, FontSizes, FontWeights, Shadows, Spacing } from '@/constants/theme';
 import { useColors } from '@/hooks/useColors';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useAppStore } from '@/store/useAppStore';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Tabs } from 'expo-router';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
   const colors = useColors();
@@ -100,7 +100,7 @@ export default function TabLayout() {
             borderTopWidth: StyleSheet.hairlineWidth,
             height: totalTabBarHeight,
             paddingBottom: bottomInset,
-            paddingTop: 8,
+            paddingTop: 0,
           },
           tabBarItemStyle: {
             paddingVertical: 4,
