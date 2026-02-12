@@ -400,7 +400,7 @@ export default function AddQuoteScreen() {
   return (
     <View style={[styles.safeContainer, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
-        style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+        style={[styles.container, { paddingTop: insets.top }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {/* Header */}
