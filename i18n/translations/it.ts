@@ -69,6 +69,12 @@ const it: Record<string, string> = {
   'home.goToPlaylistMsg': 'Vai alla Playlist per aggiungere citazioni',
   'home.goToPlaylist': 'Vai alla Playlist',
   'home.tapPlaylistHint': 'Tocca Playlist per selezionare le citazioni!',
+  'home.tutorialTitle': 'Video Tutorial',
+  'home.tutorialBeginnerTitle': 'Per i Principianti',
+  'home.tutorialBeginnerDesc': 'Impara le basi di Lavaggio del Cervello con Citazioni',
+  'home.tutorialAdvancedTitle': 'Per Utenti Avanzati',
+  'home.tutorialAdvancedDesc': 'Scopri suggerimenti e funzionalità avanzate',
+  'home.watchVideo': 'Guarda il Video →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} corrispondenze',

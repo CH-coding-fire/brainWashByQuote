@@ -69,6 +69,12 @@ const en = {
   'home.goToPlaylistMsg': 'Go to Playlist to add quotes',
   'home.goToPlaylist': 'Go to Playlist',
   'home.tapPlaylistHint': 'Tap Playlist to select quotes first!',
+  'home.tutorialTitle': 'Tutorial Videos',
+  'home.tutorialBeginnerTitle': 'For First-Time Users',
+  'home.tutorialBeginnerDesc': 'Learn the basics of using Brainwashed By Quote',
+  'home.tutorialAdvancedTitle': 'For Advanced Users',
+  'home.tutorialAdvancedDesc': 'Discover advanced tips and features',
+  'home.watchVideo': 'Watch Video →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} matched',

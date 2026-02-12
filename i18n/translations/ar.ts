@@ -69,6 +69,12 @@ const ar: Record<string, string> = {
   'home.goToPlaylistMsg': 'اذهب إلى قائمة التشغيل لإضافة اقتباسات',
   'home.goToPlaylist': 'الذهاب إلى قائمة التشغيل',
   'home.tapPlaylistHint': 'اضغط على قائمة التشغيل لاختيار اقتباسات أولاً!',
+  'home.tutorialTitle': 'فيديوهات تعليمية',
+  'home.tutorialBeginnerTitle': 'للمستخدمين الجدد',
+  'home.tutorialBeginnerDesc': 'تعلّم أساسيات استخدام غسيل الدماغ بالاقتباسات',
+  'home.tutorialAdvancedTitle': 'للمستخدمين المتقدمين',
+  'home.tutorialAdvancedDesc': 'اكتشف النصائح والميزات المتقدمة',
+  'home.watchVideo': 'شاهد الفيديو →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} مطابقة',

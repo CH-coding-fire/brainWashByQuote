@@ -69,6 +69,12 @@ const ru: Record<string, string> = {
   'home.goToPlaylistMsg': 'Перейдите в Плейлист, чтобы добавить цитаты',
   'home.goToPlaylist': 'В Плейлист',
   'home.tapPlaylistHint': 'Нажмите Плейлист, чтобы выбрать цитаты!',
+  'home.tutorialTitle': 'Обучающие Видео',
+  'home.tutorialBeginnerTitle': 'Для Начинающих',
+  'home.tutorialBeginnerDesc': 'Изучите основы использования Промывки Мозгов Цитатами',
+  'home.tutorialAdvancedTitle': 'Для Продвинутых',
+  'home.tutorialAdvancedDesc': 'Откройте для себя продвинутые советы и функции',
+  'home.watchVideo': 'Смотреть Видео →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} совпадений',

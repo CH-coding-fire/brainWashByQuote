@@ -65,6 +65,12 @@ const ja: Record<string, string> = {
   'home.goToPlaylistMsg': 'プレイリストで名言を追加',
   'home.goToPlaylist': 'プレイリストへ',
   'home.tapPlaylistHint': 'プレイリストをタップして名言を選んでください！',
+  'home.tutorialTitle': 'チュートリアル動画',
+  'home.tutorialBeginnerTitle': '初めての方へ',
+  'home.tutorialBeginnerDesc': '名言で洗脳の基本的な使い方を学ぶ',
+  'home.tutorialAdvancedTitle': '上級者向け',
+  'home.tutorialAdvancedDesc': '高度なヒントと機能を発見する',
+  'home.watchVideo': '動画を見る →',
 
   'source.nMatched': '{{match}}/{{total}} 一致',
   'source.nQuotes': '{{n}} 件の名言',

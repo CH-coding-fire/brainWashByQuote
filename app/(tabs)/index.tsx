@@ -23,6 +23,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
     Animated,
     FlatList,
+    Linking,
     Modal,
     StyleSheet,
     Text,
@@ -499,6 +500,58 @@ export default function HomeScreen() {
         </View>
       </Card>
       
+      {/* Tutorial Videos Section */}
+      <Card style={styles.aboutCard}>
+        <View style={styles.aboutHeader}>
+          <View style={[styles.aboutIconContainer, { backgroundColor: colors.primaryLight }]}>
+            <MaterialIcons name="ondemand-video" size={24} color={colors.primary} />
+          </View>
+          <Text style={[styles.aboutTitle, { color: colors.text }]}>
+            {t('home.tutorialTitle')}
+          </Text>
+        </View>
+
+        {/* Beginner Video */}
+        <TouchableOpacity
+          style={[styles.tutorialVideoItem, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          onPress={() => Linking.openURL('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1')}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.tutorialVideoIcon, { backgroundColor: colors.successLight }]}>
+            <MaterialIcons name="play-circle-outline" size={28} color={colors.success} />
+          </View>
+          <View style={styles.tutorialVideoContent}>
+            <Text style={[styles.tutorialVideoTitle, { color: colors.text }]}>
+              {t('home.tutorialBeginnerTitle')}
+            </Text>
+            <Text style={[styles.tutorialVideoDesc, { color: colors.textSecondary }]}>
+              {t('home.tutorialBeginnerDesc')}
+            </Text>
+          </View>
+          <MaterialIcons name="open-in-new" size={18} color={colors.textSecondary} />
+        </TouchableOpacity>
+
+        {/* Advanced Video */}
+        <TouchableOpacity
+          style={[styles.tutorialVideoItem, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          onPress={() => Linking.openURL('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1')}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.tutorialVideoIcon, { backgroundColor: colors.warningLight }]}>
+            <MaterialIcons name="star-outline" size={28} color={colors.warning} />
+          </View>
+          <View style={styles.tutorialVideoContent}>
+            <Text style={[styles.tutorialVideoTitle, { color: colors.text }]}>
+              {t('home.tutorialAdvancedTitle')}
+            </Text>
+            <Text style={[styles.tutorialVideoDesc, { color: colors.textSecondary }]}>
+              {t('home.tutorialAdvancedDesc')}
+            </Text>
+          </View>
+          <MaterialIcons name="open-in-new" size={18} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </Card>
+      
       {/* Playlist Modal */}
       <Modal
         visible={showPlaylistModal}
@@ -812,5 +865,34 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     marginLeft: Spacing.xs,
     flex: 1,
+  },
+  tutorialVideoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginTop: Spacing.sm,
+  },
+  tutorialVideoIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing.md,
+  },
+  tutorialVideoContent: {
+    flex: 1,
+    marginRight: Spacing.sm,
+  },
+  tutorialVideoTitle: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.semibold,
+    marginBottom: 2,
+  },
+  tutorialVideoDesc: {
+    fontSize: FontSizes.xs,
+    lineHeight: 18,
   },
 });

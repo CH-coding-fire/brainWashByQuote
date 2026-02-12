@@ -69,6 +69,12 @@ const yueHK: Record<string, string> = {
   'home.goToPlaylistMsg': '去播放清單將語錄加入',
   'home.goToPlaylist': '去播放清單',
   'home.tapPlaylistHint': '撳播放清單先揀語錄！',
+  'home.tutorialTitle': '教學影片',
+  'home.tutorialBeginnerTitle': '新手入門',
+  'home.tutorialBeginnerDesc': '學識語錄洗腦嘅基本用法',
+  'home.tutorialAdvancedTitle': '進階用戶',
+  'home.tutorialAdvancedDesc': '發掘進階技巧同功能',
+  'home.watchVideo': '睇影片 →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',

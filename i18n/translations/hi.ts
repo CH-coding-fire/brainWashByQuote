@@ -69,6 +69,12 @@ const hi: Record<string, string> = {
   'home.goToPlaylistMsg': 'उद्धरण जोड़ने के लिए प्लेलिस्ट जाएं',
   'home.goToPlaylist': 'प्लेलिस्ट जाएं',
   'home.tapPlaylistHint': 'पहले उद्धरण चुनने के लिए प्लेलिस्ट पर टैप करें!',
+  'home.tutorialTitle': 'ट्यूटोरियल वीडियो',
+  'home.tutorialBeginnerTitle': 'पहली बार उपयोग करने वालों के लिए',
+  'home.tutorialBeginnerDesc': 'उद्धरणों से ब्रेनवॉश की बुनियादी बातें सीखें',
+  'home.tutorialAdvancedTitle': 'उन्नत उपयोगकर्ताओं के लिए',
+  'home.tutorialAdvancedDesc': 'उन्नत सुझाव और सुविधाएं खोजें',
+  'home.watchVideo': 'वीडियो देखें →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} मिले',

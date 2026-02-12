@@ -69,6 +69,12 @@ const th: Record<string, string> = {
   'home.goToPlaylistMsg': 'ไปที่เพลย์ลิสต์เพื่อเพิ่มคำคม',
   'home.goToPlaylist': 'ไปเพลย์ลิสต์',
   'home.tapPlaylistHint': 'แตะเพลย์ลิสต์เพื่อเลือกคำคมก่อน!',
+  'home.tutorialTitle': 'วิดีโอสอนการใช้งาน',
+  'home.tutorialBeginnerTitle': 'สำหรับผู้ใช้ใหม่',
+  'home.tutorialBeginnerDesc': 'เรียนรู้พื้นฐานการใช้งานล้างสมองด้วยคำคม',
+  'home.tutorialAdvancedTitle': 'สำหรับผู้ใช้ขั้นสูง',
+  'home.tutorialAdvancedDesc': 'ค้นพบเคล็ดลับและฟีเจอร์ขั้นสูง',
+  'home.watchVideo': 'ดูวิดีโอ →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} ตรงกัน',

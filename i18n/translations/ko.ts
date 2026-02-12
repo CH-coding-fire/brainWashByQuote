@@ -65,6 +65,12 @@ const ko: Record<string, string> = {
   'home.goToPlaylistMsg': '재생 목록에서 명언을 추가하세요',
   'home.goToPlaylist': '재생 목록으로 이동',
   'home.tapPlaylistHint': '재생 목록을 눌러 명언을 먼저 선택하세요!',
+  'home.tutorialTitle': '튜토리얼 동영상',
+  'home.tutorialBeginnerTitle': '처음 사용하는 분',
+  'home.tutorialBeginnerDesc': '명언으로 세뇌의 기본 사용법을 배우세요',
+  'home.tutorialAdvancedTitle': '고급 사용자용',
+  'home.tutorialAdvancedDesc': '고급 팁과 기능을 발견하세요',
+  'home.watchVideo': '동영상 보기 →',
 
   'source.nMatched': '{{match}}/{{total}} 일치',
   'source.nQuotes': '{{n}}개의 명언',

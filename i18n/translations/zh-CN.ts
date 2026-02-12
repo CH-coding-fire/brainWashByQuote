@@ -69,6 +69,12 @@ const zhCN: Record<string, string> = {
   'home.goToPlaylistMsg': '前往播放列表将语录添加',
   'home.goToPlaylist': '前往播放列表',
   'home.tapPlaylistHint': '请先点击播放列表选择语录！',
+  'home.tutorialTitle': '教程视频',
+  'home.tutorialBeginnerTitle': '新手入门',
+  'home.tutorialBeginnerDesc': '学习语录洗脑的基本使用方法',
+  'home.tutorialAdvancedTitle': '进阶用户',
+  'home.tutorialAdvancedDesc': '发现高级技巧和功能',
+  'home.watchVideo': '观看视频 →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 匹配',

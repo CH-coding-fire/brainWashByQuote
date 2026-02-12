@@ -69,6 +69,12 @@ const vi: Record<string, string> = {
   'home.goToPlaylistMsg': 'Đến Danh sách phát để thêm trích dẫn',
   'home.goToPlaylist': 'Đến Danh sách phát',
   'home.tapPlaylistHint': 'Nhấn Danh sách phát để chọn trích dẫn trước!',
+  'home.tutorialTitle': 'Video Hướng Dẫn',
+  'home.tutorialBeginnerTitle': 'Cho Người Mới',
+  'home.tutorialBeginnerDesc': 'Tìm hiểu cách sử dụng cơ bản của Tẩy Não Bằng Trích Dẫn',
+  'home.tutorialAdvancedTitle': 'Cho Người Dùng Nâng Cao',
+  'home.tutorialAdvancedDesc': 'Khám phá các mẹo và tính năng nâng cao',
+  'home.watchVideo': 'Xem Video →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} khớp',

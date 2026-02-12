@@ -69,6 +69,12 @@ const zhTW: Record<string, string> = {
   'home.goToPlaylistMsg': '前往播放清單將語錄加入',
   'home.goToPlaylist': '前往播放清單',
   'home.tapPlaylistHint': '請先點選播放清單來選擇語錄！',
+  'home.tutorialTitle': '教學影片',
+  'home.tutorialBeginnerTitle': '新手入門',
+  'home.tutorialBeginnerDesc': '學習語錄洗腦的基本使用方法',
+  'home.tutorialAdvancedTitle': '進階用戶',
+  'home.tutorialAdvancedDesc': '發現進階技巧和功能',
+  'home.watchVideo': '觀看影片 →',
 
   // Source Accordion
   'source.nMatched': '{{match}}/{{total}} 符合',

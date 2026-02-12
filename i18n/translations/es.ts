@@ -65,6 +65,12 @@ const es: Record<string, string> = {
   'home.goToPlaylistMsg': 'Ve a la Playlist para añadir citas',
   'home.goToPlaylist': 'Ir a Playlist',
   'home.tapPlaylistHint': '¡Toca Playlist para seleccionar citas primero!',
+  'home.tutorialTitle': 'Videos Tutoriales',
+  'home.tutorialBeginnerTitle': 'Para Principiantes',
+  'home.tutorialBeginnerDesc': 'Aprende lo básico de Lavado de Cerebro por Citas',
+  'home.tutorialAdvancedTitle': 'Para Usuarios Avanzados',
+  'home.tutorialAdvancedDesc': 'Descubre consejos y funciones avanzadas',
+  'home.watchVideo': 'Ver Video →',
 
   'source.nMatched': '{{match}}/{{total}} coincidencias',
   'source.nQuotes': '{{n}} citas',
