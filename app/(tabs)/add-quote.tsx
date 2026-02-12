@@ -695,7 +695,7 @@ export default function AddQuoteScreen() {
           </View>
           
           {/* Audio, Tags, Playlist, Save - disabled until quote content exists */}
-          <View style={!hasQuoteContent ? styles.disabledSection : undefined} pointerEvents={hasQuoteContent ? 'auto' : 'none'}>
+          <View style={(!isSourceFilled || !hasQuoteContent) ? styles.disabledSection : undefined} pointerEvents={(isSourceFilled && hasQuoteContent) ? 'auto' : 'none'}>
           {/* Audio Type Selection */}
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
