@@ -199,14 +199,20 @@ export default function AddQuoteScreen() {
   }, [content]);
   
   const handleTestTTS = async () => {
-    if (!content) {
+    const textToSpeak = content?.trim()
+      ? content
+      : lockedQuotes.length > 0
+        ? lockedQuotes[lockedQuotes.length - 1]
+        : null;
+
+    if (!textToSpeak) {
       Alert.alert(t('addQuote.noContent'), t('addQuote.enterQuoteFirst'));
       return;
     }
     
     try {
       setIsTesting(true);
-      await speakText(content, selectedLanguage, () => {
+      await speakText(textToSpeak, selectedLanguage, () => {
         setIsTesting(false);
       });
     } catch (error) {
@@ -793,6 +799,7 @@ export default function AddQuoteScreen() {
                 title={isTesting ? t('addQuote.stop') : t('addQuote.testTTS')}
                 onPress={isTesting ? handleStopTTS : handleTestTTS}
                 variant="outline"
+                size="sm"
                 fullWidth
                 icon={
                   <MaterialIcons
@@ -1298,15 +1305,16 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.xs,
   },
   optionsCard: {
+    padding: Spacing.md,
     marginBottom: Spacing.lg,
   },
   languageSelector: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.xs,
     borderBottomWidth: 1,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   languageSelectorContent: {
     flex: 1,
@@ -1321,7 +1329,7 @@ const styles = StyleSheet.create({
   },
   ttsNote: {
     fontSize: FontSizes.xs,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   recorderContainer: {
     alignItems: 'center',
