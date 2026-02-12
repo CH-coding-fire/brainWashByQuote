@@ -436,8 +436,9 @@ export default function AddQuoteScreen() {
                         onBlur();
                       }}
                       onFocus={() => {
-                        if (value?.length > 0) {
-                          setShowSourceSuggestions(true);
+                        setShowSourceSuggestions(true);
+                        if (!value || value.length === 0) {
+                          setShowAllSources(true);
                         }
                       }}
                       error={errors.source?.message}
