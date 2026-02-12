@@ -30,6 +30,7 @@ interface AppState {
   showPlaylistModal: boolean;
   showLibraryTooltip: boolean;
   colorMode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark';
+  settingsScrollTarget: string | null;
   
   // Actions
   setPlaybackStatus: (status: PlaybackStatus) => void;
@@ -73,6 +74,7 @@ interface AppState {
   setShowPlaylistModal: (show: boolean) => void;
   setShowLibraryTooltip: (show: boolean) => void;
   setColorMode: (mode: 'mentalHealth' | 'pink' | 'rainbow' | 'rainbowSteroids' | 'dark') => void;
+  setSettingsScrollTarget: (target: string | null) => void;
   
   // Reset
   reset: () => void;
@@ -101,6 +103,7 @@ const initialState = {
   showPlaylistModal: false,
   showLibraryTooltip: false,
   colorMode: 'mentalHealth' as const,
+  settingsScrollTarget: null,
 };
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -292,6 +295,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setShowPlaylistModal: (show) => set({ showPlaylistModal: show }),
   setShowLibraryTooltip: (show) => set({ showLibraryTooltip: show }),
   setColorMode: (mode) => set({ colorMode: mode }),
+  setSettingsScrollTarget: (target) => set({ settingsScrollTarget: target }),
   
   // Reset
   reset: () => set(initialState),

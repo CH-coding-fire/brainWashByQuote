@@ -16,12 +16,14 @@ import { useUpdateSettings } from '@/hooks/useSettings';
 import { useTranslation } from '@/hooks/useTranslation';
 import { exportData, formatBytes, getExportSize, importData } from '@/services/exportService';
 import { useAppStore } from '@/store/useAppStore';
-import { SUPPORTED_LANGUAGES } from '@/types';
+import { Settings, SUPPORTED_LANGUAGES } from '@/types';
 import { getProbabilityDescriptionKey } from '@/utils/probability';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
+  Keyboard,
   Modal,
   ScrollView,
   StyleSheet,
@@ -30,9 +32,13 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type FrequencyUnit = Settings['frequencyUnit'];
 
 export default function SettingsScreen() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   
   const { data: settings, isLoading, isError, refetch } = useSettings();
   const { data: appData } = useAppData();
@@ -44,8 +50,71 @@ export default function SettingsScreen() {
   const [exportSize, setExportSize] = useState<string | null>(null);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   
+  // ScrollView ref for programmatic scrolling
+  const scrollViewRef = useRef<ScrollView>(null);
+  
+  // Section Y offsets for scroll-to
+  const sectionOffsets = useRef<Record<string, number>>({});
+  
+  // Blink animation
+  const blinkOpacity = useRef(new Animated.Value(1)).current;
+  const [highlightedSection, setHighlightedSection] = useState<string | null>(null);
+  
+  // Read and consume scroll target from store
+  const settingsScrollTarget = useAppStore((state) => state.settingsScrollTarget);
+  const setSettingsScrollTarget = useAppStore((state) => state.setSettingsScrollTarget);
+  
+  // Handle scroll-to + blink when target is set
+  useEffect(() => {
+    if (settingsScrollTarget && !isLoading) {
+      const target = settingsScrollTarget;
+      // Clear it immediately so it doesn't re-trigger
+      setSettingsScrollTarget(null);
+      
+      // Wait a bit for layout to be measured
+      setTimeout(() => {
+        const yOffset = sectionOffsets.current[target];
+        if (yOffset !== undefined && scrollViewRef.current) {
+          scrollViewRef.current.scrollTo({ y: yOffset, animated: true });
+        }
+        
+        // Start blink animation
+        setHighlightedSection(target);
+        blinkOpacity.setValue(1);
+        
+        const blinkAnimation = Animated.loop(
+          Animated.sequence([
+            Animated.timing(blinkOpacity, {
+              toValue: 0.3,
+              duration: 300,
+              useNativeDriver: true,
+            }),
+            Animated.timing(blinkOpacity, {
+              toValue: 1,
+              duration: 300,
+              useNativeDriver: true,
+            }),
+          ]),
+          { iterations: 3 }
+        );
+        
+        blinkAnimation.start(() => {
+          blinkOpacity.setValue(1);
+          setHighlightedSection(null);
+        });
+      }, 400);
+    }
+  }, [settingsScrollTarget, isLoading]);
+  
+  const handleSectionLayout = useCallback((sectionName: string, y: number) => {
+    sectionOffsets.current[sectionName] = y;
+  }, []);
+  
   // Local state for display duration input to prevent jittering
   const [localDisplayDuration, setLocalDisplayDuration] = useState('30');
+  
+  // Local state for frequency
+  const [localFrequency, setLocalFrequency] = useState('10');
   
   // Sync local state when settings load (initial load only)
   useEffect(() => {
@@ -53,6 +122,13 @@ export default function SettingsScreen() {
       setLocalDisplayDuration(String(settings.quoteDisplayDuration));
     }
   }, [settings?.quoteDisplayDuration]);
+  
+  // Sync frequency state when settings load
+  useEffect(() => {
+    if (settings?.frequencyValue !== undefined) {
+      setLocalFrequency(String(settings.frequencyValue));
+    }
+  }, [settings?.frequencyValue]);
   
   // Load export size on mount
   useEffect(() => {
@@ -71,6 +147,33 @@ export default function SettingsScreen() {
     } else {
       setLocalDisplayDuration(String(settings?.quoteDisplayDuration ?? 30));
     }
+  };
+  
+  const handleFrequencyChange = (value: string) => {
+    const numericValue = value.replace(/[^0-9]/g, '');
+    setLocalFrequency(numericValue);
+  };
+  
+  const handleFrequencyBlur = () => {
+    const num = parseInt(localFrequency, 10);
+    if (!isNaN(num) && num > 0) {
+      updateSettingsMutation.mutate({ frequencyValue: num });
+    } else {
+      setLocalFrequency(String(settings?.frequencyValue ?? 10));
+    }
+  };
+  
+  const handleFrequencyConfirm = () => {
+    handleFrequencyBlur();
+    Keyboard.dismiss();
+  };
+  
+  const isFrequencyUnsaved = settings
+    ? localFrequency !== String(settings.frequencyValue)
+    : false;
+  
+  const handleUnitChange = (unit: FrequencyUnit) => {
+    updateSettingsMutation.mutate({ frequencyUnit: unit });
   };
   
   const handleReadSourceToggle = () => {
@@ -180,7 +283,15 @@ export default function SettingsScreen() {
   }
   
   return (
-    <ScreenContainer scrollable>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
+      <ScrollView
+        ref={scrollViewRef}
+        style={[styles.scrollContainer, { backgroundColor: colors.background }]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: Spacing.xxl + insets.bottom }]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+      <View style={styles.padded}>
       <Text style={[styles.title, { color: colors.text }]}>{t('settings.title')}</Text>
       
       {/* Language */}
@@ -212,6 +323,86 @@ export default function SettingsScreen() {
           <MaterialIcons name="chevron-right" size={24} color={colors.textSecondary} />
         </TouchableOpacity>
       </Card>
+      
+      {/* Quote Frequency */}
+      <Animated.View
+        onLayout={(e) => handleSectionLayout('frequency', e.nativeEvent.layout.y)}
+        style={highlightedSection === 'frequency' ? { opacity: blinkOpacity } : undefined}
+      >
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="timer" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {t('settings.quoteFrequency')}
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          {t('settings.quoteFrequencyDesc')}
+        </Text>
+        
+        <View style={styles.frequencyRow}>
+          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.frequencyText, { color: colors.text }]}
+              value={localFrequency}
+              onChangeText={handleFrequencyChange}
+              onBlur={handleFrequencyBlur}
+              keyboardType="number-pad"
+              selectTextOnFocus
+            />
+          </View>
+          <View style={styles.unitToggle}>
+            {(['seconds', 'minutes', 'hours'] as FrequencyUnit[]).map(unit => (
+              <TouchableOpacity
+                key={unit}
+                style={[
+                  styles.unitButton,
+                  { borderColor: colors.border },
+                  settings?.frequencyUnit === unit && {
+                    backgroundColor: colors.primary,
+                    borderColor: colors.primary,
+                  },
+                ]}
+                onPress={() => handleUnitChange(unit)}
+              >
+                <Text
+                  style={[
+                    styles.unitButtonText,
+                    {
+                      color:
+                        settings?.frequencyUnit === unit
+                          ? '#FFFFFF'
+                          : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  {unit === 'seconds' ? t('home.unitSec') : unit === 'minutes' ? t('home.unitMin') : t('home.unitHr')}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+        <View style={styles.frequencyFooter}>
+          <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+            {t('home.frequencyPreview', { n: localFrequency || '0', unit: settings?.frequencyUnit || 'seconds' })}
+          </Text>
+          {isFrequencyUnsaved ? (
+            <TouchableOpacity
+              style={[styles.frequencySaveButton, { backgroundColor: colors.primary }]}
+              onPress={handleFrequencyConfirm}
+            >
+              <MaterialIcons name="check" size={14} color="#FFFFFF" />
+              <Text style={styles.frequencySaveText}>{t('home.done')}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View style={[styles.frequencySavedBadge, { backgroundColor: colors.successLight }]}>
+              <MaterialIcons name="check-circle" size={12} color={colors.success} />
+              <Text style={[styles.frequencySavedText, { color: colors.success }]}>{t('home.saved')}</Text>
+            </View>
+          )}
+        </View>
+      </Card>
+      </Animated.View>
       
       {/* Quote Display Duration */}
       <Card style={styles.section}>
@@ -329,6 +520,10 @@ export default function SettingsScreen() {
       </Card>
       
       {/* Probability Distribution */}
+      <Animated.View
+        onLayout={(e) => handleSectionLayout('randomness', e.nativeEvent.layout.y)}
+        style={highlightedSection === 'randomness' ? { opacity: blinkOpacity } : undefined}
+      >
       <Card style={styles.section}>
         <View style={styles.sectionHeader}>
           <MaterialIcons name="tune" size={20} color={colors.primary} />
@@ -376,6 +571,7 @@ export default function SettingsScreen() {
           </View>
         </View>
       </Card>
+      </Animated.View>
       
       {/* Appearance */}
       <Card style={styles.section}>
@@ -643,6 +839,8 @@ export default function SettingsScreen() {
       </Card>
       
       <View style={styles.bottomSpacer} />
+      </View>
+      </ScrollView>
       
       {/* Language Selection Modal */}
       <Modal
@@ -685,11 +883,23 @@ export default function SettingsScreen() {
           </ScrollView>
         </View>
       </Modal>
-    </ScreenContainer>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+  },
+  padded: {
+    paddingHorizontal: Spacing.lg,
+  },
   title: {
     fontSize: FontSizes.xxl,
     fontWeight: FontWeights.bold,
@@ -698,6 +908,59 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: Spacing.lg,
+  },
+  frequencyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  unitToggle: {
+    flexDirection: 'row',
+    marginLeft: Spacing.sm,
+    flex: 1,
+    gap: Spacing.xs,
+  },
+  unitButton: {
+    flex: 1,
+    paddingVertical: Spacing.xs,
+    paddingHorizontal: Spacing.sm,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  unitButtonText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
+  },
+  frequencyFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.sm,
+  },
+  frequencySaveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    gap: 4,
+  },
+  frequencySaveText: {
+    color: '#FFFFFF',
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
+  },
+  frequencySavedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.sm,
+    gap: 4,
+  },
+  frequencySavedText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.medium,
   },
   sectionHeader: {
     flexDirection: 'row',
