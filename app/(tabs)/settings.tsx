@@ -404,40 +404,7 @@ export default function SettingsScreen() {
       </Card>
       </Animated.View>
       
-      {/* Quote Display Duration */}
-      <Card style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <MaterialIcons name="visibility" size={20} color={colors.primary} />
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            {t('settings.quoteDisplayDuration')}
-          </Text>
-        </View>
-        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
-          {t('settings.quoteDisplayDurationDesc')}
-        </Text>
-        
-        <View style={styles.displayDurationRow}>
-          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
-            <TextInput
-              style={[styles.frequencyText, { color: colors.text }]}
-              value={localDisplayDuration}
-              onChangeText={handleDisplayDurationChange}
-              onBlur={handleDisplayDurationBlur}
-              keyboardType="number-pad"
-              selectTextOnFocus
-            />
-          </View>
-          <Text style={[styles.durationUnit, { color: colors.textSecondary }]}>
-            {t('settings.seconds')}
-          </Text>
-        </View>
-        
-        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
-          {t('settings.displayDurationPreview', { n: localDisplayDuration || '0' })}
-        </Text>
-      </Card>
-      
-      {/* Audio Options */}
+      {/* Quote Read Source Aloud */}
       <Card style={styles.section}>
         <View style={styles.sectionHeader}>
           <MaterialIcons name="record-voice-over" size={20} color={colors.primary} />
@@ -475,43 +442,6 @@ export default function SettingsScreen() {
                 {
                   backgroundColor: colors.surface,
                   alignSelf: settings.readSourceAfterQuote ? 'flex-end' : 'flex-start',
-                },
-              ]}
-            />
-          </View>
-        </TouchableOpacity>
-        
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
-        
-        <TouchableOpacity
-          style={styles.settingRow}
-          onPress={handleDebugModeToggle}
-          activeOpacity={0.7}
-        >
-          <View style={styles.settingInfo}>
-            <Text style={[styles.settingLabel, { color: colors.text }]}>
-              {t('settings.debugMode')}
-            </Text>
-            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
-              {t('settings.debugModeDesc')}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.toggleButton,
-              {
-                backgroundColor: settings.debugMode
-                  ? colors.primary
-                  : colors.border,
-              },
-            ]}
-          >
-            <View
-              style={[
-                styles.toggleKnob,
-                {
-                  backgroundColor: colors.surface,
-                  alignSelf: settings.debugMode ? 'flex-end' : 'flex-start',
                 },
               ]}
             />
@@ -572,6 +502,39 @@ export default function SettingsScreen() {
         </View>
       </Card>
       </Animated.View>
+      
+      {/* Quote Display Duration */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="visibility" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {t('settings.quoteDisplayDuration')}
+          </Text>
+        </View>
+        <Text style={[styles.sectionDesc, { color: colors.textSecondary }]}>
+          {t('settings.quoteDisplayDurationDesc')}
+        </Text>
+        
+        <View style={styles.displayDurationRow}>
+          <View style={[styles.frequencyInput, { backgroundColor: colors.background, borderColor: colors.border }]}>
+            <TextInput
+              style={[styles.frequencyText, { color: colors.text }]}
+              value={localDisplayDuration}
+              onChangeText={handleDisplayDurationChange}
+              onBlur={handleDisplayDurationBlur}
+              keyboardType="number-pad"
+              selectTextOnFocus
+            />
+          </View>
+          <Text style={[styles.durationUnit, { color: colors.textSecondary }]}>
+            {t('settings.seconds')}
+          </Text>
+        </View>
+        
+        <Text style={[styles.frequencyPreview, { color: colors.textSecondary }]}>
+          {t('settings.displayDurationPreview', { n: localDisplayDuration || '0' })}
+        </Text>
+      </Card>
       
       {/* Appearance */}
       <Card style={styles.section}>
@@ -733,7 +696,7 @@ export default function SettingsScreen() {
         </View>
       </Card>
       
-      {/* Export */}
+      {/* Export & Import Data */}
       <Card style={styles.section}>
         <View style={styles.sectionHeader}>
           <MaterialIcons name="cloud-download" size={20} color={colors.primary} />
@@ -807,6 +770,51 @@ export default function SettingsScreen() {
           disabled={isImporting || isExporting}
           icon={<MaterialIcons name="file-upload" size={18} color={colors.primary} />}
         />
+      </Card>
+      
+      {/* Debug Mode */}
+      <Card style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <MaterialIcons name="bug-report" size={20} color={colors.primary} />
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>
+            {t('settings.debugMode')}
+          </Text>
+        </View>
+        
+        <TouchableOpacity
+          style={styles.settingRow}
+          onPress={handleDebugModeToggle}
+          activeOpacity={0.7}
+        >
+          <View style={styles.settingInfo}>
+            <Text style={[styles.settingLabel, { color: colors.text }]}>
+              {t('settings.debugMode')}
+            </Text>
+            <Text style={[styles.settingDesc, { color: colors.textSecondary }]}>
+              {t('settings.debugModeDesc')}
+            </Text>
+          </View>
+          <View
+            style={[
+              styles.toggleButton,
+              {
+                backgroundColor: settings.debugMode
+                  ? colors.primary
+                  : colors.border,
+              },
+            ]}
+          >
+            <View
+              style={[
+                styles.toggleKnob,
+                {
+                  backgroundColor: colors.surface,
+                  alignSelf: settings.debugMode ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            />
+          </View>
+        </TouchableOpacity>
       </Card>
       
       {/* App Info */}
