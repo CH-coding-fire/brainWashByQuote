@@ -65,6 +65,14 @@ The following features were added after initial implementation:
 
 23. **Guided "select quotes first" tooltip**: When the user taps the Play screen Play button with no quotes selected in the current playlist, the app now shows a speech-bubble tooltip pointing to the **Playlist** tab instead of auto-navigating. The tooltip fades out after 10 seconds and dismisses immediately if the user taps the Playlist tab. Implemented via `showLibraryTooltip` in `store/useAppStore.ts`, triggered in `app/(tabs)/index.tsx`, and rendered/animated + dismissed-on-tab-press in `app/(tabs)/_layout.tsx` using the i18n key `home.tapPlaylistHint`. (Feb 12, 2026)
 
+24. **Tutorial Videos section (Play screen)**: Added a "Tutorial Videos" card under "What is Brainwashed By Quote?" with two tappable rows: **For First-Time Users** and **For Advanced Users**. Tapping a row opens a YouTube tutorial using `Linking.openURL(...)`. Implemented in `app/(tabs)/index.tsx` using i18n keys `home.tutorialTitle`, `home.tutorialBeginnerTitle/Desc`, `home.tutorialAdvancedTitle/Desc`. (Feb 12, 2026)
+
+25. **Appearance / Theme modes (fully implemented)**: Settings now supports switching between color themes: `mentalHealth`, `pink`, `rainbow`, `rainbowSteroids` (psychedelic cycling), and `dark`. Selection updates the UI immediately via Zustand `colorMode` (`store/useAppStore.ts`) and persists to Settings via `settings.colorMode` (`app/(tabs)/settings.tsx`). The active palette is provided by `hooks/useColors.ts` (static palettes for most modes + animated hue-cycling palette for `rainbowSteroids`). (Feb 12, 2026)
+
+26. **Deep-link-like Settings navigation (scroll-to + blink highlight)**: When the user taps "Edit" from the Play screen’s Frequency or Randomness summary row, the app stores a `settingsScrollTarget` (e.g. `frequency` / `randomness`) in Zustand (`store/useAppStore.ts`), navigates to Settings, auto-scrolls to that section, and briefly "blinks" it using an `Animated` opacity loop. Triggered in `app/(tabs)/index.tsx`, implemented in `app/(tabs)/settings.tsx`. (Feb 12, 2026)
+
+27. **Add Quote → "Add to Playlist" option**: The Add Quote screen includes an "Add to Playlist" checkbox. When enabled, newly saved quote(s) are automatically added to the current playlist via `addQuoteToPlaylist` in Zustand (`store/useAppStore.ts`). Implemented in `app/(tabs)/add-quote.tsx`. (Feb 12, 2026)
+
 ### Core requirements (must match exactly)
 1) Screens (exact list)
 - Screen A: Homescreen, show the state of the app, that might be "running", "stopped", and the cumulative time ran, with a button that can list what quote is played. There also should be a test button to test if the sound is switch on on the mobile, probably by playing a sound. It should also so the randomness adjustment that is set in setting screen.
