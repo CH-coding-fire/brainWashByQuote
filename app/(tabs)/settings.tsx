@@ -19,6 +19,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { Settings, SUPPORTED_LANGUAGES } from '@/types';
 import { getProbabilityDescriptionKey } from '@/utils/probability';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
@@ -182,6 +183,11 @@ export default function SettingsScreen() {
   
   const handleDebugModeToggle = () => {
     updateSettingsMutation.mutate({ debugMode: !settings?.debugMode });
+  };
+  
+  const handleResetOnboarding = () => {
+    updateSettingsMutation.mutate({ onboardingCompleted: false });
+    router.replace('/onboarding');
   };
   
   const handleLanguageChange = (languageCode: string) => {
@@ -815,6 +821,20 @@ export default function SettingsScreen() {
             />
           </View>
         </TouchableOpacity>
+        
+        {/* Debug: Reset Onboarding Button - Only visible when debug mode is enabled */}
+        {settings?.debugMode && (
+          <TouchableOpacity
+            style={[styles.debugButton, { backgroundColor: colors.warningLight, borderColor: colors.warning }]}
+            onPress={handleResetOnboarding}
+            activeOpacity={0.7}
+          >
+            <MaterialIcons name="refresh" size={20} color={colors.warning} />
+            <Text style={[styles.debugButtonText, { color: colors.warning }]}>
+              {t('settings.resetOnboarding')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </Card>
       
       {/* App Info */}
@@ -1069,6 +1089,21 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
+  },
+  debugButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+  },
+  debugButtonText: {
+    fontSize: FontSizes.sm,
+    fontWeight: FontWeights.semibold,
   },
   exportInfo: {
     flexDirection: 'row',

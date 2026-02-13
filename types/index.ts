@@ -32,6 +32,7 @@ export interface Settings {
   readSourceAfterQuote: boolean; // After playing quote, also read the source aloud
   debugMode: boolean; // Show technical indicators like countdown timer on home screen
   language: string; // UI display language code (e.g., 'en-US', 'zh-CN')
+  onboardingCompleted: boolean; // Whether the first-time onboarding wizard has been completed
 }
 
 export interface AppData {
@@ -130,6 +131,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readSourceAfterQuote: false, // Don't read source by default
   debugMode: false, // Hide technical indicators by default
   language: 'en-US', // Default UI language
+  onboardingCompleted: false, // First-time users see onboarding
 };
 
 export const DEFAULT_APP_DATA: AppData = {

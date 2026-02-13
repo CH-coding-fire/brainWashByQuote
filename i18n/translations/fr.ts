@@ -136,6 +136,7 @@ const fr: Record<string, string> = {
   'settings.readSourceAloudDesc': 'Après la lecture d\'une citation, lire également le nom de la source',
   'settings.debugMode': 'Mode Débogage',
   'settings.debugModeDesc': 'Afficher les indicateurs techniques comme le compte à rebours sur l\'écran de lecture',
+  'settings.resetOnboarding': 'Réinitialiser l\'Onboarding (Débogage)',
   'settings.randomnessDistribution': 'Distribution Aléatoire',
   'settings.adjustRandomness': 'Ajuster la sélection aléatoire des citations',
   'settings.sourceWeighted': 'Pondéré par source',
@@ -254,6 +255,26 @@ const fr: Record<string, string> = {
   'editQuote.saveChanges': 'Enregistrer les Modifications',
   'editQuote.existingRecording': 'Cette citation a un enregistrement existant. Téléchargez ou enregistrez-en un nouveau pour le remplacer.',
   'editQuote.saveError': 'Échec de la mise à jour de la citation : {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Choisissez votre langue',
+  'onboarding.step1Subtitle': 'Sélectionnez la langue d\'affichage de l\'application. Vous pourrez la changer dans les Paramètres.',
+  'onboarding.step2Title': 'Choisissez un thème de couleur',
+  'onboarding.step2Subtitle': 'Choisissez l\'apparence qui vous plaît. Vous pourrez la changer dans les Paramètres.',
+  'onboarding.step3Title': 'Comment ça marche',
+  'onboarding.step3Subtitle': 'Ce que cette appli peut faire et comment l\'utiliser.',
+  'onboarding.appDescriptionTitle': 'Qu\'est-ce que "Lavage de cerveau par citations" ?',
+  'onboarding.appDescription': 'Cette appli lit des citations inspirantes à intervalles aléatoires tout au long de la journée. Parfait pour la motivation quotidienne, l\'étude et la mémorisation, ou les affirmations personnelles. Transformez les moments d\'oisiveté en opportunités de croissance.',
+  'onboarding.step3OverviewTitle': 'Étape 1 : Ajouter une citation',
+  'onboarding.step3ActionDesc': 'Créez des citations en appuyant sur le bouton "+". Entrez une source (comme "Einstein") et le texte de la citation. Vous pouvez utiliser la synthèse vocale ou enregistrer votre propre voix.',
+  'onboarding.step4OverviewTitle': 'Étape 2 : Ajouter la citation à la playlist',
+  'onboarding.step4ActionDesc': 'Allez dans l\'onglet Playlist pour sélectionner les citations à lire. Appuyez sur les cases à cocher pour ajouter des citations à votre playlist. Vous pouvez sélectionner plusieurs citations de différentes sources.',
+  'onboarding.step5OverviewTitle': 'Étape 3 : Lire vos citations',
+  'onboarding.step5ActionDesc': 'Allez dans l\'onglet Lecture (écran d\'accueil) et appuyez sur le gros bouton lecture. Vos citations commenceront à être lues une par une à la fréquence que vous avez définie dans les Paramètres.',
+  'onboarding.step3Tip': 'Astuce : L\'appli contient plus de 500 citations de départ. Vous pouvez les utiliser immédiatement ou ajouter les vôtres !',
+  'onboarding.back': 'Retour',
+  'onboarding.next': 'Suivant',
+  'onboarding.getStarted': 'C\'est parti !',
 };
 
 export default fr;

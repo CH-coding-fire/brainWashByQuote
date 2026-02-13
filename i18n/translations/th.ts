@@ -136,6 +136,7 @@ const th: Record<string, string> = {
   'settings.readSourceAloudDesc': 'หลังเล่นคำคม อ่านชื่อแหล่งด้วย',
   'settings.debugMode': 'โหมดดีบัก',
   'settings.debugModeDesc': 'แสดงตัวชี้วัดทางเทคนิคเช่นตัวนับถอยหลังบนหน้าเล่น',
+  'settings.resetOnboarding': 'รีเซ็ตการแนะนำ (ดีบัก)',
   'settings.randomnessDistribution': 'การกระจายแบบสุ่ม',
   'settings.adjustRandomness': 'ปรับวิธีเลือกคำคมแบบสุ่ม',
   'settings.sourceWeighted': 'ถ่วงน้ำหนักตามแหล่ง',
@@ -254,6 +255,26 @@ const th: Record<string, string> = {
   'editQuote.saveChanges': 'บันทึกการเปลี่ยนแปลง',
   'editQuote.existingRecording': 'คำคมนี้มีเสียงบันทึกอยู่แล้ว อัปโหลดหรือบันทึกใหม่เพื่อแทนที่',
   'editQuote.saveError': 'อัปเดตคำคมไม่สำเร็จ: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'เลือกภาษา',
+  'onboarding.step1Subtitle': 'เลือกภาษาที่แสดงในแอป คุณสามารถเปลี่ยนได้ภายหลังในการตั้งค่า',
+  'onboarding.step2Title': 'เลือกธีมสี',
+  'onboarding.step2Subtitle': 'เลือกรูปลักษณ์ที่คุณชอบ คุณสามารถเปลี่ยนได้ภายหลังในการตั้งค่า',
+  'onboarding.step3Title': 'วิธีใช้งาน',
+  'onboarding.step3Subtitle': 'แอปนี้ทำอะไรได้บ้างและวิธีใช้งาน',
+  'onboarding.appDescriptionTitle': '「คำคมล้างสมอง」คืออะไร?',
+  'onboarding.appDescription': 'แอปนี้จะเล่นคำคมสร้างแรงบันดาลใจในช่วงเวลาสุ่มตลอดทั้งวัน เหมาะสำหรับแรงบันดาลใจประจำวัน การเรียนและการจำ หรือการยืนยันส่วนบุคคล แปลงช่วงเวลาว่างให้เป็นโอกาสในการเติบโต',
+  'onboarding.step3OverviewTitle': 'ขั้นตอนที่ 1: เพิ่มคำคม',
+  'onboarding.step3ActionDesc': 'สร้างคำคมโดยแตะปุ่ม "+" ป้อนแหล่งที่มา (เช่น "ไอน์สไตน์") และข้อความคำคม คุณสามารถใช้ข้อความเป็นเสียงหรือบันทึกเสียงของคุณเอง',
+  'onboarding.step4OverviewTitle': 'ขั้นตอนที่ 2: เพิ่มคำคมลงเพลย์ลิสต์',
+  'onboarding.step4ActionDesc': 'ไปที่แท็บเพลย์ลิสต์เพื่อเลือกคำคมที่จะเล่น แตะช่องทำเครื่องหมายเพื่อเพิ่มคำคมลงในเพลย์ลิสต์ของคุณ คุณสามารถเลือกคำคมหลายคำจากแหล่งที่มาต่างกัน',
+  'onboarding.step5OverviewTitle': 'ขั้นตอนที่ 3: เล่นคำคมของคุณ',
+  'onboarding.step5ActionDesc': 'ไปที่แท็บเล่น (หน้าหลัก) และแตะปุ่มเล่นขนาดใหญ่ คำคมของคุณจะเริ่มเล่นทีละคำตามความถี่ที่คุณตั้งไว้ในการตั้งค่า',
+  'onboarding.step3Tip': 'เคล็ดลับ: แอปมีคำคมเริ่มต้นมากกว่า 500 คำ คุณสามารถใช้ได้ทันทีหรือเพิ่มของคุณเอง!',
+  'onboarding.back': 'ย้อนกลับ',
+  'onboarding.next': 'ถัดไป',
+  'onboarding.getStarted': 'เริ่มใช้งาน!',
 };
 
 export default th;

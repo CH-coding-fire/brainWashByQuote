@@ -3,10 +3,10 @@
  * Sets up providers for React Query, navigation theme, and status bar
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { Stack, router, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
@@ -92,12 +92,28 @@ function RootLayoutInner() {
   const { data: settings } = useSettings();
   const setColorMode = useAppStore((state) => state.setColorMode);
   
+  const segments = useSegments();
+  const hasRedirected = useRef(false);
+  
   // Sync colorMode from settings to store
   useEffect(() => {
     if (settings?.colorMode) {
       setColorMode(settings.colorMode);
     }
   }, [settings?.colorMode, setColorMode]);
+  
+  // Redirect to onboarding if first-time user
+  useEffect(() => {
+    if (settings === undefined || hasRedirected.current) return;
+    
+    const onboardingDone = settings?.onboardingCompleted ?? true;
+    const inOnboarding = segments[0] === 'onboarding';
+    
+    if (!onboardingDone && !inOnboarding) {
+      hasRedirected.current = true;
+      router.replace('/onboarding');
+    }
+  }, [settings, segments]);
   
   // Select the appropriate theme based on color mode
   // For rainbowSteroids, build theme dynamically from cycling colors
@@ -138,6 +154,13 @@ function RootLayoutInner() {
               <Stack.Screen
                 name="(tabs)"
                 options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="onboarding"
+                options={{
+                  headerShown: false,
+                  animation: 'fade',
+                }}
               />
               <Stack.Screen
                 name="edit-quote"

@@ -136,6 +136,7 @@ const de: Record<string, string> = {
   'settings.readSourceAloudDesc': 'Nach dem Abspielen eines Zitats auch den Quellennamen vorlesen',
   'settings.debugMode': 'Debug-Modus',
   'settings.debugModeDesc': 'Technische Indikatoren wie den Countdown-Timer auf dem Wiedergabe-Bildschirm anzeigen',
+  'settings.resetOnboarding': 'Onboarding zurücksetzen (Debug)',
   'settings.randomnessDistribution': 'Zufallsverteilung',
   'settings.adjustRandomness': 'Einstellen, wie Zitate zufällig ausgewählt werden',
   'settings.sourceWeighted': 'Quellengewichtet',
@@ -254,6 +255,26 @@ const de: Record<string, string> = {
   'editQuote.saveChanges': 'Änderungen speichern',
   'editQuote.existingRecording': 'Dieses Zitat hat eine vorhandene Aufnahme. Lade eine neue hoch oder nimm eine neue auf, um sie zu ersetzen.',
   'editQuote.saveError': 'Zitat aktualisieren fehlgeschlagen: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Sprache wählen',
+  'onboarding.step1Subtitle': 'Wähle die Anzeigesprache der App. Du kannst sie später in den Einstellungen ändern.',
+  'onboarding.step2Title': 'Farbthema wählen',
+  'onboarding.step2Subtitle': 'Wähle ein Aussehen, das dir gefällt. Du kannst es später in den Einstellungen ändern.',
+  'onboarding.step3Title': 'So funktioniert\'s',
+  'onboarding.step3Subtitle': 'Was diese App kann und wie man sie verwendet.',
+  'onboarding.appDescriptionTitle': 'Was ist "Gehirnwäsche durch Zitate"?',
+  'onboarding.appDescription': 'Diese App spielt inspirierende Zitate in zufälligen Abständen über den Tag verteilt ab. Perfekt für tägliche Motivation, Lernen & Auswendiglernen oder persönliche Bestätigungen. Verwandle Leerlaufzeiten in Wachstumschancen.',
+  'onboarding.step3OverviewTitle': 'Schritt 1: Zitat hinzufügen',
+  'onboarding.step3ActionDesc': 'Erstelle Zitate, indem du auf den "+"-Button tippst. Gib eine Quelle (z.B. "Einstein") und den Zitattext ein. Du kannst Text-zu-Sprache verwenden oder deine eigene Stimme aufnehmen.',
+  'onboarding.step4OverviewTitle': 'Schritt 2: Zitat zur Playlist hinzufügen',
+  'onboarding.step4ActionDesc': 'Gehe zum Playlist-Tab, um auszuwählen, welche Zitate abgespielt werden. Tippe auf die Checkboxen, um Zitate zu deiner Playlist hinzuzufügen. Du kannst mehrere Zitate aus verschiedenen Quellen auswählen.',
+  'onboarding.step5OverviewTitle': 'Schritt 3: Deine Zitate abspielen',
+  'onboarding.step5ActionDesc': 'Gehe zum Play-Tab (Startbildschirm) und tippe auf den großen Play-Button. Deine Zitate werden nacheinander in der von dir in den Einstellungen festgelegten Häufigkeit abgespielt.',
+  'onboarding.step3Tip': 'Tipp: Die App enthält über 500 Starter-Zitate. Du kannst sie sofort verwenden oder eigene hinzufügen!',
+  'onboarding.back': 'Zurück',
+  'onboarding.next': 'Weiter',
+  'onboarding.getStarted': 'Los geht\'s!',
 };
 
 export default de;

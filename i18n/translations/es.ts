@@ -129,6 +129,7 @@ const es: Record<string, string> = {
   'settings.readSourceAloudDesc': 'Después de reproducir una cita, también leer el nombre de la fuente',
   'settings.debugMode': 'Modo Depuración',
   'settings.debugModeDesc': 'Mostrar indicadores técnicos como el temporizador en la pantalla de reproducción',
+  'settings.resetOnboarding': 'Restablecer Onboarding (Depuración)',
   'settings.randomnessDistribution': 'Distribución Aleatoria',
   'settings.adjustRandomness': 'Ajustar cómo se seleccionan las citas aleatoriamente',
   'settings.sourceWeighted': 'Ponderado por fuente',
@@ -245,6 +246,26 @@ const es: Record<string, string> = {
   'editQuote.saveChanges': 'Guardar Cambios',
   'editQuote.existingRecording': 'Esta cita tiene una grabación existente. Sube o graba una nueva para reemplazarla.',
   'editQuote.saveError': 'Error al actualizar cita: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Elige tu idioma',
+  'onboarding.step1Subtitle': 'Selecciona el idioma de la aplicación. Puedes cambiarlo después en Ajustes.',
+  'onboarding.step2Title': 'Elige un tema de color',
+  'onboarding.step2Subtitle': 'Elige la apariencia que más te guste. Puedes cambiarlo después en Ajustes.',
+  'onboarding.step3Title': 'Cómo funciona',
+  'onboarding.step3Subtitle': 'Qué puede hacer esta app y cómo usarla.',
+  'onboarding.appDescriptionTitle': '¿Qué es "Lavado de cerebro por citas"?',
+  'onboarding.appDescription': 'Esta app reproduce citas inspiradoras a intervalos aleatorios durante el día. Perfecto para motivación diaria, estudio y memorización, o afirmaciones personales. Transforma momentos de ocio en oportunidades de crecimiento.',
+  'onboarding.step3OverviewTitle': 'Paso 1: Añadir una cita',
+  'onboarding.step3ActionDesc': 'Crea citas tocando el botón "+". Introduce una fuente (como "Einstein") y el texto de la cita. Puedes usar texto a voz o grabar tu propia voz.',
+  'onboarding.step4OverviewTitle': 'Paso 2: Añadir cita a la lista',
+  'onboarding.step4ActionDesc': 'Ve a la pestaña Lista de reproducción para seleccionar qué citas se reproducirán. Toca las casillas para añadir citas a tu lista. Puedes seleccionar múltiples citas de diferentes fuentes.',
+  'onboarding.step5OverviewTitle': 'Paso 3: Reproducir tus citas',
+  'onboarding.step5ActionDesc': 'Ve a la pestaña Reproducir (pantalla principal) y toca el botón grande de reproducir. Tus citas empezarán a reproducirse una tras otra a la frecuencia que hayas configurado en Ajustes.',
+  'onboarding.step3Tip': 'Consejo: La app incluye más de 500 citas de inicio. ¡Puedes usarlas de inmediato o añadir las tuyas!',
+  'onboarding.back': 'Atrás',
+  'onboarding.next': 'Siguiente',
+  'onboarding.getStarted': '¡Empezar!',
 };
 
 export default es;

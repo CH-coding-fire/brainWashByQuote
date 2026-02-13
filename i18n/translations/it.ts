@@ -136,6 +136,7 @@ const it: Record<string, string> = {
   'settings.readSourceAloudDesc': 'Dopo aver riprodotto una citazione, leggi anche il nome della fonte',
   'settings.debugMode': 'Modalità Debug',
   'settings.debugModeDesc': 'Mostra indicatori tecnici come il timer del conto alla rovescia nella schermata di riproduzione',
+  'settings.resetOnboarding': 'Reimposta Onboarding (Debug)',
   'settings.randomnessDistribution': 'Distribuzione Casuale',
   'settings.adjustRandomness': 'Regola come le citazioni vengono selezionate casualmente',
   'settings.sourceWeighted': 'Ponderato per fonte',
@@ -254,6 +255,26 @@ const it: Record<string, string> = {
   'editQuote.saveChanges': 'Salva Modifiche',
   'editQuote.existingRecording': 'Questa citazione ha una registrazione esistente. Carica o registra una nuova per sostituirla.',
   'editQuote.saveError': 'Aggiornamento citazione fallito: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Scegli la lingua',
+  'onboarding.step1Subtitle': 'Seleziona la lingua di visualizzazione dell\'app. Puoi cambiarla in seguito nelle Impostazioni.',
+  'onboarding.step2Title': 'Scegli un tema colore',
+  'onboarding.step2Subtitle': 'Scegli l\'aspetto che preferisci. Puoi cambiarlo in seguito nelle Impostazioni.',
+  'onboarding.step3Title': 'Come funziona',
+  'onboarding.step3Subtitle': 'Cosa può fare questa app e come usarla.',
+  'onboarding.appDescriptionTitle': 'Cos\'è "Lavaggio del cervello per citazioni"?',
+  'onboarding.appDescription': 'Questa app riproduce citazioni ispiratrici a intervalli casuali durante la giornata. Perfetto per motivazione quotidiana, studio e memorizzazione, o affermazioni personali. Trasforma momenti di inattività in opportunità di crescita.',
+  'onboarding.step3OverviewTitle': 'Passo 1: Aggiungi una citazione',
+  'onboarding.step3ActionDesc': 'Crea citazioni toccando il pulsante "+". Inserisci una fonte (come "Einstein") e il testo della citazione. Puoi usare il testo vocale o registrare la tua voce.',
+  'onboarding.step4OverviewTitle': 'Passo 2: Aggiungi citazione alla playlist',
+  'onboarding.step4ActionDesc': 'Vai alla scheda Playlist per selezionare quali citazioni verranno riprodotte. Tocca le caselle per aggiungere citazioni alla tua playlist. Puoi selezionare più citazioni da fonti diverse.',
+  'onboarding.step5OverviewTitle': 'Passo 3: Riproduci le tue citazioni',
+  'onboarding.step5ActionDesc': 'Vai alla scheda Play (schermata principale) e tocca il grande pulsante play. Le tue citazioni inizieranno a essere riprodotte una dopo l\'altra alla frequenza che hai impostato nelle Impostazioni.',
+  'onboarding.step3Tip': 'Suggerimento: L\'app include oltre 500 citazioni di partenza. Puoi usarle immediatamente o aggiungere le tue!',
+  'onboarding.back': 'Indietro',
+  'onboarding.next': 'Avanti',
+  'onboarding.getStarted': 'Iniziamo!',
 };
 
 export default it;

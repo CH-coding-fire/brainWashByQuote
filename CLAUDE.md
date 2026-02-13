@@ -200,6 +200,20 @@ Screen D: the quote add options. The button to open this screen should be someth
 - Tags and source apply to all quotes
 - If user doesn't lock, the system still splits by "//" when saving
 
+Screen E:
+  -Purpose: it only shows for the first time user, for them to config settings and learn about the app.
+  -Controls:
+    - First step, have user to select the language
+    - Second step, have user to select the color theme
+    - Third step, show the user a brief description of the APP, what should descibe like users are morons. Each step should shown visually, like where is the button
+      - This app intend to play quotes, with a set frequency
+      - User can create quote > then in the playlist, add the quote into the playlist
+      - Then click play
+    - Fourth step, show the tutorial video, or let user to skip it. 
+  
+      
+    
+
 2. 
 Regarding to when the playlist is playing
 

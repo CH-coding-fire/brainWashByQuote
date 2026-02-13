@@ -136,6 +136,7 @@ const en = {
   'settings.readSourceAloudDesc': 'After playing a quote, also read the source name',
   'settings.debugMode': 'Debug Mode',
   'settings.debugModeDesc': 'Show technical indicators like countdown timer on play screen',
+  'settings.resetOnboarding': 'Reset Onboarding (Debug)',
   'settings.randomnessDistribution': 'Randomness Distribution',
   'settings.adjustRandomness': 'Adjust how quotes are randomly selected',
   'settings.sourceWeighted': 'Source-weighted',
@@ -255,6 +256,26 @@ const en = {
   'editQuote.saveChanges': 'Save Changes',
   'editQuote.existingRecording': 'This quote has an existing recording. Upload or record a new one to replace it.',
   'editQuote.saveError': 'Failed to update quote: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Choose Your Language',
+  'onboarding.step1Subtitle': 'Pick the language you want the app to display in. You can change this later in Settings.',
+  'onboarding.step2Title': 'Pick a Color Theme',
+  'onboarding.step2Subtitle': 'Choose a look that feels right for you. You can change this later in Settings.',
+  'onboarding.step3Title': 'How It Works',
+  'onboarding.step3Subtitle': 'Here\'s what this app can do and how to use it.',
+  'onboarding.appDescriptionTitle': 'What is Brainwashed By Quote?',
+  'onboarding.appDescription': 'This app plays inspirational quotes at random intervals throughout your day. Perfect for daily motivation, study & memorization, or personal affirmations. Transform idle moments into growth opportunities.',
+  'onboarding.step3OverviewTitle': 'Step 1: Add a Quote',
+  'onboarding.step3ActionDesc': 'Create quotes by tapping the "+" button. Enter a source (like "Albert Einstein") and the quote text. You can use text-to-speech or record your own voice.',
+  'onboarding.step4OverviewTitle': 'Step 2: Add Quote to Playlist',
+  'onboarding.step4ActionDesc': 'Go to the Playlist tab to select which quotes will play. Tap checkboxes to add quotes to your playlist. You can select multiple quotes from different sources.',
+  'onboarding.step5OverviewTitle': 'Step 3: Play Your Quotes',
+  'onboarding.step5ActionDesc': 'Go to the Play tab (home screen) and tap the big play button. Your quotes will start playing one by one at the frequency you set in Settings.',
+  'onboarding.step3Tip': 'Tip: The app comes with 500+ starter quotes. You can use them right away or add your own!',
+  'onboarding.back': 'Back',
+  'onboarding.next': 'Next',
+  'onboarding.getStarted': 'Get Started!',
 };
 
 export type TranslationKeys = keyof typeof en;

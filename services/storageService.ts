@@ -69,6 +69,13 @@ export async function loadAppData(): Promise<AppData> {
         console.log('Migrated psychedelic to pink mode');
       }
       
+      // Migration: Existing users without onboardingCompleted should skip onboarding
+      if (data.settings && data.settings.onboardingCompleted === undefined) {
+        data.settings.onboardingCompleted = true;
+        await saveAppData(data);
+        console.log('Migrated onboardingCompleted: existing user, set to true');
+      }
+      
       return data;
     }
     return DEFAULT_APP_DATA;

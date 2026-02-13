@@ -136,6 +136,7 @@ const ar: Record<string, string> = {
   'settings.readSourceAloudDesc': 'بعد تشغيل اقتباس، قراءة اسم المصدر أيضاً',
   'settings.debugMode': 'وضع التصحيح',
   'settings.debugModeDesc': 'عرض المؤشرات التقنية مثل مؤقت العد التنازلي على شاشة التشغيل',
+  'settings.resetOnboarding': 'إعادة تعيين الإرشاد (التصحيح)',
   'settings.randomnessDistribution': 'توزيع العشوائية',
   'settings.adjustRandomness': 'ضبط كيفية اختيار الاقتباسات عشوائياً',
   'settings.sourceWeighted': 'مرجح بالمصدر',
@@ -254,6 +255,26 @@ const ar: Record<string, string> = {
   'editQuote.saveChanges': 'حفظ التغييرات',
   'editQuote.existingRecording': 'هذا الاقتباس لديه تسجيل موجود. ارفع أو سجّل تسجيلاً جديداً لاستبداله.',
   'editQuote.saveError': 'فشل تحديث الاقتباس: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'اختر لغتك',
+  'onboarding.step1Subtitle': 'اختر لغة عرض التطبيق. يمكنك تغييرها لاحقاً في الإعدادات.',
+  'onboarding.step2Title': 'اختر سمة الألوان',
+  'onboarding.step2Subtitle': 'اختر المظهر الذي يعجبك. يمكنك تغييره لاحقاً في الإعدادات.',
+  'onboarding.step3Title': 'كيف يعمل',
+  'onboarding.step3Subtitle': 'ما يمكن لهذا التطبيق فعله وكيفية استخدامه.',
+  'onboarding.appDescriptionTitle': 'ما هو "غسيل الدماغ بالاقتباسات"؟',
+  'onboarding.appDescription': 'يقرأ هذا التطبيق اقتباسات ملهمة على فترات عشوائية طوال اليوم. مثالي للتحفيز اليومي، الدراسة والحفظ، أو التأكيدات الشخصية. حوّل لحظات الفراغ إلى فرص للنمو.',
+  'onboarding.step3OverviewTitle': 'الخطوة 1: إضافة اقتباس',
+  'onboarding.step3ActionDesc': 'أنشئ اقتباسات بالضغط على زر "+". أدخل مصدراً (مثل "أينشتاين") ونص الاقتباس. يمكنك استخدام تحويل النص إلى كلام أو تسجيل صوتك.',
+  'onboarding.step4OverviewTitle': 'الخطوة 2: إضافة اقتباس إلى قائمة التشغيل',
+  'onboarding.step4ActionDesc': 'انتقل إلى تبويب قائمة التشغيل لتحديد الاقتباسات التي ستُشغَّل. اضغط على مربعات الاختيار لإضافة اقتباسات إلى قائمة التشغيل. يمكنك تحديد عدة اقتباسات من مصادر مختلفة.',
+  'onboarding.step5OverviewTitle': 'الخطوة 3: تشغيل اقتباساتك',
+  'onboarding.step5ActionDesc': 'انتقل إلى تبويب التشغيل (الشاشة الرئيسية) واضغط على زر التشغيل الكبير. ستبدأ اقتباساتك في التشغيل واحداً تلو الآخر بالتكرار الذي حددته في الإعدادات.',
+  'onboarding.step3Tip': 'نصيحة: يحتوي التطبيق على أكثر من 500 اقتباس للبدء. يمكنك استخدامها على الفور أو إضافة اقتباساتك!',
+  'onboarding.back': 'رجوع',
+  'onboarding.next': 'التالي',
+  'onboarding.getStarted': 'ابدأ!',
 };
 
 export default ar;

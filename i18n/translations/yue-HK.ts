@@ -136,6 +136,7 @@ const yueHK: Record<string, string> = {
   'settings.readSourceAloudDesc': '播放語錄之後，同時朗讀來源名稱',
   'settings.debugMode': '偵錯模式',
   'settings.debugModeDesc': '喺播放頁面顯示倒數計時等技術指標',
+  'settings.resetOnboarding': '重置引導流程（除錯）',
   'settings.randomnessDistribution': '隨機分佈',
   'settings.adjustRandomness': '調整語錄嘅隨機選擇方式',
   'settings.sourceWeighted': '按來源加權',
@@ -254,6 +255,26 @@ const yueHK: Record<string, string> = {
   'editQuote.saveChanges': '儲存變更',
   'editQuote.existingRecording': '呢條語錄有已有錄音。上傳或錄製新嘅嚟替換。',
   'editQuote.saveError': '更新語錄失敗：{{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': '揀語言',
+  'onboarding.step1Subtitle': '揀你想個App用邊種語言顯示。之後可以喺設定度改。',
+  'onboarding.step2Title': '揀顏色主題',
+  'onboarding.step2Subtitle': '揀個你鍾意嘅外觀。之後可以喺設定度改。',
+  'onboarding.step3Title': '點樣用',
+  'onboarding.step3Subtitle': '呢個App可以做咩同點樣用。',
+  'onboarding.appDescriptionTitle': '咩係「語錄洗腦」？',
+  'onboarding.appDescription': '呢個App會喺一日入面隨機播勵志語錄。好適合日常激勵、學習記憶或者個人肯定。將空閒時間轉化做成長機會。',
+  'onboarding.step3OverviewTitle': '步驟1：加語錄',
+  'onboarding.step3ActionDesc': '撳「+」掣建立語錄。輸入來源（例如「愛因斯坦」）同語錄內容。你可以用文字轉語音或者錄自己把聲。',
+  'onboarding.step4OverviewTitle': '步驟2：將語錄加入播放清單',
+  'onboarding.step4ActionDesc': '去播放清單標籤頁選擇要播嘅語錄。撳核取方塊將語錄加入播放清單。你可以從唔同來源選多條語錄。',
+  'onboarding.step5OverviewTitle': '步驟3：播你嘅語錄',
+  'onboarding.step5ActionDesc': '去播放標籤頁（主頁）然後撳個大大嘅播放掣。你嘅語錄會按你喺設定度設定嘅頻率一條接一條咁播。',
+  'onboarding.step3Tip': '提示：個App已經有500幾條起始語錄。你可以即刻用或者加自己嘅！',
+  'onboarding.back': '返回',
+  'onboarding.next': '下一步',
+  'onboarding.getStarted': '開始用！',
 };
 
 export default yueHK;

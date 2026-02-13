@@ -129,6 +129,7 @@ const ko: Record<string, string> = {
   'settings.readSourceAloudDesc': '명언 재생 후 출처 이름도 읽어주기',
   'settings.debugMode': '디버그 모드',
   'settings.debugModeDesc': '재생 화면에 카운트다운 등 기술 지표 표시',
+  'settings.resetOnboarding': '온보딩 재설정 (디버그)',
   'settings.randomnessDistribution': '랜덤 분포',
   'settings.adjustRandomness': '명언의 무작위 선택 방식 조정',
   'settings.sourceWeighted': '출처 가중',
@@ -245,6 +246,26 @@ const ko: Record<string, string> = {
   'editQuote.saveChanges': '변경 저장',
   'editQuote.existingRecording': '이 명언에 기존 녹음이 있습니다. 새로 업로드하거나 녹음하여 교체하세요.',
   'editQuote.saveError': '명언 업데이트 실패: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': '언어 선택',
+  'onboarding.step1Subtitle': '앱 표시 언어를 선택하세요. 나중에 설정에서 변경할 수 있습니다.',
+  'onboarding.step2Title': '색상 테마 선택',
+  'onboarding.step2Subtitle': '마음에 드는 외관을 선택하세요. 나중에 설정에서 변경할 수 있습니다.',
+  'onboarding.step3Title': '사용 방법',
+  'onboarding.step3Subtitle': '이 앱의 기능과 사용법입니다.',
+  'onboarding.appDescriptionTitle': '「명언으로 세뇌」란 무엇인가요?',
+  'onboarding.appDescription': '이 앱은 하루 종일 무작위로 명언을 재생합니다. 일상적인 동기 부여, 학습 및 암기, 또는 개인적인 긍정에 완벽합니다. 유휴 시간을 성장 기회로 전환합니다.',
+  'onboarding.step3OverviewTitle': '1단계: 명언 추가',
+  'onboarding.step3ActionDesc': '「+」 버튼을 눌러 명언을 만듭니다. 출처(예: "아인슈타인")와 명언 텍스트를 입력합니다. 텍스트 음성 변환 또는 자신의 목소리를 녹음할 수 있습니다.',
+  'onboarding.step4OverviewTitle': '2단계: 재생 목록에 추가',
+  'onboarding.step4ActionDesc': '재생 목록 탭으로 이동하여 재생할 명언을 선택합니다. 체크박스를 눌러 명언을 재생 목록에 추가합니다. 다른 출처에서 여러 명언을 선택할 수 있습니다.',
+  'onboarding.step5OverviewTitle': '3단계: 명언 재생',
+  'onboarding.step5ActionDesc': '재생 탭(홈 화면)으로 이동하여 큰 재생 버튼을 누릅니다. 설정한 빈도로 명언이 하나씩 재생됩니다.',
+  'onboarding.step3Tip': '팁: 앱에는 500개 이상의 시작용 명언이 포함되어 있습니다. 바로 사용하거나 자신의 것을 추가할 수 있습니다!',
+  'onboarding.back': '뒤로',
+  'onboarding.next': '다음',
+  'onboarding.getStarted': '시작하기!',
 };
 
 export default ko;

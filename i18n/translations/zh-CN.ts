@@ -136,6 +136,7 @@ const zhCN: Record<string, string> = {
   'settings.readSourceAloudDesc': '播放语录后，同时朗读来源名称',
   'settings.debugMode': '调试模式',
   'settings.debugModeDesc': '在播放页面显示倒计时等技术指标',
+  'settings.resetOnboarding': '重置引导流程（调试）',
   'settings.randomnessDistribution': '随机分布',
   'settings.adjustRandomness': '调整语录的随机选择方式',
   'settings.sourceWeighted': '按来源加权',
@@ -254,6 +255,26 @@ const zhCN: Record<string, string> = {
   'editQuote.saveChanges': '保存更改',
   'editQuote.existingRecording': '此语录有已有录音。上传或录制新的以替换。',
   'editQuote.saveError': '更新语录失败：{{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': '选择语言',
+  'onboarding.step1Subtitle': '选择应用的显示语言。之后可以在设置中更改。',
+  'onboarding.step2Title': '选择配色主题',
+  'onboarding.step2Subtitle': '选一个你喜欢的外观。之后可以在设置中更改。',
+  'onboarding.step3Title': '使用方法',
+  'onboarding.step3Subtitle': '这个应用能做什么以及如何使用它。',
+  'onboarding.appDescriptionTitle': '什么是"语录洗脑"？',
+  'onboarding.appDescription': '这个应用会在一天中随机播放励志语录。非常适合日常激励、学习记忆或个人肯定。将空闲时间转化为成长机会。',
+  'onboarding.step3OverviewTitle': '步骤1：添加语录',
+  'onboarding.step3ActionDesc': '点击"+"按钮创建语录。输入来源（如"爱因斯坦"）和语录内容。你可以使用文本转语音或录制自己的声音。',
+  'onboarding.step4OverviewTitle': '步骤2：将语录加入播放列表',
+  'onboarding.step4ActionDesc': '前往播放列表标签页选择要播放的语录。点击复选框将语录加入播放列表。你可以从不同来源选择多条语录。',
+  'onboarding.step5OverviewTitle': '步骤3：播放你的语录',
+  'onboarding.step5ActionDesc': '前往播放标签页（主页）并点击大大的播放按钮。你的语录会按你在设置中设置的频率一条接一条地播放。',
+  'onboarding.step3Tip': '提示：应用内置了500多条起始语录。你可以直接使用或添加自己的！',
+  'onboarding.back': '返回',
+  'onboarding.next': '下一步',
+  'onboarding.getStarted': '开始使用！',
 };
 
 export default zhCN;

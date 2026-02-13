@@ -129,6 +129,7 @@ const ja: Record<string, string> = {
   'settings.readSourceAloudDesc': '名言の再生後、ソース名も読み上げる',
   'settings.debugMode': 'デバッグモード',
   'settings.debugModeDesc': 'プレイ画面にカウントダウンなどの技術指標を表示',
+  'settings.resetOnboarding': 'オンボーディングをリセット（デバッグ）',
   'settings.randomnessDistribution': 'ランダム分布',
   'settings.adjustRandomness': '名言のランダム選択方法を調整',
   'settings.sourceWeighted': 'ソース加重',
@@ -245,6 +246,26 @@ const ja: Record<string, string> = {
   'editQuote.saveChanges': '変更を保存',
   'editQuote.existingRecording': 'この名言には既存の録音があります。新しいものをアップロードまたは録音して置き換えてください。',
   'editQuote.saveError': '名言の更新に失敗：{{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': '言語を選択',
+  'onboarding.step1Subtitle': 'アプリの表示言語を選んでください。後で設定から変更できます。',
+  'onboarding.step2Title': 'カラーテーマを選択',
+  'onboarding.step2Subtitle': 'お好みの外観を選んでください。後で設定から変更できます。',
+  'onboarding.step3Title': '使い方',
+  'onboarding.step3Subtitle': 'このアプリの機能と使い方です。',
+  'onboarding.appDescriptionTitle': '「名言で洗脳」とは？',
+  'onboarding.appDescription': 'このアプリは一日を通してランダムに名言を再生します。日常のモチベーション、学習・記憶、または個人的な肯定に最適です。空き時間を成長の機会に変えます。',
+  'onboarding.step3OverviewTitle': 'ステップ1：名言を追加',
+  'onboarding.step3ActionDesc': '「+」ボタンをタップして名言を作成します。出典（例：「アインシュタイン」）と名言テキストを入力します。テキスト読み上げまたは自分の声を録音できます。',
+  'onboarding.step4OverviewTitle': 'ステップ2：プレイリストに追加',
+  'onboarding.step4ActionDesc': 'プレイリストタブに移動して再生する名言を選択します。チェックボックスをタップして名言をプレイリストに追加します。異なる出典から複数の名言を選択できます。',
+  'onboarding.step5OverviewTitle': 'ステップ3：名言を再生',
+  'onboarding.step5ActionDesc': '再生タブ（ホーム画面）に移動して大きな再生ボタンをタップします。設定した頻度で名言が次々と再生されます。',
+  'onboarding.step3Tip': 'ヒント：アプリには500以上の開始用名言が含まれています。すぐに使えるか、自分で追加できます！',
+  'onboarding.back': '戻る',
+  'onboarding.next': '次へ',
+  'onboarding.getStarted': '始めましょう！',
 };
 
 export default ja;

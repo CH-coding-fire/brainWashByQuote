@@ -136,6 +136,7 @@ const vi: Record<string, string> = {
   'settings.readSourceAloudDesc': 'Sau khi phát trích dẫn, đọc luôn tên nguồn',
   'settings.debugMode': 'Chế Độ Gỡ Lỗi',
   'settings.debugModeDesc': 'Hiển thị chỉ số kỹ thuật như đồng hồ đếm ngược trên màn hình phát',
+  'settings.resetOnboarding': 'Đặt lại Hướng dẫn (Gỡ lỗi)',
   'settings.randomnessDistribution': 'Phân Phối Ngẫu Nhiên',
   'settings.adjustRandomness': 'Điều chỉnh cách chọn trích dẫn ngẫu nhiên',
   'settings.sourceWeighted': 'Theo nguồn',
@@ -254,6 +255,26 @@ const vi: Record<string, string> = {
   'editQuote.saveChanges': 'Lưu Thay Đổi',
   'editQuote.existingRecording': 'Trích dẫn này có bản ghi sẵn. Tải lên hoặc ghi âm mới để thay thế.',
   'editQuote.saveError': 'Cập nhật trích dẫn thất bại: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'Chọn ngôn ngữ',
+  'onboarding.step1Subtitle': 'Chọn ngôn ngữ hiển thị của ứng dụng. Bạn có thể thay đổi sau trong Cài đặt.',
+  'onboarding.step2Title': 'Chọn chủ đề màu',
+  'onboarding.step2Subtitle': 'Chọn giao diện bạn thích. Bạn có thể thay đổi sau trong Cài đặt.',
+  'onboarding.step3Title': 'Cách hoạt động',
+  'onboarding.step3Subtitle': 'Ứng dụng này có thể làm gì và cách sử dụng.',
+  'onboarding.appDescriptionTitle': '「Tẩy não bằng trích dẫn」là gì?',
+  'onboarding.appDescription': 'Ứng dụng này phát các trích dẫn truyền cảm hứng vào những khoảng thời gian ngẫu nhiên trong ngày. Hoàn hảo cho động lực hàng ngày, học tập và ghi nhớ, hoặc khẳng định cá nhân. Biến những khoảnh khắc nhàn rỗi thành cơ hội phát triển.',
+  'onboarding.step3OverviewTitle': 'Bước 1: Thêm trích dẫn',
+  'onboarding.step3ActionDesc': 'Tạo trích dẫn bằng cách nhấn nút "+". Nhập nguồn (ví dụ: "Einstein") và nội dung trích dẫn. Bạn có thể sử dụng chuyển văn bản thành giọng nói hoặc ghi âm giọng nói của chính mình.',
+  'onboarding.step4OverviewTitle': 'Bước 2: Thêm trích dẫn vào danh sách phát',
+  'onboarding.step4ActionDesc': 'Đi đến tab Danh sách phát để chọn trích dẫn nào sẽ phát. Nhấn vào các hộp kiểm để thêm trích dẫn vào danh sách phát của bạn. Bạn có thể chọn nhiều trích dẫn từ các nguồn khác nhau.',
+  'onboarding.step5OverviewTitle': 'Bước 3: Phát trích dẫn của bạn',
+  'onboarding.step5ActionDesc': 'Đi đến tab Phát (màn hình chính) và nhấn nút phát lớn. Trích dẫn của bạn sẽ bắt đầu phát lần lượt theo tần suất bạn đã đặt trong Cài đặt.',
+  'onboarding.step3Tip': 'Mẹo: Ứng dụng bao gồm hơn 500 trích dẫn khởi động. Bạn có thể sử dụng chúng ngay lập tức hoặc thêm của riêng mình!',
+  'onboarding.back': 'Quay lại',
+  'onboarding.next': 'Tiếp theo',
+  'onboarding.getStarted': 'Bắt đầu!',
 };
 
 export default vi;

@@ -136,6 +136,7 @@ const hi: Record<string, string> = {
   'settings.readSourceAloudDesc': 'उद्धरण चलाने के बाद, स्रोत का नाम भी पढ़ें',
   'settings.debugMode': 'डीबग मोड',
   'settings.debugModeDesc': 'प्ले स्क्रीन पर काउंटडाउन टाइमर जैसे तकनीकी संकेतक दिखाएं',
+  'settings.resetOnboarding': 'ऑनबोर्डिंग रीसेट करें (डिबग)',
   'settings.randomnessDistribution': 'यादृच्छिकता वितरण',
   'settings.adjustRandomness': 'उद्धरण कैसे यादृच्छिक रूप से चुने जाते हैं, समायोजित करें',
   'settings.sourceWeighted': 'स्रोत-भारित',
@@ -254,6 +255,26 @@ const hi: Record<string, string> = {
   'editQuote.saveChanges': 'परिवर्तन सहेजें',
   'editQuote.existingRecording': 'इस उद्धरण में मौजूदा रिकॉर्डिंग है। बदलने के लिए नई अपलोड या रिकॉर्ड करें।',
   'editQuote.saveError': 'उद्धरण अपडेट करने में विफल: {{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': 'अपनी भाषा चुनें',
+  'onboarding.step1Subtitle': 'ऐप की डिस्प्ले भाषा चुनें। आप इसे बाद में सेटिंग्स में बदल सकते हैं।',
+  'onboarding.step2Title': 'रंग थीम चुनें',
+  'onboarding.step2Subtitle': 'अपनी पसंद का लुक चुनें। आप इसे बाद में सेटिंग्स में बदल सकते हैं।',
+  'onboarding.step3Title': 'यह कैसे काम करता है',
+  'onboarding.step3Subtitle': 'यह ऐप क्या कर सकता है और इसे कैसे उपयोग करें।',
+  'onboarding.appDescriptionTitle': '"उद्धरण द्वारा ब्रेनवॉश" क्या है?',
+  'onboarding.appDescription': 'यह ऐप दिन भर में यादृच्छिक अंतराल पर प्रेरणादायक उद्धरण चलाता है। दैनिक प्रेरणा, अध्ययन और याद करने, या व्यक्तिगत पुष्टि के लिए एकदम सही। निष्क्रिय क्षणों को विकास के अवसरों में बदलें।',
+  'onboarding.step3OverviewTitle': 'चरण 1: उद्धरण जोड़ें',
+  'onboarding.step3ActionDesc': '"+" बटन पर टैप करके उद्धरण बनाएं। एक स्रोत (जैसे "आइंस्टीन") और उद्धरण टेक्स्ट दर्ज करें। आप टेक्स्ट-टू-स्पीच का उपयोग कर सकते हैं या अपनी आवाज़ रिकॉर्ड कर सकते हैं।',
+  'onboarding.step4OverviewTitle': 'चरण 2: प्लेलिस्ट में उद्धरण जोड़ें',
+  'onboarding.step4ActionDesc': 'प्लेलिस्ट टैब पर जाएं ताकि चुन सकें कि कौन से उद्धरण चलेंगे। उद्धरणों को अपनी प्लेलिस्ट में जोड़ने के लिए चेकबॉक्स पर टैप करें। आप अलग-अलग स्रोतों से कई उद्धरण चुन सकते हैं।',
+  'onboarding.step5OverviewTitle': 'चरण 3: अपने उद्धरण चलाएं',
+  'onboarding.step5ActionDesc': 'प्ले टैब (होम स्क्रीन) पर जाएं और बड़े प्ले बटन पर टैप करें। आपके उद्धरण सेटिंग्स में आपके द्वारा सेट की गई आवृत्ति पर एक-एक करके चलने लगेंगे।',
+  'onboarding.step3Tip': 'सुझाव: ऐप में 500 से ज़्यादा शुरुआती उद्धरण शामिल हैं। आप उन्हें तुरंत उपयोग कर सकते हैं या अपने जोड़ सकते हैं!',
+  'onboarding.back': 'वापस',
+  'onboarding.next': 'अगला',
+  'onboarding.getStarted': 'शुरू करें!',
 };
 
 export default hi;

@@ -136,6 +136,7 @@ const zhTW: Record<string, string> = {
   'settings.readSourceAloudDesc': '播放語錄後，同時朗讀來源名稱',
   'settings.debugMode': '偵錯模式',
   'settings.debugModeDesc': '在播放頁面顯示倒數計時等技術指標',
+  'settings.resetOnboarding': '重置引導流程（除錯）',
   'settings.randomnessDistribution': '隨機分佈',
   'settings.adjustRandomness': '調整語錄的隨機選擇方式',
   'settings.sourceWeighted': '按來源加權',
@@ -254,6 +255,26 @@ const zhTW: Record<string, string> = {
   'editQuote.saveChanges': '儲存變更',
   'editQuote.existingRecording': '此語錄有已有錄音。上傳或錄製新的以替換。',
   'editQuote.saveError': '更新語錄失敗：{{error}}',
+
+  // Onboarding Screen
+  'onboarding.step1Title': '選擇語言',
+  'onboarding.step1Subtitle': '選擇應用程式的顯示語言。之後可以在設定中更改。',
+  'onboarding.step2Title': '選擇配色主題',
+  'onboarding.step2Subtitle': '選一個你喜歡的外觀。之後可以在設定中更改。',
+  'onboarding.step3Title': '使用方法',
+  'onboarding.step3Subtitle': '這個應用程式能做什麼以及如何使用它。',
+  'onboarding.appDescriptionTitle': '什麼是「語錄洗腦」？',
+  'onboarding.appDescription': '這個應用程式會在一天中隨機播放勵志語錄。非常適合日常激勵、學習記憶或個人肯定。將空閒時間轉化為成長機會。',
+  'onboarding.step3OverviewTitle': '步驟1：新增語錄',
+  'onboarding.step3ActionDesc': '點擊「+」按鈕建立語錄。輸入來源（如「愛因斯坦」）和語錄內容。你可以使用文字轉語音或錄製自己的聲音。',
+  'onboarding.step4OverviewTitle': '步驟2：將語錄加入播放清單',
+  'onboarding.step4ActionDesc': '前往播放清單標籤頁選擇要播放的語錄。點擊核取方塊將語錄加入播放清單。你可以從不同來源選擇多條語錄。',
+  'onboarding.step5OverviewTitle': '步驟3：播放你的語錄',
+  'onboarding.step5ActionDesc': '前往播放標籤頁（主頁）並點擊大大的播放按鈕。你的語錄會按你在設定中設定的頻率一條接一條地播放。',
+  'onboarding.step3Tip': '提示：應用程式內建了500多條起始語錄。你可以直接使用或新增自己的！',
+  'onboarding.back': '返回',
+  'onboarding.next': '下一步',
+  'onboarding.getStarted': '開始使用！',
 };
 
 export default zhTW;
