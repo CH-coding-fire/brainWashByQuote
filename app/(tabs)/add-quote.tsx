@@ -39,7 +39,7 @@ import { z } from 'zod';
 
 const quoteSchema = z.object({
   source: z.string().min(1, 'Source is required'),
-  content: z.string().min(1, 'Quote content is required'),
+  content: z.string(),
 });
 
 type QuoteFormData = z.infer<typeof quoteSchema>;

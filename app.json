@@ -19,7 +19,7 @@
     },
     "android": {
       "package": "com.brainwash.byquote",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "backgroundColor": "#4A9B9B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

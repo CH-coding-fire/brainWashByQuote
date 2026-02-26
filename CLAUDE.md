@@ -313,6 +313,11 @@ Don't invade the smartphone's native UI, such as top bar and low bar NOT render 
 Status bar (top system bar)
 Navigation bar / gesture area (bottom)
 
+## Known Bug Patterns (MUST avoid)
+
+### Zod schema vs locked multi-quote save bug
+When using `react-hook-form` + `zod` with a multi-step input (e.g. locked quotes in Add Quote), **do NOT put `.min(1)` on form fields that get cleared as part of normal workflow**. In the Add Quote screen, users lock quotes which clears the `content` field to `""`. If the Zod schema requires `content` to be non-empty, `handleSubmit` silently fails validation and the save button does nothing — no error shown, no `onSubmit` called. The fix: let the schema accept empty strings and handle "at least one quote" validation inside `onSubmit` manually. This applies to any form where a field may be legitimately empty at submit time while the actual data lives elsewhere (e.g. in component state like `lockedQuotes`).
+
 ## Constraints
 - MUST use AsyncStorage (not SQLite or Realm)
 - MUST support offline-first (no API calls)
